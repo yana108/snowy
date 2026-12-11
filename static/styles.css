@@ -677,6 +677,13 @@ a {
   flex-wrap: wrap;
 }
 
+.section-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .section-kicker {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -713,6 +720,12 @@ a {
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-md);
   flex-wrap: wrap;
+}
+
+.backfill-banner.compact {
+  padding: 11px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
 }
 
 .backfill-progress-wrap {

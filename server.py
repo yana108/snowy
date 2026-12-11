@@ -84,6 +84,7 @@ def build_payload():
     return {
         "stats": stats,
         "outings": merged_outings,
+        "outing_notes": outing_notes,
         "selfies": selfies,
         "highlights": highlights,
         "gigwi": gigwi,

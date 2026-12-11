@@ -182,7 +182,13 @@
     return data;
   }
 
-  function renderDailyFeed() {
+  function isHomePhoto(p) {
+    return Boolean(p && p.zh_place && (p.zh_place === "Home" || String(p.zh_place).includes("家")));
+  }
+
+  function renderBackfillBanner() {
+    const banner = $("#backfill-banner");
+    if (!banner) return;
     const feed = state.data.daily_feed || {
       total_snowy_days: 0,
       published_days_count: 0,
@@ -194,13 +200,13 @@
     const pct = total ? Math.min(100, Math.round((pub / total) * 100)) : 0;
     const last = feed.last_run;
 
-    $("#backfill-banner").innerHTML = `
+    banner.innerHTML = `
       <div>
-        <div style="font-size:14.5px; font-weight:700;">
-          <strong>${pub}</strong> / ${total || "?"} Snowy photo days published
+        <div style="font-size:14px; font-weight:700;">
+          <strong>${pub}</strong> / ${total || "?"} Snowy photo days archived
           ${feed.backfill_complete ? "🎉 Full camera roll archived!" : `(${feed.remaining_backfill_days || 0} days left in nightly backfill)`}
         </div>
-        <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">
+        <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">
           ${
             last
               ? `Last auto-run: ${escapeHtml(last.at)} · Mode: ${last.mode === "backfill" ? "Quiet day → rewound to historical day" : last.mode === "new_photos" ? "Fresh photos synced" : escapeHtml(last.mode)}`
@@ -213,55 +219,6 @@
         <span style="font-family:var(--font-mono); font-size:12px; font-weight:700;">${pct}%</span>
       </div>
     `;
-
-    const entries = (feed.entries || []).slice(0, 12);
-    if (!entries.length) {
-      $("#daily-feed-grid").innerHTML = `<div style="grid-column:1/-1; padding:26px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted); font-size:14px;">Daily curator is armed and ready — fresh or backfilled Snowy highlights will appear here every evening.</div>`;
-      return;
-    }
-
-    $("#daily-feed-grid").innerHTML = entries
-      .map((e) => {
-        const modeTag =
-          e.source_mode === "today_new"
-            ? `<span class="tag tag-ball">🆕 Fresh Today</span>`
-            : `<span class="tag tag-travel">🕰 Time Machine</span>`;
-        const typeTag = e.is_outing
-          ? `<span class="tag tag-park">🌿 Outing</span>`
-          : `<span class="tag tag-home">🏠 Cozy Home</span>`;
-        const gpsBadge = e.has_gps && e.lat && e.lon ? `📍 ${e.lat.toFixed(4)}°N, ${e.lon.toFixed(4)}°E` : "Indoor · No GPS";
-        const photos = e.photos || [];
-        const placeTitle = displayPlace(e);
-        return `
-        <article class="outing-card">
-          <div class="outing-head">
-            <div>
-              <div class="outing-date">${escapeHtml(e.date)} · ${escapeHtml(e.time_range || "")} · ${escapeHtml(gpsBadge)}</div>
-              <h3 class="outing-place">${escapeHtml(placeTitle)}</h3>
-              <div class="outing-en">${escapeHtml(e.city || "Shanghai")}</div>
-            </div>
-            <div class="outing-tags">${modeTag}${typeTag}</div>
-          </div>
-          <div class="outing-photos count-${Math.min(photos.length, 4)}">
-            ${photos
-              .map((p) => {
-                const isHomePic = p.zh_place && (p.zh_place === "Home" || p.zh_place.includes("家"));
-                const picLabel = isHomePic ? "Home" : placeTitle;
-                const gpsPart = !isHomePic && p.has_gps && p.lat != null && p.lon != null ? ` (${p.lat}, ${p.lon})` : "";
-                return `
-              <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(e.date + " " + p.time + " · " + picLabel + gpsPart)}">
-                <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(e.date + " " + picLabel)}" loading="lazy" />
-              </button>`;
-              })
-              .join("")}
-          </div>
-          <div class="curation-note">
-            ${e.ai_caption ? `<div style="color:var(--ink); font-size:13.5px; font-weight:700; margin-bottom:4px;">🐾 ${escapeHtml(e.ai_caption)}</div>` : ""}
-            <div>✨ ${escapeHtml(e.curation_note || "")}</div>
-          </div>
-        </article>`;
-      })
-      .join("");
   }
 
   function renderStats() {
@@ -417,15 +374,91 @@
     }
   }
 
+  function getUnifiedJournalEntries() {
+    const outings = state.data.outings || [];
+    const feedEntries = state.data.daily_feed?.entries || [];
+    const noteMap = { ...(state.data.outing_notes || {}) };
+    if (state.staticMode) {
+      Object.assign(noteMap, loadStaticOverlay().outingNotes || {});
+    }
+
+    const outingDates = new Set(outings.map((o) => o.date));
+    const dailyCards = [];
+
+    for (const e of feedEntries) {
+      if (!e.is_outing || !outingDates.has(e.date)) {
+        const isOuting = Boolean(e.is_outing);
+        const noteObj = noteMap[e.id];
+        dailyCards.push({
+          id: e.id,
+          date: e.date,
+          time_range: e.time_range || "",
+          zh_place: isOuting ? e.zh_place : "Home",
+          en_place: isOuting ? e.en_place : "Home",
+          city: e.city || "Shanghai",
+          category: isOuting ? e.category || "city" : "home",
+          lat: isOuting ? e.lat : null,
+          lon: isOuting ? e.lon : null,
+          photo_count: e.raw_photo_count || (e.photos || []).length,
+          has_selfie: Boolean(e.has_selfie),
+          photos: e.photos || [],
+          is_daily: true,
+          source_mode: e.source_mode || "backfill",
+          curation_note: e.curation_note || "",
+          story: noteObj ? noteObj.note || "" : e.ai_caption || "",
+          mood: noteObj ? noteObj.mood || "" : "",
+          gigwi_broken: Boolean(noteObj && noteObj.gigwi_broken),
+        });
+      } else {
+        const homePhotos = (e.photos || []).filter(isHomePhoto);
+        if (homePhotos.length > 0) {
+          const homeId = `${e.id}-home`;
+          const noteObj = noteMap[homeId];
+          const firstTime = homePhotos[0].time || "";
+          const lastTime = homePhotos[homePhotos.length - 1].time || "";
+          const timeRange = firstTime === lastTime ? firstTime : `${firstTime}–${lastTime}`;
+          dailyCards.push({
+            id: homeId,
+            date: e.date,
+            time_range: timeRange,
+            zh_place: "Home",
+            en_place: "Home",
+            city: e.city || "Shanghai",
+            category: "home",
+            lat: null,
+            lon: null,
+            photo_count: homePhotos.length,
+            has_selfie: homePhotos.some((p) => p.has_yana),
+            photos: homePhotos,
+            is_daily: true,
+            source_mode: e.source_mode || "backfill",
+            curation_note: e.curation_note || "",
+            story: noteObj && noteObj.note !== undefined ? noteObj.note || "" : "Cozy evening back home.",
+            mood: noteObj ? noteObj.mood || "" : "",
+            gigwi_broken: Boolean(noteObj && noteObj.gigwi_broken),
+          });
+        }
+      }
+    }
+
+    return [...outings, ...dailyCards].sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      const aHome = a.category === "home" ? 1 : 0;
+      const bHome = b.category === "home" ? 1 : 0;
+      return aHome - bHome;
+    });
+  }
+
   function getFilteredOutings() {
     const q = state.outingSearch.trim().toLowerCase();
-    return (state.data.outings || []).filter((o) => {
+    return getUnifiedJournalEntries().filter((o) => {
+      if (state.outingFilter === "daily" && !(o.is_daily || o.category === "home")) return false;
       if (state.outingFilter === "park" && o.category !== "park") return false;
       if (state.outingFilter === "travel" && o.category !== "travel") return false;
       if (state.outingFilter === "selfie" && !o.has_selfie) return false;
       if (state.outingFilter === "story" && !o.story) return false;
       if (q) {
-        const hay = `${o.date} ${o.zh_place} ${o.en_place} ${o.city} ${o.story || ""} ${o.mood || ""}`.toLowerCase();
+        const hay = `${o.date} ${o.zh_place} ${o.en_place} ${o.city} ${o.story || ""} ${o.mood || ""} ${o.curation_note || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -438,7 +471,7 @@
     const grid = $("#outings-grid");
 
     if (!visible.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1; padding:34px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted);">No outings match that filter yet — try switching tags or click "+ Add Story".</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1; padding:34px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted);">No entries match that filter yet — try switching tags or click "+ Add Story".</div>`;
       $("#btn-load-more").style.display = "none";
       return;
     }
@@ -446,28 +479,40 @@
     grid.innerHTML = visible
       .map((o) => {
         const catTag =
-          o.category === "travel"
+          o.category === "home"
+            ? `<span class="tag tag-home">🏠 Home</span>`
+            : o.category === "travel"
             ? `<span class="tag tag-travel">✈ Trip</span>`
             : o.category === "park"
             ? `<span class="tag tag-park">🌿 Park</span>`
             : `<span class="tag">🏙 City Walk</span>`;
+        const dailyTag = o.is_daily
+          ? o.source_mode === "today_new"
+            ? `<span class="tag tag-ball">🆕 Fresh Today</span>`
+            : `<span class="tag tag-travel">🕰 Time Machine</span>`
+          : "";
         const selfieTag = o.has_selfie ? `<span class="tag">🤳 Selfie</span>` : "";
         const ballTag = o.gigwi_broken ? `<span class="tag tag-ball">🎾 Toy Retired</span>` : "";
         const moodTag = o.mood ? `<span class="tag">${escapeHtml(o.mood)}</span>` : "";
-        const gpsStr = o.lat && o.lon ? ` · ${o.lat.toFixed(3)}°N, ${o.lon.toFixed(3)}°E` : "";
-        const placeTitle = displayPlace(o);
+        const isHomeCard = o.category === "home";
+        const gpsStr = !isHomeCard && o.lat && o.lon ? ` · ${o.lat.toFixed(3)}°N, ${o.lon.toFixed(3)}°E` : "";
+        const placeTitle = isHomeCard ? "Home" : displayPlace(o);
         const photos = o.photos || [];
         const photosHtml = photos.length
           ? `<div class="outing-photos count-${Math.min(photos.length, 4)}">
               ${photos
-                .map(
-                  (p) => `
-                <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(o.date + " " + p.time + " · " + placeTitle)}">
-                  <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(placeTitle)}" loading="lazy" />
-                </button>`
-                )
+                .map((p) => {
+                  const picPlace = isHomeCard || isHomePhoto(p) ? "Home" : placeTitle;
+                  return `
+                <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(o.date + " " + (p.time || "") + " · " + picPlace)}">
+                  <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(picPlace)}" loading="lazy" />
+                </button>`;
+                })
                 .join("")}
             </div>`
+          : "";
+        const curationHtml = o.curation_note
+          ? `<div class="curation-note">✨ ${escapeHtml(o.curation_note)}</div>`
           : "";
 
         return `
@@ -479,11 +524,12 @@
               <div class="outing-en">${escapeHtml(o.city || "Shanghai")} ${o.photo_count ? `· ${o.photo_count} photos` : "· Story note"}</div>
             </div>
             <div class="outing-tags">
-              ${catTag}${selfieTag}${moodTag}${ballTag}
+              ${catTag}${dailyTag}${selfieTag}${moodTag}${ballTag}
             </div>
           </div>
 
           ${photosHtml}
+          ${curationHtml}
 
           <div class="story-box ${o.story ? "has-story" : ""}">
             <div class="story-display">
@@ -527,7 +573,7 @@
     const loadMoreBtn = $("#btn-load-more");
     if (filtered.length > visible.length) {
       loadMoreBtn.style.display = "inline-flex";
-      loadMoreBtn.textContent = `Load More Outings (${filtered.length - visible.length} more)`;
+      loadMoreBtn.textContent = `Load More Entries (${filtered.length - visible.length} more)`;
     } else {
       loadMoreBtn.style.display = "none";
     }
@@ -808,7 +854,7 @@
   }
 
   function renderAll() {
-    renderDailyFeed();
+    renderBackfillBanner();
     renderStats();
     renderOutings();
     renderTerritory();
@@ -982,6 +1028,8 @@
           const ov = loadStaticOverlay();
           ov.outingNotes[id] = { note, mood, gigwi_broken };
           saveStaticOverlay(ov);
+          state.data.outing_notes = state.data.outing_notes || {};
+          state.data.outing_notes[id] = { note, mood, gigwi_broken };
           const target = state.data.outings.find((o) => o.id === id);
           if (target) {
             target.story = note;
@@ -998,6 +1046,8 @@
           body: JSON.stringify({ note, mood, gigwi_broken }),
         })
           .then(() => {
+            state.data.outing_notes = state.data.outing_notes || {};
+            state.data.outing_notes[id] = { note, mood, gigwi_broken };
             const target = state.data.outings.find((o) => o.id === id);
             if (target) {
               target.story = note;

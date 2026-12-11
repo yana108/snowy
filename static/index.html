@@ -30,9 +30,8 @@
 
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#arena">Play Yard</a>
-        <a href="#daily-feed">Daily Picks</a>
         <a href="#archive">Stats</a>
-        <a href="#outings">Outings</a>
+        <a href="#outings">Journal</a>
         <a href="#territory">Map</a>
         <a href="#selfies">Selfies</a>
         <a href="#gigwi-hall">Toy Graveyard</a>
@@ -168,23 +167,6 @@
       </div>
     </section>
 
-    <!-- SECTION 1.5: DAILY AUTO-CURATED FEED & BACKFILL PROGRESS -->
-    <section id="daily-feed" class="section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">DAILY PHOTO CURATOR · ZERO DELETIONS · AUTO BACKFILL</div>
-            <h2 class="section-title">Daily Picks &amp; Time-Machine Feed</h2>
-            <p class="section-desc">Every night at 9:30 PM, I grab Snowy's fresh photos with GPS stamps. Quiet day with no new snaps? I rewind to the next unpublished day in his camera roll — deduplicating bursts while keeping every original untouched in iCloud.</p>
-          </div>
-          <button id="btn-run-curate" class="btn btn-primary" type="button">✨ Curate One More Day</button>
-        </div>
-
-        <div id="backfill-banner" class="backfill-banner"></div>
-        <div id="daily-feed-grid" class="outings-grid"></div>
-      </div>
-    </section>
-
     <!-- SECTION 2: STATS & HIGHLIGHTS -->
     <section id="archive" class="section">
       <div class="container">
@@ -218,23 +200,29 @@
       </div>
     </section>
 
-    <!-- SECTION 3: OUTINGS & FRESH STORIES -->
+    <!-- SECTION 3: UNIFIED SNOWY'S JOURNAL (OUTINGS + DAILY PICKS + STORIES) -->
     <section id="outings" class="section">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">FIELD NOTES · CLUSTERED BY TIME &amp; GPS</div>
-            <h2 class="section-title">Outings &amp; Little Stories</h2>
-            <p class="section-desc">Home lounging is automatically separated from real adventures. Drop a quick note on any outing whenever something funny happens.</p>
+            <div class="section-kicker">OUTINGS · DAILY PICKS · LITTLE STORIES</div>
+            <h2 class="section-title">Snowy's Journal</h2>
+            <p class="section-desc">Outings, cozy home days, and nightly iCloud picks — all in one timeline. Tap any photo to browse the full set, or jot down a quick note.</p>
           </div>
-          <button id="btn-open-story-2" class="btn btn-ink" type="button">+ Log a New Story</button>
+          <div class="section-head-actions">
+            <button id="btn-run-curate" class="btn btn-sm" type="button">✨ Curate One More Day</button>
+            <button id="btn-open-story-2" class="btn btn-ink btn-sm" type="button">+ Log a New Story</button>
+          </div>
         </div>
+
+        <div id="backfill-banner" class="backfill-banner compact"></div>
 
         <div class="toolbar">
           <div id="outing-filters" class="filter-pills">
-            <button class="pill active" data-filter="all" type="button">All Outings</button>
+            <button class="pill active" data-filter="all" type="button">All</button>
+            <button class="pill" data-filter="daily" type="button">🏠 Home &amp; Daily</button>
             <button class="pill" data-filter="park" type="button">Parks &amp; Lawns</button>
-            <button class="pill" data-filter="travel" type="button">Trips &amp; Flights</button>
+            <button class="pill" data-filter="travel" type="button">Trips</button>
             <button class="pill" data-filter="selfie" type="button">With Selfies</button>
             <button class="pill" data-filter="story" type="button">With Notes</button>
           </div>
@@ -243,7 +231,7 @@
 
         <div id="outings-grid" class="outings-grid"></div>
         <div class="load-more-wrap">
-          <button id="btn-load-more" class="btn" type="button" style="display: none;">Load More Outings</button>
+          <button id="btn-load-more" class="btn" type="button" style="display: none;">Load More Entries</button>
         </div>
       </div>
     </section>
