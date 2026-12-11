@@ -1,0 +1,217 @@
+{
+  "total_destroyed": 27,
+  "current_ball": {
+    "name": "Purple & Lime Tennis Ball #13",
+    "toy_type": "ball",
+    "colorway": "purple-lime",
+    "status": "Active · #1 obsession",
+    "started_at": "2026-12-01"
+  },
+  "graveyard": [
+    {
+      "id": "toy-27-1796993042",
+      "name": "Purple & Lime Ball #27",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-26-1796992535",
+      "name": "Mixed Carnival Ring #26",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-25-1796992518",
+      "name": "Mixed Carnival Ring #25",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-24-1796992497",
+      "name": "Sky-Blue Frisbee #24",
+      "toy_type": "frisbee",
+      "colorway": "sky-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Mid-air catch got a little too enthusiastic.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-23-1796992157",
+      "name": "Mint & Coral Ball #23",
+      "toy_type": "ball",
+      "colorway": "mint-coral",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-22-1796992144",
+      "name": "Pink & Yellow Ball #22",
+      "toy_type": "ball",
+      "colorway": "pink-yellow",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-21-1796992128",
+      "name": "Orange & Blue Ball #21",
+      "toy_type": "ball",
+      "colorway": "orange-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-20-1796989925",
+      "name": "Purple & Lime Ball #20",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-19-1796989261",
+      "name": "Pink & Yellow Ball #19",
+      "toy_type": "ball",
+      "colorway": "pink-yellow",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-18-1796989073",
+      "name": "Orange & Blue Ball #18",
+      "toy_type": "ball",
+      "colorway": "orange-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-17-1796989032",
+      "name": "Sky-Blue Frisbee #17",
+      "toy_type": "frisbee",
+      "colorway": "sky-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Mid-air catch got a little too enthusiastic.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-16-1796988991",
+      "name": "Mixed Carnival Ring #16",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-15-1796988955",
+      "name": "Purple & Lime Ball #15",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-14-1796988611",
+      "name": "Mixed Carnival Ring #14",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-13-1796985216",
+      "name": "Rainbow Street-Fair Ring #13",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked right on Snowy's neck during a multi-ring volley, then snapped clean in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-12",
+      "name": "Purple & Lime Ball #12",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-11-28",
+      "lifespan_days": 11,
+      "cause": "Survived 30 rounds of riverside tug-of-war before the squeaker gave up.",
+      "photo": "/media/highlights/snowy_gigwi_ball.jpg"
+    },
+    {
+      "id": "toy-11",
+      "name": "Red & Blue Tennis Ball #11",
+      "toy_type": "ball",
+      "colorway": "orange-blue",
+      "date": "2026-10-18",
+      "lifespan_days": 8,
+      "cause": "Split straight down the seam on the park lawn — zero guilt, huge grin.",
+      "photo": "/media/highlights/snowy_broken_ball.jpg"
+    },
+    {
+      "id": "toy-10",
+      "name": "Red Street-Fair Ring #10",
+      "toy_type": "ring",
+      "colorway": "ring-red",
+      "date": "2026-09-20",
+      "lifespan_days": 14,
+      "cause": "Caught on every double-toss at home until one victory chew snapped it clean.",
+      "photo": ""
+    },
+    {
+      "id": "toy-9",
+      "name": "Suzhou Autumn Ball #9",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2025-12-14",
+      "lifespan_days": 14,
+      "cause": "Full day of full-throttle sprinting on the Kimpton lawn — fuzz totally shredded.",
+      "photo": "/media/highlights/snowy_suzhou_sprint.jpg"
+    }
+  ]
+}

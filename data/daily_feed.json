@@ -1,0 +1,105 @@
+{
+  "updated_at": "2026-12-11 16:13",
+  "newest_synced_date": "2026-12-05",
+  "total_snowy_days": 237,
+  "published_days_count": 1,
+  "remaining_backfill_days": 236,
+  "backfill_complete": false,
+  "last_run": {
+    "at": "2026-12-11 16:13",
+    "mode": "backfill",
+    "today": "2026-12-11",
+    "today_has_snowy": false,
+    "added_dates": [
+      "2026-12-05"
+    ],
+    "added_summary": [
+      {
+        "date": "2026-12-05",
+        "place": "滨江大道",
+        "is_outing": true,
+        "has_gps": true,
+        "raw": 10,
+        "selected": 4
+      }
+    ]
+  },
+  "entries": [
+    {
+      "id": "day-2026-12-05",
+      "date": "2026-12-05",
+      "time_range": "14:42–16:49",
+      "zh_place": "滨江大道",
+      "en_place": "Binjiang Avenue",
+      "city": "Shanghai",
+      "category": "park",
+      "is_outing": true,
+      "lat": 31.24677,
+      "lon": 121.51398,
+      "has_gps": true,
+      "locations_visited": [
+        {
+          "zh": "滨江大道",
+          "en": "Binjiang Avenue",
+          "lat": 31.24674,
+          "lon": 121.51356,
+          "category": "park"
+        },
+        {
+          "zh": "上海浦东滨江 · 家",
+          "en": "Shanghai Home · Pudong",
+          "lat": 31.2463,
+          "lon": 121.53214,
+          "category": "home"
+        }
+      ],
+      "raw_photo_count": 10,
+      "selected_count": 3,
+      "deduped_count": 7,
+      "has_selfie": false,
+      "has_favorite": false,
+      "curation_note": "Picked 3 crisp moments from 10 shots (skipped 7 similar/blurry bursts — all originals safe in iCloud).",
+      "photos": [
+        {
+          "pk": 68293,
+          "src": "/media/daily/daily_2026-12-05_68293.jpg",
+          "time": "14:45",
+          "zh_place": "滨江大道",
+          "lat": 31.24679,
+          "lon": 121.51431,
+          "has_gps": true,
+          "fav": false,
+          "has_yana": false,
+          "aesthetic": 0.518
+        },
+        {
+          "pk": 68282,
+          "src": "/media/daily/daily_2026-12-05_68282.jpg",
+          "time": "16:44",
+          "zh_place": "上海浦东滨江 · 家",
+          "lat": 31.2463,
+          "lon": 121.53214,
+          "has_gps": true,
+          "fav": false,
+          "has_yana": false,
+          "aesthetic": 0.5
+        },
+        {
+          "pk": 68278,
+          "src": "/media/daily/daily_2026-12-05_68278.jpg",
+          "time": "16:48",
+          "zh_place": "上海浦东滨江 · 家",
+          "lat": 31.2463,
+          "lon": 121.53214,
+          "has_gps": true,
+          "fav": false,
+          "has_yana": false,
+          "aesthetic": 0.486
+        }
+      ],
+      "published_at": "2026-12-11 16:13",
+      "source_mode": "backfill",
+      "ai_caption": "Afternoon stroll through autumn leaves along Binjiang Avenue, then back home smiling by the front door before melting into a giant white floor rug."
+    }
+  ]
+}

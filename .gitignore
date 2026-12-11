@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+*.tmp
+cutout
+slice_cutout
+static/media/sprites/real_fluffy_*.png
+static/media/sprites/play_excited.png
+static/media/sprites/play_holding.png
+static/media/sprites/play_tug.png
+static/media/sprites/play_guilty.png

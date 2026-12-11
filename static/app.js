@@ -1,0 +1,1144 @@
+(function () {
+  "use strict";
+
+  const IS_LOCAL_HOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+  const STATIC_OVERLAY_KEY = "snowy_static_overlay_v1";
+
+  const state = {
+    data: null,
+    staticMode: !IS_LOCAL_HOST,
+    outingFilter: "all",
+    outingSearch: "",
+    outingLimit: 12,
+    selfieFilter: "all",
+    selectedSpot: null,
+    arena: null,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function assetUrl(src) {
+    if (!src) return "";
+    const s = String(src);
+    if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("./") || s.startsWith("data:")) return s;
+    return s.startsWith("/") ? `.${s}` : `./${s}`;
+  }
+
+  function loadStaticOverlay() {
+    try {
+      return JSON.parse(localStorage.getItem(STATIC_OVERLAY_KEY) || "null") || { extraGraveyard: [], customStories: [], outingNotes: {} };
+    } catch {
+      return { extraGraveyard: [], customStories: [], outingNotes: {} };
+    }
+  }
+
+  function saveStaticOverlay(ov) {
+    try {
+      localStorage.setItem(STATIC_OVERLAY_KEY, JSON.stringify(ov));
+    } catch {}
+  }
+
+  function applyStaticOverlay(data) {
+    const ov = loadStaticOverlay();
+    if (ov.extraGraveyard.length && data.gigwi) {
+      data.gigwi.total_destroyed = (data.gigwi.total_destroyed || 0) + ov.extraGraveyard.length;
+      data.gigwi.graveyard = [...ov.extraGraveyard, ...(data.gigwi.graveyard || [])];
+    }
+    if (ov.outingNotes && data.outings) {
+      for (const o of data.outings) {
+        const note = ov.outingNotes[o.id];
+        if (note) {
+          o.story = note.note || "";
+          o.mood = note.mood || "";
+          o.gigwi_broken = !!note.gigwi_broken;
+        }
+      }
+    }
+    if (ov.customStories.length && data.outings) {
+      data.outings = [...ov.customStories, ...data.outings];
+    }
+    return data;
+  }
+
+  function recordStaticToyDestroyed(toyType, colorway, source = "arena", lifespanDays = null, cause = "") {
+    const num = (state.data?.gigwi?.total_destroyed ?? 0) + 1;
+    const labelMap = { ball: "Ball", frisbee: "Sky-Blue Frisbee", ring: "Plastic Ring" };
+    const defaultCause =
+      source === "arena"
+        ? toyType === "ring"
+          ? "Chewed through mid-ring-toss in the Play Yard"
+          : toyType === "frisbee"
+          ? "Retired during a heroic frisbee leap"
+          : "Popped live in Snowy's interactive Play Yard!"
+        : "Bravely chewed through on duty";
+    const entry = {
+      id: `local-toy-${Date.now()}`,
+      name: `${labelMap[toyType] || "Toy"} #${num}`,
+      toy_type: toyType,
+      colorway,
+      date: new Date().toISOString().slice(0, 10),
+      lifespan_days: lifespanDays,
+      cause: cause || defaultCause,
+      source,
+    };
+    const ov = loadStaticOverlay();
+    ov.extraGraveyard.unshift(entry);
+    saveStaticOverlay(ov);
+    if (state.data && state.data.gigwi) {
+      state.data.gigwi.total_destroyed = num;
+      state.data.gigwi.graveyard = [entry, ...(state.data.gigwi.graveyard || [])];
+    }
+    return state.data.gigwi;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function computeSnowyAge() {
+    const birth = new Date("2024-04-25T00:00:00");
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    if (now.getDate() < birth.getDate()) months -= 1;
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    return `${years}Y ${months}M`;
+  }
+
+  function displayPlace(obj) {
+    // Prefer natural English place label when available, keeping names crisp
+    const en = obj.en_place || obj.en || "";
+    const zh = obj.zh_place || obj.zh || "";
+    if (en && en !== "Field Note · Manual Log" && en !== "Chat Field Note") return en;
+    return zh || "Out & About";
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function openLightbox(src, caption) {
+    $("#lightbox-img").src = assetUrl(src);
+    $("#lightbox-caption").textContent = caption || "";
+    $("#lightbox").classList.add("open");
+  }
+
+  function closeLightbox() {
+    $("#lightbox").classList.remove("open");
+  }
+
+  async function apiJson(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...opts,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Request failed");
+    return data;
+  }
+
+  function renderDailyFeed() {
+    const feed = state.data.daily_feed || {
+      total_snowy_days: 0,
+      published_days_count: 0,
+      remaining_backfill_days: 0,
+      entries: [],
+    };
+    const total = feed.total_snowy_days || 0;
+    const pub = feed.published_days_count || 0;
+    const pct = total ? Math.min(100, Math.round((pub / total) * 100)) : 0;
+    const last = feed.last_run;
+
+    $("#backfill-banner").innerHTML = `
+      <div>
+        <div style="font-size:14.5px; font-weight:700;">
+          <strong>${pub}</strong> / ${total || "?"} Snowy photo days published
+          ${feed.backfill_complete ? "🎉 Full camera roll archived!" : `(${feed.remaining_backfill_days || 0} days left in nightly backfill)`}
+        </div>
+        <div style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">
+          ${
+            last
+              ? `Last auto-run: ${escapeHtml(last.at)} · Mode: ${last.mode === "backfill" ? "Quiet day → rewound to historical day" : last.mode === "new_photos" ? "Fresh photos synced" : escapeHtml(last.mode)}`
+              : "Ready for the first nightly run — or click “Curate One More Day” now."
+          }
+        </div>
+      </div>
+      <div class="backfill-progress-wrap">
+        <div class="backfill-bar"><div class="backfill-fill" style="width:${pct}%"></div></div>
+        <span style="font-family:var(--font-mono); font-size:12px; font-weight:700;">${pct}%</span>
+      </div>
+    `;
+
+    const entries = (feed.entries || []).slice(0, 12);
+    if (!entries.length) {
+      $("#daily-feed-grid").innerHTML = `<div style="grid-column:1/-1; padding:26px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted); font-size:14px;">Daily curator is armed and ready — fresh or backfilled Snowy highlights will appear here every evening.</div>`;
+      return;
+    }
+
+    $("#daily-feed-grid").innerHTML = entries
+      .map((e) => {
+        const modeTag =
+          e.source_mode === "today_new"
+            ? `<span class="tag tag-ball">🆕 Fresh Today</span>`
+            : `<span class="tag tag-travel">🕰 Time Machine</span>`;
+        const typeTag = e.is_outing
+          ? `<span class="tag tag-park">🌿 Outing</span>`
+          : `<span class="tag tag-home">🏠 Cozy Home</span>`;
+        const gpsBadge = e.has_gps && e.lat && e.lon ? `📍 ${e.lat.toFixed(4)}°N, ${e.lon.toFixed(4)}°E` : "Indoor · No GPS";
+        const photos = e.photos || [];
+        const placeTitle = displayPlace(e);
+        return `
+        <article class="outing-card">
+          <div class="outing-head">
+            <div>
+              <div class="outing-date">${escapeHtml(e.date)} · ${escapeHtml(e.time_range || "")} · ${escapeHtml(gpsBadge)}</div>
+              <h3 class="outing-place">${escapeHtml(placeTitle)}</h3>
+              <div class="outing-en">${escapeHtml(e.city || "Shanghai")}</div>
+            </div>
+            <div class="outing-tags">${modeTag}${typeTag}</div>
+          </div>
+          <div class="outing-photos count-${Math.min(photos.length, 4)}">
+            ${photos
+              .map(
+                (p) => `
+              <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(e.date + " " + p.time + " · " + placeTitle + (p.has_gps ? ` (${p.lat}, ${p.lon})` : ""))}">
+                <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(e.date + " " + placeTitle)}" loading="lazy" />
+              </button>`
+              )
+              .join("")}
+          </div>
+          <div class="curation-note">
+            ${e.ai_caption ? `<div style="color:var(--ink); font-size:13.5px; font-weight:700; margin-bottom:4px;">🐾 ${escapeHtml(e.ai_caption)}</div>` : ""}
+            <div>✨ ${escapeHtml(e.curation_note || "")}</div>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderStats() {
+    const { stats, gigwi } = state.data;
+    const c = stats.counts || {};
+    $("#hero-destroyed-count").textContent = gigwi.total_destroyed ?? 0;
+    $("#graveyard-total").textContent = gigwi.total_destroyed ?? 0;
+    $("#sync-status-label").textContent = `Synced ${stats.synced_at || "now"}`;
+    const ageEl = $("#snowy-age-label");
+    if (ageEl) ageEl.textContent = computeSnowyAge();
+
+    const cards = [
+      {
+        num: (c.photos || 0).toLocaleString(),
+        label: "Snowy Photos",
+        sub: `+ ${c.videos || 0} videos · ${c.favorites || 0} favorites`,
+        accent: false,
+      },
+      {
+        num: (c.outings_logged || 0).toLocaleString(),
+        label: "Adventures Logged",
+        sub: `${c.unique_places || 0} real GPS spots unlocked`,
+        accent: false,
+      },
+      {
+        num: (c.yana_selfies || 0).toLocaleString(),
+        label: "Yana × Snowy Selfies",
+        sub: "Auto-detected co-appearances",
+        accent: false,
+      },
+      {
+        num: String(gigwi.total_destroyed ?? 0),
+        label: "Toys Retired",
+        sub: "Ball #1 · frisbees & rings too",
+        accent: true,
+      },
+    ];
+
+    $("#stats-grid").innerHTML = cards
+      .map(
+        (card) => `
+      <div class="stat-card ${card.accent ? "accent" : ""}">
+        <div class="stat-num">${escapeHtml(card.num)}</div>
+        <div class="stat-label">${escapeHtml(card.label)}</div>
+        <div class="stat-sub">${escapeHtml(card.sub)}</div>
+      </div>`
+      )
+      .join("");
+
+    // Highlights 8-card gallery
+    const highlights = state.data.highlights || [];
+    $("#highlights-strip").innerHTML = highlights
+      .map(
+        (h) => `
+      <article class="hl-card" data-lightbox="${escapeHtml(assetUrl(h.src))}" data-caption="${escapeHtml(h.date + " — " + (h.en_caption || h.zh_caption))}">
+        <img src="${escapeHtml(assetUrl(h.src))}" alt="${escapeHtml(h.en_caption || h.zh_caption)}" loading="lazy" />
+        <div class="hl-caption">
+          <strong>${escapeHtml(h.en_caption || h.zh_caption)}</strong>
+          <span>${escapeHtml(h.date)}</span>
+        </div>
+      </article>`
+      )
+      .join("");
+
+    // Monthly rhythm bar chart
+    const series = stats.monthly_series || [];
+    const maxCount = Math.max(1, ...series.map((s) => s.count));
+    $("#rhythm-bars").innerHTML = series
+      .map((s) => {
+        const pct = Math.max(6, Math.round((s.count / maxCount) * 100));
+        return `<div class="rhythm-bar" style="height:${pct}%" title="${escapeHtml(s.month)}: ${s.count} snaps"></div>`;
+      })
+      .join("");
+    if (series.length) {
+      $("#rhythm-axis").innerHTML = `<span>${escapeHtml(series[0].month)}</span><span>${series.length} active months</span><span>${escapeHtml(series[series.length - 1].month)}</span>`;
+    }
+
+    // Top 4 away-from-home spots summary
+    const topSpots = (stats.territory_spots || []).filter((s) => s.category !== "home").slice(0, 4);
+    $("#rhythm-top-places").innerHTML = `
+      <div class="section-kicker" style="margin-bottom:2px;">TOP HANGOUT SPOTS</div>
+      ${topSpots
+        .map(
+          (s) => `
+        <div class="rhythm-place-row">
+          <strong>${escapeHtml(displayPlace(s))}</strong>
+          <span>${s.visit_days}d · ${s.photo_count} snaps</span>
+        </div>`
+        )
+        .join("")}
+    `;
+
+    // Behavioral analytics row
+    const an = stats.analytics;
+    if (an && $("#analytics-grid")) {
+      const maxH = Math.max(1, ...(an.hourly_series || []).map((x) => x.count));
+      const maxW = Math.max(1, ...(an.weekday_series || []).map((x) => x.count));
+      $("#analytics-grid").innerHTML = `
+        <article class="an-card">
+          <div>
+            <div class="section-kicker">24H GOLDEN HOUR CLOCK</div>
+            <h4>Peak Walk Window: ${escapeHtml(an.peak_hour_label)}</h4>
+            <p class="an-sub">Late-afternoon sunset walks (3–6 PM) are prime zoomie hours (${an.peak_hour_count} snaps at peak).</p>
+          </div>
+          <div>
+            <div class="mini-bars">
+              ${(an.hourly_series || [])
+                .map((x) => {
+                  const pct = Math.max(6, Math.round((x.count / maxH) * 100));
+                  const peak = x.hour >= 15 && x.hour <= 17 ? "peak" : "";
+                  return `<div class="mini-bar ${peak}" style="height:${pct}%" title="${x.hour}:00 (${x.count} snaps)"></div>`;
+                })
+                .join("")}
+            </div>
+            <div class="mini-axis"><span>00:00</span><span>08:00</span><span>16:00 ★</span><span>23:00</span></div>
+          </div>
+        </article>
+
+        <article class="an-card">
+          <div>
+            <div class="section-kicker">WEEKLY ZOOMIE RHYTHM</div>
+            <h4>Favorite Day Out: ${escapeHtml(an.peak_weekday)}</h4>
+            <p class="an-sub">Weekend photo counts nearly double weekdays — certified weekend explorer.</p>
+          </div>
+          <div>
+            <div class="mini-bars" style="gap:7px;">
+              ${(an.weekday_series || [])
+                .map((x, idx) => {
+                  const pct = Math.max(10, Math.round((x.count / maxW) * 100));
+                  const peak = idx >= 5 ? "peak" : "";
+                  return `<div class="mini-bar ${peak}" style="height:${pct}%" title="${x.label}: ${x.count} snaps"></div>`;
+                })
+                .join("")}
+            </div>
+            <div class="mini-axis">${(an.weekday_series || []).map((x) => `<span>${escapeHtml(x.label)}</span>`).join("")}</div>
+          </div>
+        </article>
+
+        <article class="an-card">
+          <div>
+            <div class="section-kicker">CAMERA ROLL MILESTONES</div>
+            <h4>Snowy's High Scores</h4>
+            <p class="an-sub">Born Apr 25, 2024 · Auto-tallied from 4,864 iCloud memories.</p>
+          </div>
+          <div class="milestone-list">
+            <div class="milestone-item"><span>Birthday</span><strong>Apr 25, 2024 🎂</strong></div>
+            <div class="milestone-item"><span>Total days on camera</span><strong>${an.unique_days} days</strong></div>
+            <div class="milestone-item"><span>Longest daily streak</span><strong>${an.longest_streak_days} days straight</strong></div>
+            <div class="milestone-item"><span>Biggest shoot day</span><strong>${escapeHtml(an.biggest_day)} · ${an.biggest_day_count}</strong></div>
+          </div>
+        </article>
+      `;
+    }
+  }
+
+  function getFilteredOutings() {
+    const q = state.outingSearch.trim().toLowerCase();
+    return (state.data.outings || []).filter((o) => {
+      if (state.outingFilter === "park" && o.category !== "park") return false;
+      if (state.outingFilter === "travel" && o.category !== "travel") return false;
+      if (state.outingFilter === "selfie" && !o.has_selfie) return false;
+      if (state.outingFilter === "story" && !o.story) return false;
+      if (q) {
+        const hay = `${o.date} ${o.zh_place} ${o.en_place} ${o.city} ${o.story || ""} ${o.mood || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderOutings() {
+    const filtered = getFilteredOutings();
+    const visible = filtered.slice(0, state.outingLimit);
+    const grid = $("#outings-grid");
+
+    if (!visible.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1; padding:34px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted);">No outings match that filter yet — try switching tags or click "+ Add Story".</div>`;
+      $("#btn-load-more").style.display = "none";
+      return;
+    }
+
+    grid.innerHTML = visible
+      .map((o) => {
+        const catTag =
+          o.category === "travel"
+            ? `<span class="tag tag-travel">✈ Trip</span>`
+            : o.category === "park"
+            ? `<span class="tag tag-park">🌿 Park</span>`
+            : `<span class="tag">🏙 City Walk</span>`;
+        const selfieTag = o.has_selfie ? `<span class="tag">🤳 Selfie</span>` : "";
+        const ballTag = o.gigwi_broken ? `<span class="tag tag-ball">🎾 Toy Retired</span>` : "";
+        const moodTag = o.mood ? `<span class="tag">${escapeHtml(o.mood)}</span>` : "";
+        const gpsStr = o.lat && o.lon ? ` · ${o.lat.toFixed(3)}°N, ${o.lon.toFixed(3)}°E` : "";
+        const placeTitle = displayPlace(o);
+        const photos = o.photos || [];
+        const photosHtml = photos.length
+          ? `<div class="outing-photos count-${Math.min(photos.length, 4)}">
+              ${photos
+                .map(
+                  (p) => `
+                <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(o.date + " " + p.time + " · " + placeTitle)}">
+                  <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(placeTitle)}" loading="lazy" />
+                </button>`
+                )
+                .join("")}
+            </div>`
+          : "";
+
+        return `
+        <article class="outing-card" data-outing-id="${escapeHtml(o.id)}">
+          <div class="outing-head">
+            <div>
+              <div class="outing-date">${escapeHtml(o.date)} · ${escapeHtml(o.time_range || "")}${escapeHtml(gpsStr)}</div>
+              <h3 class="outing-place">${escapeHtml(placeTitle)}</h3>
+              <div class="outing-en">${escapeHtml(o.city || "Shanghai")} ${o.photo_count ? `· ${o.photo_count} photos` : "· Story note"}</div>
+            </div>
+            <div class="outing-tags">
+              ${catTag}${selfieTag}${moodTag}${ballTag}
+            </div>
+          </div>
+
+          ${photosHtml}
+
+          <div class="story-box ${o.story ? "has-story" : ""}">
+            <div class="story-display">
+              <div class="${o.story ? "story-text" : "story-placeholder"}">
+                ${o.story ? escapeHtml(o.story) : "No note yet — jot down what funny thing Snowy did here!"}
+              </div>
+              <button class="btn btn-sm btn-ghost btn-edit-story" type="button" data-id="${escapeHtml(o.id)}">
+                ${o.story ? "Edit" : "✏️ Add Note"}
+              </button>
+            </div>
+
+            <div class="story-editor" data-editor-for="${escapeHtml(o.id)}">
+              <textarea placeholder="What happened on this outing? New dog friends, silly ball chases, or a ring-stacking record...">${escapeHtml(o.story || "")}</textarea>
+              <div class="story-editor-bar">
+                <div class="story-meta-row">
+                  <select class="story-mood-select">
+                    <option value="" ${!o.mood ? "selected" : ""}>Vibe tag</option>
+                    <option value="Ball Crazy" ${o.mood === "Ball Crazy" ? "selected" : ""}>Ball Crazy</option>
+                    <option value="Pure Joy" ${o.mood === "Pure Joy" ? "selected" : ""}>Pure Joy</option>
+                    <option value="Social Butterfly" ${o.mood === "Social Butterfly" ? "selected" : ""}>Social Butterfly</option>
+                    <option value="No Take Only Throw" ${o.mood === "No Take Only Throw" ? "selected" : ""}>No Take Only Throw</option>
+                    <option value="Ring Master" ${o.mood === "Ring Master" ? "selected" : ""}>Ring Master</option>
+                    <option value="Good Flight Boy" ${o.mood === "Good Flight Boy" ? "selected" : ""}>Good Flight Boy</option>
+                  </select>
+                  <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+                    <input type="checkbox" class="story-ball-check" ${o.gigwi_broken ? "checked" : ""} />
+                    Toy chewed
+                  </label>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-sm btn-ghost btn-cancel-story" type="button">Cancel</button>
+                  <button class="btn btn-sm btn-primary btn-save-story" type="button" data-id="${escapeHtml(o.id)}">Save</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    const loadMoreBtn = $("#btn-load-more");
+    if (filtered.length > visible.length) {
+      loadMoreBtn.style.display = "inline-flex";
+      loadMoreBtn.textContent = `Load More Outings (${filtered.length - visible.length} more)`;
+    } else {
+      loadMoreBtn.style.display = "none";
+    }
+  }
+
+  function renderTerritory() {
+    const route = state.data.stats.transpacific_route || [];
+
+    const pts = [
+      { x: 54, y: 50, lx: 56, ly: 31, label: "SF · 2024.4.25" },
+      { x: 118, y: 102, lx: 118, ly: 126, label: "LA · HOME BASE" },
+      { x: 324, y: 84, lx: 324, ly: 110, label: "SHANGHAI · TURF" },
+      { x: 406, y: 46, lx: 406, ly: 28, label: "SUZHOU" },
+      { x: 466, y: 116, lx: 460, ly: 138, label: "BANGKOK · 8A" },
+    ];
+    $("#route-svg").innerHTML = `
+      <defs>
+        <pattern id="rgrid" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path d="M 26 0 L 0 0 0 26" fill="none" stroke="rgba(25,22,20,0.05)" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="520" height="155" fill="url(#rgrid)" />
+      <text x="220" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="rgba(25,22,20,0.4)">PACIFIC OCEAN · 10,400 KM</text>
+      <path d="M ${pts[0].x} ${pts[0].y} Q 78 82 ${pts[1].x} ${pts[1].y}" fill="none" stroke="#9A5A32" stroke-width="2" stroke-dasharray="4 4"/>
+      <path d="M ${pts[1].x} ${pts[1].y} Q 222 22 ${pts[2].x} ${pts[2].y}" fill="none" stroke="#5B3CE8" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M ${pts[2].x} ${pts[2].y} Q 368 50 ${pts[3].x} ${pts[3].y}" fill="none" stroke="#8FB30F" stroke-width="2"/>
+      <path d="M ${pts[2].x} ${pts[2].y} Q 408 118 ${pts[4].x} ${pts[4].y}" fill="none" stroke="#9A5A32" stroke-width="2" stroke-dasharray="4 3"/>
+      ${pts
+        .map(
+          (p, i) => `
+        <g>
+          <circle cx="${p.x}" cy="${p.y}" r="${i === 2 ? 8 : 6}" fill="${i === 2 ? "#C7EA2F" : i === 1 ? "#5B3CE8" : "#FFFDF7"}" stroke="#191614" stroke-width="2" />
+          <text x="${p.lx}" y="${p.ly}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.2" font-weight="700" fill="#191614">${p.label}</text>
+        </g>`
+        )
+        .join("")}
+    `;
+
+    $("#route-list").innerHTML = route
+      .map(
+        (r) => `
+      <div class="route-stop">
+        <div>
+          <small>${escapeHtml(r.role)}</small>
+          <strong>${escapeHtml(r.city_en)}</strong>
+          <p>${escapeHtml(r.note)}</p>
+        </div>
+        <span class="route-badge">${escapeHtml(r.badge)}</span>
+      </div>`
+      )
+      .join("");
+
+    const spots = (state.data.stats.territory_spots || []).filter(
+      (s) => s.city === "Shanghai" && s.lat >= 31.14 && s.lat <= 31.36 && s.lon >= 121.38 && s.lon <= 121.68
+    );
+    if (!spots.length) return;
+
+    const minLat = 31.15, maxLat = 31.345;
+    const minLon = 121.41, maxLon = 121.66;
+    const projX = (lon) => 48 + ((lon - minLon) / (maxLon - minLon)) * 504;
+    const projY = (lat) => 324 - ((lat - minLat) / (maxLat - minLat)) * 284;
+
+    if (!state.selectedSpot) {
+      state.selectedSpot = spots.find((s) => s.category !== "home") || spots[0];
+    }
+
+    const riverPts = [
+      [121.45, 31.15], [121.465, 31.185], [121.495, 31.225],
+      [121.505, 31.245], [121.532, 31.262], [121.555, 31.298], [121.525, 31.345],
+    ];
+    const riverD = riverPts
+      .map(([lon, lat], i) => `${i === 0 ? "M" : "L"} ${projX(lon).toFixed(1)} ${projY(lat).toFixed(1)}`)
+      .join(" ");
+
+    const maxCnt = Math.max(10, ...spots.filter((s) => s.category !== "home").map((s) => s.photo_count));
+    const placedLabels = [];
+    const canPlaceLabel = (lx, ly, w) => {
+      for (const box of placedLabels) {
+        if (Math.abs(lx - box.x) < (w + box.w) * 0.5 + 8 && Math.abs(ly - box.y) < 22) return false;
+      }
+      placedLabels.push({ x: lx, y: ly, w });
+      return true;
+    };
+
+    const spotNodes = spots.map((s, idx) => {
+      const x = projX(s.lon);
+      const y = projY(s.lat);
+      const isHome = s.category === "home";
+      const r = isHome ? 14 : Math.max(8, Math.min(20, 7 + Math.sqrt(s.photo_count / maxCnt) * 14));
+      const isSel = state.selectedSpot && state.selectedSpot.zh === s.zh;
+      const fill = isHome ? "#9A5A32" : s.category === "park" ? "#C7EA2F" : "#5B3CE8";
+      return { s, idx, x, y, r, isSel, fill };
+    });
+
+    const labelTags = [];
+    const orderedForLabel = [...spotNodes].sort((a, b) => (b.isSel ? 1 : 0) - (a.isSel ? 1 : 0) || b.s.photo_count - a.s.photo_count);
+    for (const node of orderedForLabel) {
+      if (labelTags.length >= 6 && !node.isSel) continue;
+      const rawLabel = node.s.category === "home" ? "Home Base" : displayPlace(node.s);
+      const text = rawLabel.length > 22 ? rawLabel.slice(0, 21) + "…" : rawLabel;
+      const estW = text.length * 6.5 + 18;
+      const candidates = [
+        [node.x, node.y - node.r - 12],
+        [node.x, node.y + node.r + 16],
+        [node.x + node.r + estW * 0.45 + 6, node.y + 3],
+        [node.x - node.r - estW * 0.45 - 6, node.y + 3],
+      ];
+      for (const [cx, cy] of candidates) {
+        const clampedX = Math.max(estW * 0.5 + 8, Math.min(592 - estW * 0.5, cx));
+        const clampedY = Math.max(38, Math.min(344, cy));
+        if (canPlaceLabel(clampedX, clampedY, estW) || node.isSel) {
+          labelTags.push({ ...node, lx: clampedX, ly: clampedY, estW, text });
+          break;
+        }
+      }
+    }
+
+    const svgEl = $("#shanghai-map-svg");
+    svgEl.innerHTML = `
+      <defs>
+        <pattern id="shgrid" width="36" height="36" patternUnits="userSpaceOnUse">
+          <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(25,22,20,0.06)" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="600" height="360" fill="url(#shgrid)" />
+      <path d="${riverD}" fill="none" stroke="#BDD6DF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${riverD}" fill="none" stroke="#93B7C4" stroke-width="1.5" stroke-dasharray="4 4" />
+      <text x="${projX(121.488)}" y="${projY(31.21)}" font-family="JetBrains Mono, monospace" font-size="10" fill="#527885" transform="rotate(-48 ${projX(121.488)} ${projY(31.21)})">HUANGPU RIVER</text>
+      <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(25,22,20,0.48)">SHANGHAI · REAL GPS TURF (TAP ANY SPOT)</text>
+      ${spotNodes
+        .map(
+          (n) => `
+          <g class="sh-spot" data-spot-idx="${n.idx}" style="cursor:pointer;">
+            ${n.isSel ? `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(n.r + 6).toFixed(1)}" fill="none" stroke="#191614" stroke-width="2" stroke-dasharray="4 3" />` : ""}
+            <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${n.fill}" fill-opacity="0.88" stroke="#191614" stroke-width="${n.isSel ? 2.4 : 1.5}" />
+          </g>`
+        )
+        .join("")}
+      ${labelTags
+        .map(
+          (t) => `
+          <g class="sh-spot" data-spot-idx="${t.idx}" style="cursor:pointer;">
+            <rect x="${(t.lx - t.estW / 2).toFixed(1)}" y="${(t.ly - 10).toFixed(1)}" width="${t.estW.toFixed(1)}" height="20" rx="10" fill="${t.isSel ? "#191614" : "rgba(251,248,241,0.92)"}" stroke="#191614" stroke-width="${t.isSel ? 1.5 : 1}" />
+            <text x="${t.lx.toFixed(1)}" y="${(t.ly + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${t.isSel ? "#FBF8F1" : "#191614"}">${escapeHtml(t.text)}</text>
+          </g>`
+        )
+        .join("")}
+    `;
+
+    svgEl.querySelectorAll(".sh-spot").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.selectedSpot = spots[Number(el.dataset.spotIdx)];
+        renderTerritory();
+      });
+    });
+
+    $("#spot-chips").innerHTML = spots
+      .slice(0, 10)
+      .map((s, idx) => {
+        const active = state.selectedSpot && state.selectedSpot.zh === s.zh;
+        return `<button class="spot-chip ${active ? "active" : ""}" data-chip-idx="${idx}" type="button">${escapeHtml(displayPlace(s))} (${s.photo_count})</button>`;
+      })
+      .join("");
+    $("#spot-chips").querySelectorAll(".spot-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedSpot = spots[Number(btn.dataset.chipIdx)];
+        renderTerritory();
+      });
+    });
+
+    const sp = state.selectedSpot;
+    const spLabel = displayPlace(sp);
+    const spPreview = assetUrl(sp.preview);
+    $("#spot-inspector").innerHTML = `
+      ${spPreview ? `<img src="${escapeHtml(spPreview)}" alt="${escapeHtml(spLabel)}" data-lightbox="${escapeHtml(spPreview)}" data-caption="${escapeHtml(spLabel + " · Last visited " + sp.latest_date)}" style="cursor:pointer;" />` : ""}
+      <div style="flex:1; min-width:0;">
+        <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--caramel);">${sp.lat.toFixed(4)}°N, ${sp.lon.toFixed(4)}°E · Last visit ${escapeHtml(sp.latest_date)}</div>
+        <div style="font-size:16px; font-weight:700; margin-top:2px;">${escapeHtml(spLabel)}</div>
+        <div style="font-size:13px; color:var(--ink-muted); margin-top:2px;"><strong>${sp.visit_days}</strong> visits · <strong>${sp.photo_count}</strong> Snowy snaps</div>
+      </div>
+      ${
+        sp.category !== "home"
+          ? `<button class="btn btn-sm" id="btn-filter-spot" type="button">Filter Outings</button>`
+          : ""
+      }
+    `;
+
+    const filterBtn = $("#btn-filter-spot");
+    if (filterBtn) {
+      filterBtn.addEventListener("click", () => {
+        state.outingFilter = "all";
+        state.outingSearch = spLabel;
+        $("#outing-search").value = spLabel;
+        $$("#outing-filters .pill").forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
+        renderOutings();
+        $("#outings").scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  }
+
+  function renderSelfies() {
+    const all = state.data.selfies || [];
+    const list = all.filter((s) => {
+      if (state.selfieFilter === "fav") return s.fav;
+      if (state.selfieFilter === "outdoor") return !s.zh_place.includes("家") && s.zh_place !== "未记录定位";
+      return true;
+    });
+
+    $("#selfie-grid").innerHTML = list
+      .map((s) => {
+        const placeLabel = displayPlace(s);
+        const selfieSrc = assetUrl(s.src);
+        return `
+        <article class="polaroid" data-lightbox="${escapeHtml(selfieSrc)}" data-caption="${escapeHtml(s.date + " " + s.time + " · " + placeLabel + (s.fav ? " ★" : ""))}">
+          <img src="${escapeHtml(selfieSrc)}" alt="Yana & Snowy Selfie ${escapeHtml(s.date)}" loading="lazy" />
+          <div class="polaroid-meta">
+            <span>${escapeHtml(s.date)}</span>
+            <span>${s.fav ? "★" : s.is_front_cam ? "FRONT" : "CO"}</span>
+          </div>
+          <div class="polaroid-place">${escapeHtml(placeLabel)}</div>
+        </article>`;
+      })
+      .join("");
+  }
+
+  function renderGigwiHall() {
+    const gigwi = state.data.gigwi || { total_destroyed: 0, graveyard: [] };
+    $("#hero-destroyed-count").textContent = gigwi.total_destroyed ?? 0;
+    $("#graveyard-total").textContent = gigwi.total_destroyed ?? 0;
+
+    $("#graveyard-list").innerHTML = (gigwi.graveyard || [])
+      .map(
+        (g) => `
+      <article class="grave-item">
+        <div class="ball-icon ${escapeHtml(g.colorway || "purple-lime")}" aria-hidden="true"></div>
+        <div class="grave-body">
+          <strong>${escapeHtml(g.name)}</strong>
+          <div class="grave-meta">${escapeHtml(g.date || "")} · ${g.lifespan_days ? `Survived ${g.lifespan_days} days` : "Popped live on site"}${g.source === "arena" ? " · Live Arena" : ""}</div>
+          <p class="grave-cause">${escapeHtml(g.cause || "")}</p>
+        </div>
+        ${
+          g.photo
+            ? `<img src="${escapeHtml(assetUrl(g.photo))}" alt="Retired toy proof" style="width:58px; height:58px; border-radius:10px; object-fit:cover; border:1px solid var(--ink); cursor:pointer;" data-lightbox="${escapeHtml(assetUrl(g.photo))}" data-caption="${escapeHtml(g.name + " — " + g.cause)}" />`
+            : ""
+        }
+      </article>`
+      )
+      .join("");
+  }
+
+  function renderAll() {
+    renderDailyFeed();
+    renderStats();
+    renderOutings();
+    renderTerritory();
+    renderSelfies();
+    renderGigwiHall();
+  }
+
+  function initArena() {
+    const canvas = $("#gigwi-canvas");
+    const stageEl = $("#rameerez-stage");
+    state.arena = new window.GigwiArena(canvas, {
+      stageEl,
+      onHudUpdate(info) {
+        $("#arena-state-text").textContent = info.stateText;
+        $("#arena-state-dot").style.background = info.stateColor;
+        $("#ball-color-label").textContent = info.toyLabel;
+        $("#ball-hp-text").textContent = `${info.hp}%`;
+        $("#ball-hp-fill").style.width = `${info.hp}%`;
+        $("#ball-hp-fill").style.background =
+          info.hp < 35 ? "#d64536" : "linear-gradient(90deg, var(--gigwi-purple), var(--gigwi-lime-deep))";
+        $("#arena-rallies").textContent = info.rallies;
+        $("#arena-air-catches").textContent = info.airCatches;
+        const neckEl = $("#neck-ring-count");
+        if (neckEl) neckEl.textContent = info.neckRingCount ?? 0;
+      },
+      onMoodChange(moodId) {
+        $$("#mood-pills .mood-pill").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mood === moodId);
+        });
+      },
+      async onToyDestroyed(toyType, colorway) {
+        const tName = toyType === "ring" ? "plastic ring" : toyType === "frisbee" ? "frisbee" : "ball";
+        if (state.staticMode) {
+          const gigwi = recordStaticToyDestroyed(toyType, colorway, "arena");
+          renderStats();
+          renderGigwiHall();
+          showToast(`💥 Snowy chewed right through that ${tName}! (#${gigwi.total_destroyed} retired)`);
+          return;
+        }
+        try {
+          const res = await apiJson("/api/toys/destroy", {
+            method: "POST",
+            body: JSON.stringify({ source: "arena", toy_type: toyType, colorway }),
+          });
+          if (state.data && res.gigwi) {
+            state.data.gigwi = res.gigwi;
+            renderStats();
+            renderGigwiHall();
+          }
+          showToast(`💥 Snowy chewed right through that ${tName}! (#${res.gigwi.total_destroyed} retired)`);
+        } catch (err) {
+          console.error(err);
+        }
+      },
+    });
+
+    const syncToyUI = (toy) => {
+      $$("#toy-switcher .toy-tab").forEach((b) => {
+        const active = b.dataset.toy === toy;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      $("#frisbee-subbar").style.display = toy === "frisbee" ? "flex" : "none";
+      $("#ring-subbar").style.display = toy === "ring" ? "flex" : "none";
+      $("#btn-quick-throw").textContent =
+        toy === "ring" ? "Toss Rings (Space) →" : toy === "frisbee" ? "Toss Frisbee (Space) →" : "Toss Ball (Space) →";
+    };
+
+    $("#toy-switcher").addEventListener("click", (e) => {
+      const btn = e.target.closest(".toy-tab");
+      if (!btn) return;
+      const toy = btn.dataset.toy;
+      state.arena.setToyMode(toy);
+      syncToyUI(toy);
+    });
+
+    $("#btn-reveal-ball").addEventListener("click", () => {
+      state.arena.setToyMode("ball", true);
+      syncToyUI("ball");
+    });
+
+    $("#ring-color-dots").addEventListener("click", (e) => {
+      const dot = e.target.closest(".ring-dot");
+      if (!dot) return;
+      $$("#ring-color-dots .ring-dot").forEach((d) => d.classList.toggle("active", d === dot));
+      state.arena.setRingColor(dot.dataset.rcolor);
+    });
+
+    $("#ring-count-btns").addEventListener("click", (e) => {
+      const btn = e.target.closest(".rc-btn");
+      if (!btn) return;
+      $$("#ring-count-btns .rc-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      state.arena.setRingCount(Number(btn.dataset.rcount));
+    });
+
+    $("#btn-shake-rings").addEventListener("click", () => state.arena.shakeOffNeckRings());
+    $("#mood-pills")?.addEventListener("click", (e) => {
+      const pill = e.target.closest(".mood-pill");
+      if (!pill) return;
+      state.arena.setMood(pill.dataset.mood);
+    });
+    $("#btn-quick-throw").addEventListener("click", () => state.arena.quickThrow());
+    $("#btn-new-ball").addEventListener("click", () => state.arena.spawnFreshToy());
+    $("#btn-sound-toggle").addEventListener("click", (e) => {
+      const on = state.arena.toggleSound();
+      e.currentTarget.textContent = on ? "Sound: On" : "Sound: Off";
+      e.currentTarget.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function bindGlobalEvents() {
+    document.addEventListener("click", (e) => {
+      const lb = e.target.closest("[data-lightbox]");
+      if (lb) {
+        openLightbox(lb.dataset.lightbox, lb.dataset.caption || "");
+        return;
+      }
+
+      const editBtn = e.target.closest(".btn-edit-story");
+      if (editBtn) {
+        const card = editBtn.closest(".outing-card");
+        card.querySelector(".story-display").style.display = "none";
+        card.querySelector(".story-editor").classList.add("open");
+        card.querySelector("textarea").focus();
+        return;
+      }
+
+      const cancelBtn = e.target.closest(".btn-cancel-story");
+      if (cancelBtn) {
+        const card = cancelBtn.closest(".outing-card");
+        card.querySelector(".story-editor").classList.remove("open");
+        card.querySelector(".story-display").style.display = "flex";
+        return;
+      }
+
+      const saveBtn = e.target.closest(".btn-save-story");
+      if (saveBtn) {
+        const id = saveBtn.dataset.id;
+        const card = saveBtn.closest(".outing-card");
+        const note = card.querySelector("textarea").value.trim();
+        const mood = card.querySelector(".story-mood-select").value;
+        const gigwi_broken = card.querySelector(".story-ball-check").checked;
+        if (state.staticMode) {
+          const ov = loadStaticOverlay();
+          ov.outingNotes[id] = { note, mood, gigwi_broken };
+          saveStaticOverlay(ov);
+          const target = state.data.outings.find((o) => o.id === id);
+          if (target) {
+            target.story = note;
+            target.mood = mood;
+            target.gigwi_broken = gigwi_broken;
+          }
+          renderOutings();
+          showToast("Story saved in your browser ✨");
+          return;
+        }
+        saveBtn.disabled = true;
+        apiJson(`/api/outings/${encodeURIComponent(id)}/story`, {
+          method: "POST",
+          body: JSON.stringify({ note, mood, gigwi_broken }),
+        })
+          .then(() => {
+            const target = state.data.outings.find((o) => o.id === id);
+            if (target) {
+              target.story = note;
+              target.mood = mood;
+              target.gigwi_broken = gigwi_broken;
+            }
+            renderOutings();
+            showToast("Story saved ✨");
+          })
+          .catch((err) => showToast("Save failed: " + err.message))
+          .finally(() => {
+            saveBtn.disabled = false;
+          });
+      }
+    });
+
+    $("#lightbox-close").addEventListener("click", closeLightbox);
+    $("#lightbox").addEventListener("click", (e) => {
+      if (e.target.id === "lightbox") closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        $("#story-modal").classList.remove("open");
+      }
+    });
+
+    $("#outing-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      state.outingFilter = btn.dataset.filter;
+      state.outingLimit = 12;
+      $$("#outing-filters .pill").forEach((p) => p.classList.toggle("active", p === btn));
+      renderOutings();
+    });
+
+    $("#outing-search").addEventListener("input", (e) => {
+      state.outingSearch = e.target.value;
+      state.outingLimit = 12;
+      renderOutings();
+    });
+
+    $("#btn-load-more").addEventListener("click", () => {
+      state.outingLimit += 14;
+      renderOutings();
+    });
+
+    $("#selfie-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      state.selfieFilter = btn.dataset.sfilter;
+      $$("#selfie-filters .pill").forEach((p) => p.classList.toggle("active", p === btn));
+      renderSelfies();
+    });
+
+    const openStoryModal = () => {
+      $("#ms-date").value = new Date().toISOString().slice(0, 10);
+      $("#story-modal").classList.add("open");
+      $("#ms-place").focus();
+    };
+    $("#btn-open-story").addEventListener("click", openStoryModal);
+    $("#btn-open-story-2").addEventListener("click", openStoryModal);
+    $("#btn-close-story").addEventListener("click", () => $("#story-modal").classList.remove("open"));
+    $("#story-modal").addEventListener("click", (e) => {
+      if (e.target.id === "story-modal") $("#story-modal").classList.remove("open");
+    });
+
+    $("#manual-story-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        date: $("#ms-date").value,
+        place: $("#ms-place").value.trim(),
+        mood: $("#ms-mood").value,
+        note: $("#ms-note").value.trim(),
+        gigwi_broken: $("#ms-broken").checked,
+      };
+      if (state.staticMode) {
+        const entry = {
+          id: `local-story-${Date.now()}`,
+          date: payload.date,
+          time_range: "Story",
+          zh_place: payload.place,
+          en_place: payload.place,
+          city: "Shanghai",
+          category: "city",
+          story: payload.note,
+          mood: payload.mood,
+          gigwi_broken: payload.gigwi_broken,
+          photos: [],
+        };
+        const ov = loadStaticOverlay();
+        ov.customStories.unshift(entry);
+        saveStaticOverlay(ov);
+        state.data.outings.unshift(entry);
+        if (payload.gigwi_broken) {
+          recordStaticToyDestroyed("ball", "purple-lime", "manual", null, `${payload.place}: ${payload.note.slice(0, 56)}`);
+        }
+        renderAll();
+        $("#manual-story-form").reset();
+        $("#story-modal").classList.remove("open");
+        showToast("Saved in your browser preview 🐾");
+        $("#outings").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      try {
+        const res = await apiJson("/api/stories", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        state.data.outings.unshift(res.entry);
+        if (payload.gigwi_broken) {
+          const gres = await apiJson("/api/toys/destroy", {
+            method: "POST",
+            body: JSON.stringify({
+              source: "manual",
+              toy_type: "ball",
+              colorway: "purple-lime",
+              cause: `${payload.place}: ${payload.note.slice(0, 56)}`,
+            }),
+          });
+          state.data.gigwi = gres.gigwi;
+        }
+        renderAll();
+        $("#manual-story-form").reset();
+        $("#story-modal").classList.remove("open");
+        showToast("Added to Snowy's story log 🐾");
+        $("#outings").scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        showToast("Save failed: " + err.message);
+      }
+    });
+
+    $("#gigwi-log-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawVal = $("#gigwi-colorway").value;
+      const [toy_type, colorway] = rawVal.includes(":") ? rawVal.split(":") : ["ball", rawVal];
+      const lifespan_days = Number($("#gigwi-days").value || 7);
+      const cause = $("#gigwi-cause").value.trim();
+      if (state.staticMode) {
+        const gigwi = recordStaticToyDestroyed(toy_type, colorway, "manual", lifespan_days, cause);
+        renderStats();
+        renderGigwiHall();
+        $("#gigwi-cause").value = "";
+        showToast(`Logged! ${gigwi.total_destroyed} brave toys retired.`);
+        return;
+      }
+      try {
+        const res = await apiJson("/api/toys/destroy", {
+          method: "POST",
+          body: JSON.stringify({ source: "manual", toy_type, colorway, lifespan_days, cause }),
+        });
+        state.data.gigwi = res.gigwi;
+        renderStats();
+        renderGigwiHall();
+        $("#gigwi-cause").value = "";
+        showToast(`Logged! ${res.gigwi.total_destroyed} brave toys retired.`);
+      } catch (err) {
+        showToast("Log failed: " + err.message);
+      }
+    });
+
+    const curateBtn = $("#btn-run-curate");
+    if (curateBtn) {
+      curateBtn.addEventListener("click", async () => {
+        curateBtn.disabled = true;
+        const prev = curateBtn.textContent;
+        curateBtn.textContent = "Curating...";
+        try {
+          const res = await apiJson("/api/curate", {
+            method: "POST",
+            body: JSON.stringify({ backfill_days: 1 }),
+          });
+          state.data = res.data;
+          renderAll();
+          const added = (res.summary.added || []).map((a) => `${a.date} (${a.selected}/${a.raw})`).join(", ");
+          showToast(added ? `Curated & published: ${added}` : "Every Snowy photo day is already archived!");
+        } catch (err) {
+          showToast("Curate failed: " + err.message);
+        } finally {
+          curateBtn.disabled = false;
+          curateBtn.textContent = prev;
+        }
+      });
+    }
+
+    $("#btn-sync").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const prev = btn.textContent;
+      btn.textContent = "Syncing...";
+      try {
+        const res = await apiJson("/api/sync", { method: "POST" });
+        state.data = res.data;
+        renderAll();
+        showToast(`iCloud synced in ${res.summary.elapsed_sec}s (${res.summary.total_outings_detected} outings)`);
+      } catch (err) {
+        showToast("Sync failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    });
+  }
+
+  async function boot() {
+    initArena();
+    bindGlobalEvents();
+    try {
+      if (IS_LOCAL_HOST) {
+        try {
+          state.data = await apiJson("/api/data");
+          state.staticMode = false;
+        } catch {
+          state.staticMode = true;
+        }
+      }
+      if (state.staticMode || !state.data) {
+        state.staticMode = true;
+        const res = await fetch("./data/site_data.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.data = applyStaticOverlay(await res.json());
+        // Hide local-Mac-only iCloud sync buttons cleanly on GitHub Pages
+        const syncBtn = $("#btn-sync");
+        if (syncBtn) syncBtn.style.display = "none";
+        const curateBtn = $("#btn-run-curate");
+        if (curateBtn) curateBtn.style.display = "none";
+      }
+      renderAll();
+    } catch (err) {
+      showToast("Could not load Snowy's data: " + err.message);
+    }
+  }
+
+  boot();
+})();

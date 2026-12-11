@@ -1,0 +1,596 @@
+{
+  "synced_at": "2026-12-11 18:36",
+  "profile": {
+    "name": "Snowy",
+    "gender": "male",
+    "birthday": "2024-04-25",
+    "birthday_display": "Apr 25, 2024",
+    "breed_zh": "澳大利亚拉布拉多贵宾犬（澳拉贵）",
+    "breed_en": "Australian Labradoodle",
+    "coat": "Cloud-white curls & caramel floppy ears",
+    "origin": "Born in San Francisco → Picked up in LA → Based in Shanghai & LA",
+    "bases": [
+      "Shanghai",
+      "Los Angeles"
+    ],
+    "obsession": "Ball (#1) > Frisbee (#2) & Indoor Carnival Rings"
+  },
+  "counts": {
+    "total_assets": 4864,
+    "photos": 4139,
+    "videos": 725,
+    "favorites": 110,
+    "yana_selfies": 814,
+    "outings_logged": 116,
+    "unique_places": 59,
+    "cities_stamped": 5
+  },
+  "transpacific_route": [
+    {
+      "id": "sf",
+      "city_zh": "San Francisco",
+      "city_en": "San Francisco",
+      "role": "ORIGIN · APR 25, 2024",
+      "note": "Born at a San Francisco kennel — day one of Snowy's story.",
+      "lat": 37.7749,
+      "lon": -122.4194,
+      "badge": "BORN 2024.4.25"
+    },
+    {
+      "id": "la",
+      "city_zh": "Los Angeles",
+      "city_en": "Los Angeles",
+      "role": "HOME BASE · PICKED UP & US HOME",
+      "note": "Adopted into the family in LA, and forever half of his bicoastal life.",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "badge": "LA BASE"
+    },
+    {
+      "id": "shanghai",
+      "city_zh": "Shanghai",
+      "city_en": "Shanghai",
+      "role": "HOME BASE · MAIN TURF",
+      "note": "Cruising 55 favorite parks & riverside lawns across the city.",
+      "lat": 31.2304,
+      "lon": 121.4737,
+      "badge": "4,139 PHOTOS"
+    },
+    {
+      "id": "suzhou",
+      "city_zh": "Suzhou",
+      "city_en": "Suzhou",
+      "role": "ROADTRIP · AUTUMN LAWN RUN",
+      "note": "Dec 2025 at Kimpton Bamboo Grove — full-speed ball sprinting across golden grass.",
+      "lat": 31.3,
+      "lon": 120.62,
+      "badge": "DEC 2025"
+    },
+    {
+      "id": "bangkok",
+      "city_zh": "Bangkok",
+      "city_en": "Bangkok",
+      "role": "JET-SETTER · SEAT 8A / 9A",
+      "note": "Flew business class for Lunar New Year & Nov 2026 adventures in Phloen Chit.",
+      "lat": 13.7563,
+      "lon": 100.5018,
+      "badge": "BUSINESS CLASS"
+    }
+  ],
+  "territory_spots": [
+    {
+      "zh": "上海浦东滨江 · 家",
+      "en": "Shanghai Home · Pudong",
+      "city": "Shanghai",
+      "category": "home",
+      "lat": 31.24425,
+      "lon": 121.53646,
+      "photo_count": 2158,
+      "visit_days": 172,
+      "latest_date": "2026-12-05",
+      "preview": ""
+    },
+    {
+      "zh": "曼谷 · Phloen Chit / Nai Lert",
+      "en": "Bangkok · Phloen Chit",
+      "city": "Bangkok",
+      "category": "travel",
+      "lat": 13.74074,
+      "lon": 100.55794,
+      "photo_count": 125,
+      "visit_days": 7,
+      "latest_date": "2026-11-09",
+      "preview": ""
+    },
+    {
+      "zh": "浦东滨江绿道",
+      "en": "Pudong Riverside Trail",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.24957,
+      "lon": 121.52804,
+      "photo_count": 95,
+      "visit_days": 6,
+      "latest_date": "2026-12-03",
+      "preview": "/media/outings/outing-2026-11-24-2_67529.jpg"
+    },
+    {
+      "zh": "金桥碧云片区",
+      "en": "Jinqiao / Biyun",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.24365,
+      "lon": 121.59426,
+      "photo_count": 94,
+      "visit_days": 2,
+      "latest_date": "2026-08-06",
+      "preview": "/media/outings/outing-2026-06-01-2_51557.jpg"
+    },
+    {
+      "zh": "东岸绿道",
+      "en": "Dong'an Greenway",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23385,
+      "lon": 121.52164,
+      "photo_count": 89,
+      "visit_days": 11,
+      "latest_date": "2026-10-13",
+      "preview": "/media/outings/outing-2026-10-13-1_66124.jpg"
+    },
+    {
+      "zh": "金杨片区",
+      "en": "Jinyang",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.25143,
+      "lon": 121.56123,
+      "photo_count": 72,
+      "visit_days": 11,
+      "latest_date": "2026-09-26",
+      "preview": "/media/outings/outing-2026-04-30-1_49988.jpg"
+    },
+    {
+      "zh": "滨江大道",
+      "en": "Binjiang Avenue",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.24462,
+      "lon": 121.51941,
+      "photo_count": 71,
+      "visit_days": 11,
+      "latest_date": "2026-12-05",
+      "preview": "/media/outings/outing-2026-12-05-1_68289.jpg"
+    },
+    {
+      "zh": "森兰绿地",
+      "en": "Senlan Greenland",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.30728,
+      "lon": 121.60002,
+      "photo_count": 60,
+      "visit_days": 7,
+      "latest_date": "2026-09-07",
+      "preview": "/media/outings/outing-2026-09-07-1_64445.jpg"
+    },
+    {
+      "zh": "滨江滑板公园",
+      "en": "Binjiang Skate Park",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.18607,
+      "lon": 121.46791,
+      "photo_count": 57,
+      "visit_days": 2,
+      "latest_date": "2026-04-09",
+      "preview": "/media/outings/outing-2026-04-09-2_49229.jpg"
+    },
+    {
+      "zh": "洋泾滨江",
+      "en": "Yangjing Riverside",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23894,
+      "lon": 121.54571,
+      "photo_count": 53,
+      "visit_days": 19,
+      "latest_date": "2026-10-05",
+      "preview": "/media/outings/outing-2026-10-05-1_65806.jpg"
+    },
+    {
+      "zh": "金桥",
+      "en": "Jinqiao",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.25278,
+      "lon": 121.58603,
+      "photo_count": 46,
+      "visit_days": 8,
+      "latest_date": "2026-11-07",
+      "preview": "/media/outings/outing-2026-10-10-1_65970.jpg"
+    },
+    {
+      "zh": "金桥/浦东东郊公园",
+      "en": "East Pudong · Jinqiao",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23541,
+      "lon": 121.6196,
+      "photo_count": 40,
+      "visit_days": 2,
+      "latest_date": "2026-11-29",
+      "preview": "/media/outings/outing-2026-11-29-2_67850.jpg"
+    },
+    {
+      "zh": "Luoshan Road",
+      "en": "Luoshan Road",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.2493,
+      "lon": 121.55308,
+      "photo_count": 39,
+      "visit_days": 7,
+      "latest_date": "2026-08-06",
+      "preview": "/media/outings/outing-2026-08-06-2_54698.jpg"
+    },
+    {
+      "zh": "花木时光里",
+      "en": "Huamu Shiguangli",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.21855,
+      "lon": 121.5377,
+      "photo_count": 39,
+      "visit_days": 5,
+      "latest_date": "2026-06-10",
+      "preview": "/media/outings/outing-2026-06-10-1_52424.jpg"
+    },
+    {
+      "zh": "徐汇",
+      "en": "Xuhui",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.16904,
+      "lon": 121.46613,
+      "photo_count": 38,
+      "visit_days": 5,
+      "latest_date": "2026-04-09",
+      "preview": ""
+    },
+    {
+      "zh": "奉贤/金山海边",
+      "en": "South Shanghai Coast",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 30.93197,
+      "lon": 121.5051,
+      "photo_count": 38,
+      "visit_days": 1,
+      "latest_date": "2025-10-03",
+      "preview": ""
+    },
+    {
+      "zh": "徐汇龙华",
+      "en": "Longhua · Xuhui",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.16519,
+      "lon": 121.46032,
+      "photo_count": 31,
+      "visit_days": 2,
+      "latest_date": "2024-12-29",
+      "preview": ""
+    },
+    {
+      "zh": "金桥金槐路草坪",
+      "en": "Jinhuai Rd · Jinqiao",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23618,
+      "lon": 121.61882,
+      "photo_count": 27,
+      "visit_days": 2,
+      "latest_date": "2026-11-29",
+      "preview": ""
+    },
+    {
+      "zh": "锦绣文化公园",
+      "en": "Jinxiu Culture Park",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.18922,
+      "lon": 121.54156,
+      "photo_count": 26,
+      "visit_days": 1,
+      "latest_date": "2026-10-05",
+      "preview": "/media/outings/outing-2026-10-05-2_65709.jpg"
+    },
+    {
+      "zh": "西岸梦中心",
+      "en": "Gate M West Bund",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.16142,
+      "lon": 121.46604,
+      "photo_count": 23,
+      "visit_days": 4,
+      "latest_date": "2026-06-07",
+      "preview": "/media/outings/outing-2026-06-07-2_52263.jpg"
+    },
+    {
+      "zh": "科技馆周边草坪",
+      "en": "Science & Tech Museum",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.21768,
+      "lon": 121.54103,
+      "photo_count": 22,
+      "visit_days": 6,
+      "latest_date": "2026-10-31",
+      "preview": "/media/outings/outing-2026-10-31-1_66669.jpg"
+    },
+    {
+      "zh": "民生路滨江",
+      "en": "Minsheng Rd Riverside",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23576,
+      "lon": 121.54395,
+      "photo_count": 21,
+      "visit_days": 5,
+      "latest_date": "2026-11-29",
+      "preview": "/media/outings/outing-2026-11-21-1_67408.jpg"
+    }
+  ],
+  "monthly_series": [
+    {
+      "month": "2024-08",
+      "count": 24
+    },
+    {
+      "month": "2024-09",
+      "count": 2
+    },
+    {
+      "month": "2024-11",
+      "count": 5
+    },
+    {
+      "month": "2024-12",
+      "count": 121
+    },
+    {
+      "month": "2025-01",
+      "count": 47
+    },
+    {
+      "month": "2025-02",
+      "count": 4
+    },
+    {
+      "month": "2025-03",
+      "count": 14
+    },
+    {
+      "month": "2025-04",
+      "count": 4
+    },
+    {
+      "month": "2025-05",
+      "count": 22
+    },
+    {
+      "month": "2025-06",
+      "count": 15
+    },
+    {
+      "month": "2025-08",
+      "count": 6
+    },
+    {
+      "month": "2025-09",
+      "count": 131
+    },
+    {
+      "month": "2025-10",
+      "count": 368
+    },
+    {
+      "month": "2025-11",
+      "count": 329
+    },
+    {
+      "month": "2025-12",
+      "count": 414
+    },
+    {
+      "month": "2026-01",
+      "count": 157
+    },
+    {
+      "month": "2026-02",
+      "count": 218
+    },
+    {
+      "month": "2026-03",
+      "count": 251
+    },
+    {
+      "month": "2026-04",
+      "count": 248
+    },
+    {
+      "month": "2026-05",
+      "count": 196
+    },
+    {
+      "month": "2026-06",
+      "count": 837
+    },
+    {
+      "month": "2026-07",
+      "count": 9
+    },
+    {
+      "month": "2026-08",
+      "count": 337
+    },
+    {
+      "month": "2026-09",
+      "count": 352
+    },
+    {
+      "month": "2026-10",
+      "count": 321
+    },
+    {
+      "month": "2026-11",
+      "count": 276
+    },
+    {
+      "month": "2026-12",
+      "count": 156
+    }
+  ],
+  "analytics": {
+    "unique_days": 262,
+    "longest_streak_days": 13,
+    "longest_streak_range": "2025-12-22 ~ 2026-01-03",
+    "biggest_day": "2026-06-01",
+    "biggest_day_count": 147,
+    "biggest_day_place": "金桥碧云片区",
+    "peak_hour": 16,
+    "peak_hour_label": "16:00–17:00",
+    "peak_hour_count": 649,
+    "peak_weekday": "Sun",
+    "hourly_series": [
+      {
+        "hour": 0,
+        "count": 49
+      },
+      {
+        "hour": 1,
+        "count": 20
+      },
+      {
+        "hour": 2,
+        "count": 1
+      },
+      {
+        "hour": 3,
+        "count": 0
+      },
+      {
+        "hour": 4,
+        "count": 0
+      },
+      {
+        "hour": 5,
+        "count": 1
+      },
+      {
+        "hour": 6,
+        "count": 4
+      },
+      {
+        "hour": 7,
+        "count": 6
+      },
+      {
+        "hour": 8,
+        "count": 31
+      },
+      {
+        "hour": 9,
+        "count": 155
+      },
+      {
+        "hour": 10,
+        "count": 248
+      },
+      {
+        "hour": 11,
+        "count": 258
+      },
+      {
+        "hour": 12,
+        "count": 162
+      },
+      {
+        "hour": 13,
+        "count": 251
+      },
+      {
+        "hour": 14,
+        "count": 395
+      },
+      {
+        "hour": 15,
+        "count": 635
+      },
+      {
+        "hour": 16,
+        "count": 649
+      },
+      {
+        "hour": 17,
+        "count": 560
+      },
+      {
+        "hour": 18,
+        "count": 270
+      },
+      {
+        "hour": 19,
+        "count": 396
+      },
+      {
+        "hour": 20,
+        "count": 278
+      },
+      {
+        "hour": 21,
+        "count": 196
+      },
+      {
+        "hour": 22,
+        "count": 186
+      },
+      {
+        "hour": 23,
+        "count": 113
+      }
+    ],
+    "weekday_series": [
+      {
+        "label": "Mon",
+        "count": 667
+      },
+      {
+        "label": "Tue",
+        "count": 566
+      },
+      {
+        "label": "Wed",
+        "count": 486
+      },
+      {
+        "label": "Thu",
+        "count": 639
+      },
+      {
+        "label": "Fri",
+        "count": 531
+      },
+      {
+        "label": "Sat",
+        "count": 972
+      },
+      {
+        "label": "Sun",
+        "count": 1003
+      }
+    ]
+  }
+}

@@ -1,0 +1,2093 @@
+(function () {
+  "use strict";
+
+  const SPRITE_URLS = {
+    gaze: [
+      ["./media/sprites/gaze_0_0.png?v=3", "./media/sprites/gaze_0_1.png?v=3", "./media/sprites/gaze_0_2.png?v=3"],
+      ["./media/sprites/gaze_1_0.png?v=3", "./media/sprites/gaze_1_1.png?v=3", "./media/sprites/gaze_1_2.png?v=3"],
+      ["./media/sprites/gaze_2_0.png?v=3", "./media/sprites/gaze_2_1.png?v=3", "./media/sprites/gaze_2_2.png?v=3"],
+    ],
+    excited: "./media/sprites/expr_puppy.png?v=3",
+    // Real iCloud album Snowy expressions (silky fur-edge cutouts!)
+    expr: {
+      wink: "./media/sprites/expr_wink.png?v=3",
+      laugh: "./media/sprites/expr_laugh.png?v=3",
+      tilt: "./media/sprites/expr_tilt.png?v=3",
+      sideeye: "./media/sprites/expr_sideeye.png?v=3",
+      bedhead: "./media/sprites/expr_bedhead.png?v=3",
+      sleepy: "./media/sprites/expr_sleepy.png?v=3",
+      puppy: "./media/sprites/expr_puppy.png?v=3",
+      ski: "./media/sprites/expr_ski.png?v=3",
+    },
+    // Full-body razor-clean transparent action cutouts (NO circle background!)
+    bodyRun: "./media/sprites/body_run.png?v=3",
+    bodyLeapFrisbee: "./media/sprites/body_leap_frisbee.png?v=3",
+    bodyHoldBall: "./media/sprites/body_hold_ball.png?v=3",
+    bodyHoldFrisbee: "./media/sprites/body_hold_frisbee.png?v=3",
+    bodyRingReady: "./media/sprites/body_ring_ready.png?v=3",
+    bodyTugBall: "./media/sprites/body_tug_ball.png?v=3",
+    // Realistic toy sprites
+    ball: "./media/sprites/gigwi_ball_real.png?v=3",
+    frisbee: "./media/sprites/frisbee_real.png?v=3",
+  };
+
+  const MOOD_QUIPS = {
+    gaze: "👀 Eyes locked on the toy — move around!",
+    wink: "😉 Hey there! Bet you can't throw it past me!",
+    laugh: "😜 Best day EVER! Throw it again!!",
+    tilt: "🤨 Wait... did you just say 'ball'?!",
+    sideeye: "😒 Really? No ball? Bold move.",
+    bedhead: "⚡ Just woke up. Still ready for fetch.",
+    sleepy: "😴 Five more minutes... unless you have a ball.",
+    puppy: "🥺 Pleeease throw it? Just one more toss?",
+    ski: "😎 Alps powder pro — still chasing balls in snow!",
+  };
+
+  const BALL_COLORWAYS = [
+    { id: "purple-lime", label: "Purple-Lime Ball", filter: "none", fuzz: ["#C9EC2F", "#6F48D8", "#E6F987"] },
+    { id: "orange-blue", label: "Orange-Blue Ball", filter: "hue-rotate(92deg) saturate(1.15)", fuzz: ["#F26E22", "#2C7DE8", "#FFD294"] },
+    { id: "pink-yellow", label: "Pink-Yellow Ball", filter: "hue-rotate(34deg) saturate(1.15)", fuzz: ["#EA4D8B", "#F8E143", "#FFA6CA"] },
+    { id: "mint-coral", label: "Mint-Coral Ball", filter: "hue-rotate(-78deg) saturate(1.08)", fuzz: ["#2BBF9B", "#FF7756", "#A7F0DB"] },
+  ];
+
+  const RING_PALETTE = {
+    "ring-red": { id: "ring-red", label: "Red Ring", fill: "#F03E3E", dark: "#B02020", light: "#FF9B9B" },
+    "ring-yellow": { id: "ring-yellow", label: "Yellow Ring", fill: "#F5C418", dark: "#B88B00", light: "#FFF1A6" },
+    "ring-blue": { id: "ring-blue", label: "Blue Ring", fill: "#228BE6", dark: "#135A9E", light: "#99CEFF" },
+    "ring-green": { id: "ring-green", label: "Green Ring", fill: "#2FB344", dark: "#1A7A2A", light: "#9CEEA9" },
+    "ring-pink": { id: "ring-pink", label: "Pink Ring", fill: "#F06595", dark: "#B52E5D", light: "#FFBDD4" },
+  };
+  const RING_ORDER = ["ring-red", "ring-yellow", "ring-blue", "ring-green", "ring-pink"];
+
+  class ToyAudio {
+    constructor() {
+      this.enabled = false;
+      this.ctx = null;
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    squeak(pitchScale = 1) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1150 * pitchScale, now);
+      osc.frequency.exponentialRampToValueAtTime(2080 * pitchScale, now + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(1420 * pitchScale, now + 0.13);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+    whoosh() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+    ringClink(pitch = 1) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(760 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(1180 * pitch, now + 0.07);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+    bounce(strength = 0.6) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(64, now + 0.08);
+      gain.gain.setValueAtTime(Math.min(0.11, 0.04 + strength * 0.07), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+    pop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(105, now + 0.17);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function dist(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+  function loadImg(url) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    return img;
+  }
+
+  class SnowyPlayground {
+    constructor(canvas, opts = {}) {
+      this.canvas = canvas;
+      this.stageEl = opts.stageEl || canvas.parentElement;
+      this.ctx = canvas.getContext("2d");
+      this.opts = opts;
+      this.audio = new ToyAudio();
+      this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      this.imgs = {
+        gaze: SPRITE_URLS.gaze.map((row) => row.map(loadImg)),
+        excited: loadImg(SPRITE_URLS.excited),
+        expr: Object.fromEntries(Object.entries(SPRITE_URLS.expr).map(([k, u]) => [k, loadImg(u)])),
+        bodyRun: loadImg(SPRITE_URLS.bodyRun),
+        bodyLeapFrisbee: loadImg(SPRITE_URLS.bodyLeapFrisbee),
+        bodyHoldBall: loadImg(SPRITE_URLS.bodyHoldBall),
+        bodyHoldFrisbee: loadImg(SPRITE_URLS.bodyHoldFrisbee),
+        bodyRingReady: loadImg(SPRITE_URLS.bodyRingReady),
+        bodyTugBall: loadImg(SPRITE_URLS.bodyTugBall),
+        ball: loadImg(SPRITE_URLS.ball),
+        frisbee: loadImg(SPRITE_URLS.frisbee),
+      };
+
+      this.W = 1100;
+      this.H = 540;
+      this.homeX = 820;
+      this.homeY = 285;
+      this.circleR = 178;
+      this.groundY = 510;
+
+      // Active toy: "ball" | "frisbee" | "ring"
+      this.toyMode = "ball";
+      this.ringColorId = "ring-mix";
+      this.ringCount = 1;
+      this.ringMixCursor = 0;
+
+      // States: STALKING | AIMING | CHASING | LEAP_HOLD | TROTTING_BACK | KEEP_AWAY | TUG_OF_WAR | DROP_TEASE | RING_PLAY | RING_SHOWOFF | TOY_BROKEN
+      this.state = "STALKING";
+      this.stateTime = 0;
+      this.time = 0;
+
+      this.rallies = 0;
+      this.airCatches = 0;
+      this.ringsCaughtTotal = 0;
+      this.colorIdx = 0;
+      this.hpByToy = { ball: 100, frisbee: 100, ring: 100 };
+
+      this.pointer = {
+        x: 340,
+        y: 260,
+        insideStage: false,
+        overInteractive: false,
+        down: false,
+        downX: 0,
+        downY: 0,
+        trail: [],
+        waveEnergy: 0,
+        lastX: 340,
+        idleTime: 0,
+      };
+
+      // Primary projectile (used by Ball & Frisbee modes)
+      this.proj = {
+        x: 340,
+        y: 260,
+        vx: 0,
+        vy: 0,
+        r: 23,
+        rot: 0,
+        vrot: 0,
+        scaleX: 1,
+        scaleY: 1,
+        heldBy: "pointer", // pointer | air | snowy | broken
+        bounces: 0,
+        toyType: "ball",
+      };
+
+      // Active airborne/bouncing carnival rings in Ring mode (1..5 simultaneous!)
+      this.activeRings = [];
+      this.ringRoundTotal = 0;
+      this.ringRoundCaught = 0;
+      this.ringCatchPause = 0;
+
+      // Dropped frisbee gag when switching from Frisbee -> Ball (#1 priority!)
+      this.droppedToy = null;
+
+      this.dog = {
+        x: 820,
+        y: 285,
+        vx: 0,
+        vy: 0,
+        facing: 1, // 1 right, -1 left
+        portraitMode: true, // true = big head in orange circle, false = full-body transparent cutout (NO circle!)
+        gazeRow: 1,
+        gazeCol: 1,
+        prevImg: null,
+        crossFade: 1,
+        lookNx: 0,
+        lookNy: 0,
+        tilt: 0,
+        stretchX: 0,
+        stretchY: 0,
+        stretchVx: 0,
+        stretchVy: 0,
+        squishX: 1,
+        squishY: 1,
+        runPhase: 0,
+        dodgesLeft: 2,
+        dodgeCooldown: 0,
+        ignoreTimer: 0,
+        tugProgress: 0,
+        cheekGrabbed: false,
+        neckRings: [], // stacked colorful rings worn around Snowy's real neck!
+        moodLock: null, // null = live gaze + organic moods, or explicit expr key
+        autoExpr: null,
+        autoExprTimer: 0,
+        boopCount: 0,
+        lastPortraitImg: null,
+        speech: "",
+        speechTimer: 0,
+      };
+
+      this.particles = [];
+      this.brokenPieces = [];
+      this.screenShake = 0;
+
+      this.bindEvents();
+      this.resize();
+      this.syncHud();
+
+      this.lastFrame = performance.now();
+      this.raf = requestAnimationFrame((now) => this.loop(now));
+    }
+
+    get colorway() {
+      return BALL_COLORWAYS[this.colorIdx % BALL_COLORWAYS.length];
+    }
+
+    get currentHp() {
+      return this.hpByToy[this.toyMode] ?? 100;
+    }
+
+    set currentHp(val) {
+      this.hpByToy[this.toyMode] = clamp(val, 0, 100);
+    }
+
+    getRingStyle(idx = 0) {
+      if (this.ringColorId !== "ring-mix" && RING_PALETTE[this.ringColorId]) {
+        return RING_PALETTE[this.ringColorId];
+      }
+      const key = RING_ORDER[(this.ringMixCursor + idx) % RING_ORDER.length];
+      return RING_PALETTE[key];
+    }
+
+    getCurrentToyLabel() {
+      if (this.toyMode === "ball") return this.colorway.label;
+      if (this.toyMode === "frisbee") return "Sky-Blue Frisbee";
+      if (this.ringColorId === "ring-mix") return `Mix Rings ×${this.ringCount}`;
+      return `${RING_PALETTE[this.ringColorId].label} ×${this.ringCount}`;
+    }
+
+    setToyMode(mode, fromPriorityBtn = false) {
+      if (!["ball", "frisbee", "ring"].includes(mode)) return;
+      const prev = this.toyMode;
+      if (prev === mode && !fromPriorityBtn) return;
+
+      // Priority gag: Ball ALWAYS beats Frisbee! If Snowy had the frisbee, he instantly drops it!
+      if (prev === "frisbee" && mode === "ball" && !this.dog.portraitMode) {
+        this.droppedToy = {
+          x: this.dog.x,
+          y: this.dog.y + 10,
+          vx: -this.dog.facing * 90,
+          vy: -120,
+          rot: 0,
+          life: 1.5,
+        };
+      }
+
+      this.toyMode = mode;
+      this.activeRings = [];
+      this.proj.toyType = mode;
+      this.proj.heldBy = "pointer";
+      this.proj.vx = 0;
+      this.proj.vy = 0;
+      this.proj.rot = 0;
+      this.proj.x = this.pointer.insideStage ? this.pointer.x : this.W * 0.5;
+      this.proj.y = this.pointer.insideStage ? this.pointer.y : this.H * 0.44;
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+      this.dog.vx = 0;
+      this.dog.vy = 0;
+
+      if (mode === "ball") {
+        this.audio.squeak(1.25);
+        this.setSpeech(
+          prev === "frisbee" ? "WAIT — YOU HAVE A BALL?! Bye frisbee!" : "Ball is #1. Always!",
+          2.1
+        );
+      } else if (mode === "frisbee") {
+        this.audio.whoosh();
+        this.setSpeech("No ball? Ugh... fine, frisbee it is!", 2.3);
+      } else if (mode === "ring") {
+        this.audio.ringClink(1.1);
+        this.setSpeech("Ring toss time! Throw 1 to 5 — bring it on!", 2.3);
+      }
+      this.setState("STALKING");
+    }
+
+    setMood(moodId) {
+      // Clicking the currently active non-gaze mood toggles cleanly back to Gaze!
+      const isSameMood = moodId && moodId !== "gaze" && this.dog.moodLock === moodId;
+      const resolved = isSameMood || !moodId || moodId === "gaze" ? "gaze" : moodId;
+      const next = resolved === "gaze" ? null : resolved;
+      this.dog.moodLock = next;
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+      this.dog.vx = 0;
+      this.dog.vy = 0;
+      this.dog.squishX = 1.07;
+      this.dog.squishY = 0.93;
+      this.proj.heldBy = "pointer";
+      this.activeRings = [];
+      this.state = "STALKING";
+      this.stateTime = 0;
+      this.setSpeech(MOOD_QUIPS[resolved] || "", 2.4);
+      if (next === "wink" || next === "laugh") this.audio.squeak(1.2);
+      if (this.opts.onMoodChange) this.opts.onMoodChange(resolved);
+      this.syncHud();
+    }
+
+    setRingColor(colorId) {
+      this.ringColorId = colorId;
+      this.syncHud();
+    }
+
+    setRingCount(count) {
+      this.ringCount = clamp(Number(count) || 1, 1, 5);
+      if (this.toyMode === "ring") {
+        const msgs = {
+          1: "Just 1 ring? Easy peasy!",
+          2: "Double toss! Watch me catch both!",
+          3: "3 rings at once! Stack 'em on my neck!",
+          4: "4 flying rings?! Challenge accepted!",
+          5: "5-RING CHAOS MODE!! Let's gooo!!",
+        };
+        this.setSpeech(msgs[this.ringCount], 2.0);
+      }
+      this.syncHud();
+    }
+
+    shakeOffNeckRings() {
+      if (!this.dog.neckRings.length) {
+        this.setSpeech("No rings on my neck yet — toss me one!", 1.6);
+        return;
+      }
+      const dropped = this.dog.neckRings.splice(0);
+      for (let i = 0; i < dropped.length; i++) {
+        const r = dropped[i];
+        this.spawnBurst(this.dog.x, this.dog.y - 10, [r.fill, r.light], 6);
+      }
+      this.audio.ringClink(0.85);
+      this.dog.squishX = 1.12;
+      this.dog.squishY = 0.88;
+      this.setSpeech("Shook 'em off! Ready for round two!", 1.7);
+      this.syncHud();
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.W = Math.max(320, rect.width);
+      this.H = Math.max(380, rect.height);
+      this.canvas.width = Math.round(this.W * dpr);
+      this.canvas.height = Math.round(this.H * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isNarrow = this.W < 820;
+      if (isNarrow) {
+        this.circleR = Math.min(134, this.W * 0.33);
+        this.homeX = this.W * 0.5;
+        this.homeY = this.H - this.circleR - 64;
+        this.groundY = this.H - 22;
+      } else {
+        this.circleR = clamp(Math.min(this.W * 0.158, this.H * 0.325), 142, 176);
+        this.homeX = this.W * 0.765;
+        this.homeY = this.H * 0.435;
+        this.groundY = this.H - 22;
+      }
+
+      if (this.dog.portraitMode) {
+        this.dog.x = this.homeX;
+        this.dog.y = this.homeY;
+      } else {
+        this.dog.x = clamp(this.dog.x, 95, this.W - 95);
+        this.dog.y = clamp(this.dog.y, 100, this.groundY - 75);
+      }
+
+      if (!this.pointer.insideStage && this.proj.heldBy === "pointer") {
+        this.pointer.x = isNarrow ? this.W * 0.24 : this.W * 0.52;
+        this.pointer.y = isNarrow ? this.H * 0.62 : this.H * 0.44;
+        this.proj.x = this.pointer.x;
+        this.proj.y = this.pointer.y;
+      }
+    }
+
+    setSpeech(text, duration = 2.2) {
+      this.dog.speech = text;
+      this.dog.speechTimer = duration;
+    }
+
+    setState(next) {
+      this.state = next;
+      this.stateTime = 0;
+      this.syncHud();
+    }
+
+    syncHud() {
+      const toyName = this.toyMode === "ball" ? "ball" : this.toyMode === "frisbee" ? "frisbee" : "rings";
+      const stateMap = {
+        STALKING: {
+          text:
+            this.toyMode === "ring"
+              ? `⭕ Ring Toss (×${this.ringCount}) · Flick or click to toss — caught rings stack right on Snowy's neck!`
+              : this.toyMode === "frisbee"
+              ? "🥏 Frisbee Backup Mode · Flick to sail it across the yard for a mid-air leap!"
+              : "👀 Eyes locked on the ball · Flick to toss, or squish Snowy's fluffy cheeks!",
+          color: this.toyMode === "frisbee" ? "#228BE6" : this.toyMode === "ring" ? "#2FB344" : "#F06423",
+        },
+        AIMING: { text: `🎯 Aiming the ${toyName}... release to launch!`, color: "#5b3ce8" },
+        CHASING: { text: `💨 Full-speed zoomies after the ${toyName}!`, color: "#F06423" },
+        LEAP_HOLD: { text: "✈️ MID-AIR SNATCH!!", color: "#228BE6" },
+        TROTTING_BACK: { text: `🐾 Trotting back with the ${toyName}...`, color: "#9a5a32" },
+        KEEP_AWAY: { text: `😈 No take, only throw! Chase him, hold to tug, or walk away to trick him`, color: "#5b3ce8" },
+        TUG_OF_WAR: { text: `💪 Tug of war! Pull outward to pry the ${toyName} loose!`, color: "#d64536" },
+        DROP_TEASE: { text: `🥺 Oh, you stopped chasing? Fine, dropping the ${toyName} right here!`, color: "#8fb30f" },
+        RING_PLAY: { text: `⭕ Ring volley (${this.ringRoundCaught}/${this.ringRoundTotal} caught · ${this.dog.neckRings.length} on neck)`, color: "#2FB344" },
+        RING_SHOWOFF: { text: `🎉 Showing off ${this.dog.neckRings.length} ring${this.dog.neckRings.length === 1 ? "" : "s"} stacked on his neck — toss again!`, color: "#2FB344" },
+        TOY_BROKEN: { text: `💥 Chewed right through that ${toyName}! Dropping a fresh one...`, color: "#d64536" },
+      };
+      const info = stateMap[this.state] || stateMap.STALKING;
+      if (this.opts.onHudUpdate) {
+        this.opts.onHudUpdate({
+          toyMode: this.toyMode,
+          state: this.state,
+          stateText: info.text,
+          stateColor: info.color,
+          hp: Math.max(0, Math.round(this.currentHp)),
+          toyLabel: this.getCurrentToyLabel(),
+          rallies: this.rallies,
+          airCatches: this.airCatches,
+          neckRingCount: this.dog.neckRings.length,
+          ringsCaughtTotal: this.ringsCaughtTotal,
+        });
+      }
+      if (this.proj.heldBy === "pointer" && !this.pointer.overInteractive) {
+        this.stageEl.classList.add("cursor-gigwi");
+      } else {
+        this.stageEl.classList.remove("cursor-gigwi");
+      }
+      this.stageEl.classList.toggle("is-playing", !this.dog.portraitMode);
+    }
+
+    toStagePt(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        inside: e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom,
+      };
+    }
+
+    isOverControl(target) {
+      return !!(
+        target &&
+        target.closest &&
+        target.closest("button, a, input, select, textarea, .hero-actions, .hero-hud-bar, .toy-controls-wrap, .mood-bar-wrap")
+      );
+    }
+
+    bindEvents() {
+      window.addEventListener("resize", () => this.resize());
+
+      window.addEventListener("pointermove", (e) => {
+        const pt = this.toStagePt(e);
+        const dx = pt.x - this.pointer.lastX;
+        this.pointer.waveEnergy = clamp(this.pointer.waveEnergy + Math.abs(dx) * 0.012, 0, 1.8);
+        this.pointer.lastX = pt.x;
+        this.pointer.x = pt.x;
+        this.pointer.y = pt.y;
+        this.pointer.insideStage = pt.inside;
+        this.pointer.overInteractive = this.isOverControl(e.target);
+        if (Math.abs(dx) > 1.5 || pt.inside) this.pointer.idleTime = 0;
+
+        const now = performance.now();
+        this.pointer.trail.push({ x: pt.x, y: pt.y, t: now });
+        if (this.pointer.trail.length > 10) this.pointer.trail.shift();
+
+        if (this.proj.heldBy === "pointer" && !this.pointer.overInteractive && pt.inside) {
+          this.stageEl.classList.add("cursor-gigwi");
+        } else {
+          this.stageEl.classList.remove("cursor-gigwi");
+        }
+      });
+
+      this.stageEl.addEventListener("pointerdown", (e) => {
+        if (this.isOverControl(e.target)) return;
+        const pt = this.toStagePt(e);
+        this.pointer.x = pt.x;
+        this.pointer.y = pt.y;
+        this.pointer.down = true;
+        this.pointer.downX = pt.x;
+        this.pointer.downY = pt.y;
+        this.pointer.trail = [{ x: pt.x, y: pt.y, t: performance.now() }];
+
+        const dDog = dist(pt.x, pt.y, this.dog.x, this.dog.y);
+
+        if (this.state === "KEEP_AWAY" || this.state === "TROTTING_BACK") {
+          if (dDog < 135) {
+            this.startTugOfWar();
+          } else {
+            this.setSpeech("Want it back? Come get it!", 1.5);
+          }
+          return;
+        }
+
+        if ((this.state === "STALKING" || this.state === "RING_SHOWOFF") && this.proj.heldBy === "pointer") {
+          if (this.dog.portraitMode && dDog < this.circleR * 0.72) {
+            this.dog.cheekGrabbed = true;
+            this.audio.squeak(1.24);
+            this.setSpeech("Hehe stop squishing my cheeks, throw it!", 1.7);
+          } else {
+            this.dog.cheekGrabbed = false;
+          }
+          this.setState("AIMING");
+        }
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (!this.pointer.down) return;
+        const pt = this.toStagePt(e);
+        this.pointer.x = pt.x;
+        this.pointer.y = pt.y;
+        this.pointer.down = false;
+
+        if (this.state === "AIMING") {
+          const dragDist = dist(pt.x, pt.y, this.pointer.downX, this.pointer.downY);
+          if (this.dog.cheekGrabbed && dragDist < 42) {
+            this.dog.cheekGrabbed = false;
+            this.dog.squishX = 1.12;
+            this.dog.squishY = 0.89;
+            this.setSpeech("Hehe stop squishing my cheeks — throw it!", 1.8);
+            this.setState("STALKING");
+          } else {
+            this.dog.cheekGrabbed = false;
+            this.releaseThrow(pt);
+          }
+        } else if (this.state === "TUG_OF_WAR") {
+          if (this.dog.tugProgress > 0.5) {
+            this.finishTugGiveToy();
+          } else {
+            this.setSpeech("Nope! Pull harder than that!", 1.6);
+            this.setState("KEEP_AWAY");
+          }
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+        if (e.code === "Space") {
+          const rect = this.stageEl.getBoundingClientRect();
+          if (rect.bottom > 80 && rect.top < window.innerHeight) {
+            e.preventDefault();
+            this.quickThrow();
+          }
+        }
+      });
+    }
+
+    computeThrowVelocity(pt) {
+      const dragDx = pt.x - this.pointer.downX;
+      const dragDy = pt.y - this.pointer.downY;
+      const dragDist = Math.hypot(dragDx, dragDy);
+
+      const now = performance.now();
+      let flickVx = 0;
+      let flickVy = 0;
+      for (let i = this.pointer.trail.length - 1; i >= 0; i--) {
+        const dt = (now - this.pointer.trail[i].t) / 1000;
+        if (dt >= 0.035 && dt <= 0.14) {
+          flickVx = (pt.x - this.pointer.trail[i].x) / dt;
+          flickVy = (pt.y - this.pointer.trail[i].y) / dt;
+          break;
+        }
+      }
+
+      if (dragDist >= 18) {
+        const scale = this.toyMode === "frisbee" ? 4.4 : 5.1;
+        const lift = this.toyMode === "frisbee" ? -95 : -155;
+        const baseVx = dragDx * scale;
+        const baseVy = dragDy * scale + lift;
+        const useFlick = Math.hypot(flickVx, flickVy) > Math.hypot(baseVx, baseVy) * 0.9;
+        let vx = useFlick ? flickVx * 0.78 : baseVx;
+        let vy = useFlick ? flickVy * 0.78 + lift * 0.6 : baseVy;
+        const mag = Math.hypot(vx, vy);
+        const clamped = clamp(mag, 420, this.toyMode === "frisbee" ? 980 : 1240);
+        if (mag > 1) {
+          vx = (vx / mag) * clamped;
+          vy = (vy / mag) * clamped;
+        }
+        return { vx, vy };
+      }
+
+      // Click throw
+      const targetX =
+        dist(pt.x, pt.y, this.dog.x, this.dog.y) < 170
+          ? this.dog.x > this.W * 0.5
+            ? this.W * 0.24
+            : this.W * 0.76
+          : clamp(pt.x, 80, this.W - 80);
+      const dir = targetX >= this.dog.x ? 1 : -1;
+      if (this.toyMode === "frisbee") {
+        return {
+          vx: dir * clamp(Math.abs(targetX - this.dog.x) * 1.2, 340, 640),
+          vy: -clamp(180 + (this.groundY - pt.y) * 0.32, 160, 310),
+        };
+      }
+      return {
+        vx: dir * clamp(Math.abs(targetX - this.dog.x) * 1.4, 360, 740),
+        vy: -clamp(360 + (this.groundY - pt.y) * 0.62, 390, 650),
+      };
+    }
+
+    releaseThrow(pt) {
+      const { vx, vy } = this.computeThrowVelocity(pt);
+      const sx = clamp(this.proj.x, 42, this.W - 42);
+      const sy = clamp(this.proj.y, 42, this.groundY - 40);
+      if (this.toyMode === "ring") {
+        this.launchRings(sx, sy, vx, vy);
+      } else {
+        this.launchBallOrFrisbee(sx, sy, vx, vy);
+      }
+    }
+
+    quickThrow() {
+      if (this.state === "TOY_BROKEN") {
+        this.spawnFreshToy();
+        return;
+      }
+      if (this.toyMode === "ring") {
+        const sx = this.W * 0.22;
+        const sy = this.H * 0.52;
+        this.launchRings(sx, sy, 460 + Math.random() * 140, -(440 + Math.random() * 110));
+        return;
+      }
+      if (this.proj.heldBy !== "pointer") {
+        this.proj.heldBy = "pointer";
+        this.proj.x = clamp(this.dog.x - 120, 80, this.W - 80);
+        this.proj.y = this.H * 0.45;
+      }
+      const goLeft = this.dog.x > this.W * 0.48;
+      if (this.toyMode === "frisbee") {
+        this.launchBallOrFrisbee(
+          clamp(this.proj.x, 60, this.W - 60),
+          clamp(this.proj.y, 70, this.H - 130),
+          (goLeft ? -1 : 1) * (460 + Math.random() * 190),
+          -(185 + Math.random() * 100)
+        );
+      } else {
+        this.launchBallOrFrisbee(
+          clamp(this.proj.x, 60, this.W - 60),
+          clamp(this.proj.y, 60, this.H - 120),
+          (goLeft ? -1 : 1) * (500 + Math.random() * 250),
+          -(430 + Math.random() * 190)
+        );
+      }
+    }
+
+    launchBallOrFrisbee(x, y, vx, vy) {
+      this.proj.toyType = this.toyMode;
+      this.proj.x = clamp(x, 36, this.W - 36);
+      this.proj.y = clamp(y, 36, this.groundY - 30);
+      this.proj.vx = vx;
+      this.proj.vy = vy;
+      this.proj.vrot = this.toyMode === "frisbee" ? vx * 0.008 : vx * 0.016;
+      this.proj.heldBy = "air";
+      this.proj.bounces = 0;
+
+      // Transition immediately to FULL-BODY Snowy (NO circle!) positioned smoothly on the floor line
+      this.dog.moodLock = null;
+      if (this.opts.onMoodChange) this.opts.onMoodChange("gaze");
+      if (this.dog.portraitMode) {
+        this.dog.portraitMode = false;
+        this.dog.x = this.homeX;
+        this.dog.y = this.groundY - 96;
+      }
+      this.dog.facing = vx >= 0 ? 1 : -1;
+      this.dog.dodgesLeft = 2;
+      this.dog.ignoreTimer = 0;
+      this.dog.squishX = 1.12;
+      this.dog.squishY = 0.88;
+
+      if (this.toyMode === "frisbee") {
+        this.audio.whoosh();
+        this.setSpeech("Frisbee airborne — watch this jump!", 1.4);
+        this.spawnBurst(this.proj.x, this.proj.y, ["#4DABF7", "#A5D8FF", "#FFFDF7"], 8);
+      } else {
+        this.audio.squeak(1.15);
+        this.setSpeech(Math.random() < 0.5 ? "BALL!! OUTTA MY WAY!!" : "MINE!! COMING THROUGH!!", 1.35);
+        this.spawnBurst(this.proj.x, this.proj.y, this.colorway.fuzz, 9);
+      }
+      this.setState("CHASING");
+    }
+
+    launchRings(sx, sy, baseVx, baseVy) {
+      const count = this.ringCount;
+      this.activeRings = [];
+      this.ringRoundTotal = count;
+      this.ringRoundCaught = 0;
+      this.ringCatchPause = 0;
+      this.proj.heldBy = "air";
+
+      this.dog.moodLock = null;
+      if (this.opts.onMoodChange) this.opts.onMoodChange("gaze");
+      if (this.dog.portraitMode) {
+        this.dog.portraitMode = false;
+        this.dog.x = clamp(this.homeX, 140, this.W - 140);
+        this.dog.y = this.groundY - 120;
+      }
+
+      // Compute clean landing spread so:
+      // - 1 ring: always lands comfortably inside Snowy's arena -> 100% catch!
+      // - 2 rings: staggered nicely so Snowy often catches both (~60%) and sometimes misses the 2nd (~40%)!
+      // - 3..5 rings: lively multi-angle carnival shower across the yard!
+      const baseDir = baseVx >= 0 ? 1 : -1;
+      for (let i = 0; i < count; i++) {
+        const style = this.getRingStyle(i);
+        const delay = i * (count === 2 ? 0.24 : 0.17);
+        let vx = baseVx;
+        let vy = baseVy;
+
+        if (count === 1) {
+          // Ensure gentle readable arc inside the yard
+          vx = clamp(baseVx, -580, 580);
+          vy = clamp(baseVy, -620, -340);
+        } else if (count === 2) {
+          // Slight spread: sometimes close enough to catch both, sometimes wide enough to challenge Snowy!
+          const spreadFactor = Math.random() < 0.58 ? 0.26 : 0.62;
+          const offset = (i === 0 ? -0.35 : 0.65) * spreadFactor;
+          vx = clamp(baseVx * (0.78 + i * 0.28) + offset * 380 * baseDir, -680, 680);
+          vy = clamp(baseVy - i * 85 - 40, -680, -390);
+        } else {
+          // 3, 4, or 5 rings: real carnival chaos!
+          const frac = count > 1 ? i / (count - 1) - 0.5 : 0;
+          vx = clamp(baseVx * 0.72 + frac * 620 + (Math.random() - 0.5) * 140, -720, 720);
+          vy = clamp(baseVy - Math.abs(frac) * 120 - i * 32 - 30, -720, -380);
+        }
+
+        this.activeRings.push({
+          id: i,
+          style,
+          x: sx,
+          y: sy,
+          vx,
+          vy,
+          r: 29,
+          rot: (Math.random() - 0.5) * 0.5,
+          vrot: (Math.random() > 0.5 ? 1 : -1) * (4.5 + Math.random() * 4),
+          tiltPhase: Math.random() * Math.PI * 2,
+          delay,
+          launched: delay === 0,
+          status: "flying", // flying | caught | missed
+          bounces: 0,
+          missTimer: 0,
+        });
+      }
+      this.ringMixCursor = (this.ringMixCursor + count) % RING_ORDER.length;
+      this.audio.ringClink(1.05);
+      this.setSpeech(
+        count === 1 ? "Got my eyes on it — easy catch!" : `${count} rings at once?! Watch me stack 'em!`,
+        1.5
+      );
+      this.setState("RING_PLAY");
+    }
+
+    startTugOfWar() {
+      this.dog.tugProgress = 0.08;
+      this.audio.squeak(0.92);
+      this.setSpeech("Grrr—tug of war! Not letting go!", 2.0);
+      this.setState("TUG_OF_WAR");
+    }
+
+    finishTugGiveToy() {
+      this.currentHp -= 18 + Math.random() * 10;
+      this.rallies += 1;
+      this.audio.squeak(1.25);
+      const fuzzCols = this.toyMode === "frisbee" ? ["#4DABF7", "#A5D8FF", "#FFF"] : this.colorway.fuzz;
+      this.spawnBurst(this.dog.x, this.dog.y, fuzzCols, 14);
+
+      if (this.currentHp <= 0) {
+        this.breakCurrentToy();
+        return;
+      }
+
+      this.proj.heldBy = "pointer";
+      this.proj.x = clamp(this.pointer.x, 30, this.W - 30);
+      this.proj.y = clamp(this.pointer.y, 30, this.H - 30);
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+      this.dog.squishX = 0.88;
+      this.dog.squishY = 1.14;
+      this.setSpeech("Okay okay, you win! Throw it farther!", 1.8);
+      this.setState("STALKING");
+    }
+
+    breakCurrentToy() {
+      this.currentHp = 0;
+      this.proj.heldBy = "broken";
+      this.activeRings = [];
+      this.screenShake = 11;
+      this.audio.pop();
+
+      const c1 =
+        this.toyMode === "frisbee"
+          ? "#339AF0"
+          : this.toyMode === "ring"
+          ? this.getRingStyle(0).fill
+          : "#613DC1";
+      const c2 =
+        this.toyMode === "frisbee"
+          ? "#74C0FC"
+          : this.toyMode === "ring"
+          ? this.getRingStyle(0).light
+          : "#C9EC2F";
+
+      this.spawnBurst(this.dog.x, this.dog.y, [c1, c2, "#FFFDF7"], 30);
+      this.brokenPieces = [
+        { x: this.dog.x - 16, y: this.dog.y, vx: -180, vy: -240, rot: -0.4, vrot: -7, c: c1, isRing: this.toyMode === "ring" },
+        { x: this.dog.x + 16, y: this.dog.y, vx: 190, vy: -220, rot: 0.4, vrot: 7, c: c2, isRing: this.toyMode === "ring" },
+      ];
+
+      // Return to big-head guilty portrait!
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+
+      const msg =
+        this.toyMode === "ring"
+          ? "SNAP! That plastic ring broke itself..."
+          : this.toyMode === "frisbee"
+          ? "Oops, chewed the frisbee! Can we play ball now?"
+          : "It broke itself. Definitely wasn't me...";
+      this.setSpeech(msg, 2.6);
+      this.setState("TOY_BROKEN");
+
+      if (this.opts.onToyDestroyed) {
+        const colorway =
+          this.toyMode === "ball"
+            ? this.colorway.id
+            : this.toyMode === "frisbee"
+            ? "sky-blue"
+            : this.ringColorId;
+        this.opts.onToyDestroyed(this.toyMode, colorway);
+      }
+    }
+
+    spawnFreshToy() {
+      if (this.toyMode === "ball") {
+        this.colorIdx = (this.colorIdx + 1) % BALL_COLORWAYS.length;
+      } else if (this.toyMode === "ring") {
+        this.ringMixCursor = (this.ringMixCursor + 1) % RING_ORDER.length;
+      }
+      this.currentHp = 100;
+      this.proj.heldBy = "pointer";
+      this.proj.x = this.pointer.insideStage ? this.pointer.x : this.W * 0.52;
+      this.proj.y = this.pointer.insideStage ? this.pointer.y : this.H * 0.44;
+      this.proj.vx = 0;
+      this.proj.vy = 0;
+      this.proj.scaleX = 1.28;
+      this.proj.scaleY = 0.75;
+      this.brokenPieces = [];
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+      this.audio.squeak(1.28);
+      this.spawnBurst(this.proj.x, this.proj.y, this.colorway.fuzz, 14);
+      this.setSpeech(
+        this.toyMode === "ring" ? "Fresh ring! Toss it!" : this.toyMode === "frisbee" ? "Fresh frisbee ready!" : "OOH! BRAND NEW BALL!!",
+        1.8
+      );
+      this.setState("STALKING");
+    }
+
+    toggleSound() {
+      this.audio.enabled = !this.audio.enabled;
+      if (this.audio.enabled) this.audio.squeak(1.1);
+      return this.audio.enabled;
+    }
+
+    spawnBurst(x, y, colors, count = 10) {
+      if (this.reducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 70 + Math.random() * 230;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 60,
+          r: 2.8 + Math.random() * 4.5,
+          color: colors[i % colors.length],
+          life: 0.45 + Math.random() * 0.48,
+          maxLife: 0.93,
+        });
+      }
+    }
+
+    spawnDust(x, y) {
+      if (this.reducedMotion) return;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y,
+        vx: (Math.random() - 0.5) * 55,
+        vy: -22 - Math.random() * 38,
+        r: 4 + Math.random() * 5,
+        color: "rgba(184, 165, 140, 0.45)",
+        life: 0.35,
+        maxLife: 0.35,
+      });
+    }
+
+    updateGazeGrid(targetX, targetY) {
+      const dx = targetX - this.dog.x;
+      const dy = targetY - (this.dog.y - 12);
+      const nx = clamp(dx / Math.max(220, this.W * 0.32), -1, 1);
+      const ny = clamp(dy / Math.max(170, this.H * 0.36), -1, 1);
+      this.dog.lookNx = lerp(this.dog.lookNx, nx, 0.22);
+      this.dog.lookNy = lerp(this.dog.lookNy, ny, 0.22);
+
+      // Gentle 14px hysteresis prevents boundary flicker when hovering near cell transitions
+      let col = this.dog.gazeCol;
+      if (dx < -74) col = 0;
+      else if (dx > 74) col = 2;
+      else if (dx > -56 && dx < 56) col = 1;
+
+      let row = this.dog.gazeRow;
+      if (dy < -66) row = 0;
+      else if (dy > 66) row = 2;
+      else if (dy > -50 && dy < 50) row = 1;
+
+      this.dog.gazeCol = col;
+      this.dog.gazeRow = row;
+    }
+
+    update(dt) {
+      this.time += dt;
+      this.stateTime += dt;
+      this.pointer.waveEnergy = Math.max(0, this.pointer.waveEnergy - dt * 1.4);
+      this.screenShake = Math.max(0, this.screenShake - dt * 28);
+      this.dog.dodgeCooldown = Math.max(0, this.dog.dodgeCooldown - dt);
+      this.dog.crossFade = Math.min(1, this.dog.crossFade + dt * 11);
+      this.ringCatchPause = Math.max(0, this.ringCatchPause - dt);
+      this.pointer.idleTime += dt;
+      if (this.dog.autoExprTimer > 0) {
+        this.dog.autoExprTimer = Math.max(0, this.dog.autoExprTimer - dt);
+        if (this.dog.autoExprTimer === 0) this.dog.autoExpr = null;
+      }
+      // Advance smooth over-the-head neck-ring drop animations!
+      for (const nr of this.dog.neckRings) {
+        if (nr.dropT < 1) {
+          nr.dropT = Math.min(1, nr.dropT + dt * 3.2);
+        }
+      }
+
+      if (this.dog.speechTimer > 0) {
+        this.dog.speechTimer = Math.max(0, this.dog.speechTimer - dt);
+        if (this.dog.speechTimer === 0) this.dog.speech = "";
+      }
+
+      if (this.droppedToy) {
+        this.droppedToy.vy += 900 * dt;
+        this.droppedToy.x += this.droppedToy.vx * dt;
+        this.droppedToy.y += this.droppedToy.vy * dt;
+        this.droppedToy.rot += 5 * dt;
+        if (this.droppedToy.y > this.groundY - 14) {
+          this.droppedToy.y = this.groundY - 14;
+          this.droppedToy.vy *= -0.35;
+          this.droppedToy.vx *= 0.7;
+        }
+        this.droppedToy.life -= dt;
+        if (this.droppedToy.life <= 0) this.droppedToy = null;
+      }
+
+      this.proj.scaleX = lerp(this.proj.scaleX, 1, clamp(dt * 12, 0, 1));
+      this.proj.scaleY = lerp(this.proj.scaleY, 1, clamp(dt * 12, 0, 1));
+      this.dog.squishX = lerp(this.dog.squishX, 1, clamp(dt * 10, 0, 1));
+      this.dog.squishY = lerp(this.dog.squishY, 1, clamp(dt * 10, 0, 1));
+
+      let targetStretchX = 0;
+      let targetStretchY = 0;
+
+      if (this.state === "STALKING" || this.state === "AIMING") {
+        if (this.dog.portraitMode) {
+          this.dog.x = lerp(this.dog.x, this.homeX, clamp(dt * 7, 0, 1));
+          this.dog.y = lerp(this.dog.y, this.homeY, clamp(dt * 7, 0, 1));
+        }
+
+        const tx = this.pointer.insideStage ? this.pointer.x : this.W * 0.52 + Math.sin(this.time * 1.1) * 28;
+        const ty = this.pointer.insideStage ? this.pointer.y : this.H * 0.44 + Math.cos(this.time * 1.6) * 14;
+        this.proj.x = lerp(this.proj.x, tx, clamp(dt * 26, 0, 1));
+        this.proj.y = lerp(this.proj.y, ty, clamp(dt * 26, 0, 1));
+        this.proj.rot += (tx - this.proj.x) * (this.toyMode === "frisbee" ? 0.015 : 0.04);
+
+        this.updateGazeGrid(this.proj.x, this.proj.y);
+
+        if (this.dog.cheekGrabbed && this.pointer.down) {
+          targetStretchX = clamp((this.pointer.x - this.pointer.downX) * 0.46, -54, 54);
+          targetStretchY = clamp((this.pointer.y - this.pointer.downY) * 0.4, -44, 44);
+        }
+
+        const dToy = dist(this.dog.x, this.dog.y, this.proj.x, this.proj.y);
+        if (this.pointer.waveEnergy > 1.35 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
+          this.setSpeech("Left! Right! Are you gonna throw or what?!", 1.7);
+        } else if (this.pointer.insideStage && dToy < this.circleR * 0.85 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
+          this.setSpeech(this.toyMode === "ring" ? "Toss the ring!!" : this.toyMode === "frisbee" ? "Throw the frisbee!" : "Throw it! Throw it!", 1.3);
+        }
+      } else if (this.state === "CHASING") {
+        // Ball vs Frisbee distinct flight physics!
+        const isFrisbee = this.proj.toyType === "frisbee";
+        const gravity = isFrisbee ? 330 : 1280;
+        const airDrag = isFrisbee ? Math.pow(0.68, dt) : 1;
+        this.proj.vx *= airDrag;
+        this.proj.vy += gravity * dt;
+        // Aerodynamic glide lift for frisbee while moving fast horizontally
+        if (isFrisbee && Math.abs(this.proj.vx) > 180) {
+          this.proj.vy -= 140 * dt;
+        }
+        this.proj.x += this.proj.vx * dt;
+        this.proj.y += this.proj.vy * dt;
+        this.proj.rot += this.proj.vrot * dt;
+
+        // Walls
+        if (this.proj.x < 34) {
+          this.proj.x = 34;
+          this.proj.vx = Math.abs(this.proj.vx) * 0.7;
+          this.audio.bounce(0.45);
+        } else if (this.proj.x > this.W - 34) {
+          this.proj.x = this.W - 34;
+          this.proj.vx = -Math.abs(this.proj.vx) * 0.7;
+          this.audio.bounce(0.45);
+        }
+        if (this.proj.y < 34) {
+          this.proj.y = 34;
+          this.proj.vy = Math.abs(this.proj.vy) * 0.5;
+        }
+
+        // Floor
+        const floorY = this.groundY - 22;
+        if (this.proj.y >= floorY) {
+          this.proj.y = floorY;
+          if (Math.abs(this.proj.vy) > 110 && !isFrisbee) {
+            this.proj.vy = -Math.abs(this.proj.vy) * 0.64;
+            this.proj.vx *= 0.85;
+            this.proj.vrot = this.proj.vx * 0.022;
+            this.proj.bounces += 1;
+            this.proj.scaleX = 1.26;
+            this.proj.scaleY = 0.75;
+            this.audio.bounce(clamp(Math.abs(this.proj.vy) / 500, 0.25, 1));
+            this.spawnDust(this.proj.x, this.groundY);
+          } else {
+            this.proj.vy = 0;
+            this.proj.vx *= Math.pow(0.18, dt);
+            this.proj.vrot *= 0.8;
+            this.proj.bounces += 1;
+          }
+        }
+
+        // Full-body Snowy sprints across the ground line & leaps to intercept!
+        const dx = this.proj.x - this.dog.x;
+        const desiredVx = clamp(dx * 5.6, -720, 720);
+        this.dog.vx = lerp(this.dog.vx, desiredVx, clamp(dt * 9, 0, 1));
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 105, this.W - 105);
+        if (Math.abs(dx) > 10) this.dog.facing = dx >= 0 ? 1 : -1;
+
+        const dogGroundY = this.groundY - 94;
+        // Leap into the air if toy is hovering above Snowy!
+        const onGround = this.dog.y >= dogGroundY - 3;
+        if (onGround && Math.abs(dx) < 135 && this.proj.y < dogGroundY - 40 && this.proj.y > dogGroundY - 220) {
+          this.dog.vy = -560;
+          this.spawnDust(this.dog.x, this.groundY);
+        }
+        this.dog.vy += 1500 * dt;
+        this.dog.y += this.dog.vy * dt;
+        if (this.dog.y >= dogGroundY) {
+          this.dog.y = dogGroundY;
+          this.dog.vy = 0;
+        }
+        this.dog.runPhase += dt * 15;
+        if (onGround && Math.abs(this.dog.vx) > 160 && Math.random() < dt * 14) {
+          this.spawnDust(this.dog.x - this.dog.facing * 40, this.groundY);
+        }
+
+        // Check catch!
+        const mouthX = this.dog.x + this.dog.facing * 42;
+        const mouthY = this.dog.y - 24;
+        if (dist(mouthX, mouthY, this.proj.x, this.proj.y) < 76 && this.stateTime > 0.14) {
+          const isAir = this.proj.bounces === 0 && this.proj.y < dogGroundY - 35;
+          this.proj.heldBy = "snowy";
+          this.proj.vx = 0;
+          this.proj.vy = 0;
+          this.currentHp -= 16 + Math.random() * 10;
+          this.dog.squishX = 1.15;
+          this.dog.squishY = 0.86;
+          this.audio.squeak(1.06);
+          this.spawnBurst(this.proj.x, this.proj.y, isFrisbee ? ["#4DABF7", "#FFF"] : this.colorway.fuzz, isAir ? 20 : 12);
+
+          if (isAir) {
+            this.airCatches += 1;
+            this.setSpeech(isFrisbee ? "MID-AIR FRISBEE SNATCH!!" : "AIR CATCH!! Did you see that?!", 1.8);
+          } else {
+            this.setSpeech(isFrisbee ? "Got it! (Still wish it were a ball...)" : "Got it! Good luck taking it back!", 1.8);
+          }
+
+          if (this.currentHp <= 0) {
+            this.breakCurrentToy();
+          } else if (isFrisbee && isAir) {
+            // Glorious brief mid-air frisbee leap showcase!
+            this.setState("LEAP_HOLD");
+          } else {
+            this.setState("TROTTING_BACK");
+          }
+        }
+      } else if (this.state === "LEAP_HOLD") {
+        // Hold full-body mid-air frisbee leap pose briefly as Snowy lands!
+        const dogGroundY = this.groundY - 94;
+        this.dog.vy += 1200 * dt;
+        this.dog.y = Math.min(dogGroundY, this.dog.y + this.dog.vy * dt);
+        this.dog.x = clamp(this.dog.x + this.dog.vx * 0.35 * dt, 105, this.W - 105);
+        if (this.stateTime > 0.45 && this.dog.y >= dogGroundY - 2) {
+          this.dog.vy = 0;
+          this.setState("TROTTING_BACK");
+        }
+      } else if (this.state === "TROTTING_BACK") {
+        const dogGroundY = this.groundY - 98;
+        this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 10, 0, 1));
+        const anchorX = this.pointer.insideStage ? clamp(this.pointer.x, 140, this.W - 140) : this.W * 0.55;
+        const side = this.dog.x < anchorX ? -1 : 1;
+        const stopX = clamp(anchorX + side * 165, 120, this.W - 120);
+        const dx = stopX - this.dog.x;
+        this.dog.vx = lerp(this.dog.vx, clamp(dx * 4.2, -400, 400), clamp(dt * 7, 0, 1));
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 110, this.W - 110);
+        if (Math.abs(dx) > 10) this.dog.facing = dx >= 0 ? 1 : -1;
+        this.dog.runPhase += dt * 11;
+
+        if (Math.abs(dx) < 26) {
+          this.dog.vx = 0;
+          this.setSpeech("No take. Only throw!", 2.2);
+          this.setState("KEEP_AWAY");
+        }
+      } else if (this.state === "KEEP_AWAY") {
+        const dogGroundY = this.groundY - 98;
+        this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 11, 0, 1));
+        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 7, 0, 1));
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 115, this.W - 115);
+        this.dog.facing = this.pointer.x >= this.dog.x ? 1 : -1;
+
+        const dPtr = dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y);
+        if (this.pointer.insideStage && dPtr < 125 && this.dog.dodgesLeft > 0 && this.dog.dodgeCooldown <= 0) {
+          this.dog.dodgesLeft -= 1;
+          this.dog.dodgeCooldown = 0.88;
+          let fleeDir = this.dog.x >= this.pointer.x ? 1 : -1;
+          if (this.dog.x < 220) fleeDir = 1;
+          if (this.dog.x > this.W - 220) fleeDir = -1;
+          this.dog.vx = fleeDir * 520;
+          this.dog.y = dogGroundY - 22;
+          this.dog.squishX = 1.14;
+          this.dog.squishY = 0.87;
+          this.audio.squeak(1.22);
+          this.spawnDust(this.dog.x, this.groundY);
+          const taunts = ["Too slow! Catch me!", "Nope, mine! Hold me for tug of war!", "Hehe, can't grab it!"];
+          this.setSpeech(taunts[Math.floor(Math.random() * taunts.length)], 1.6);
+        }
+
+        if (!this.pointer.insideStage || dPtr > 270) {
+          this.dog.ignoreTimer += dt;
+          if (this.dog.ignoreTimer > 2.3) {
+            this.setSpeech("Hey... why'd you stop chasing? Fine, here!", 2.0);
+            this.setState("DROP_TEASE");
+          }
+        } else {
+          this.dog.ignoreTimer = Math.max(0, this.dog.ignoreTimer - dt * 2);
+        }
+      } else if (this.state === "TUG_OF_WAR") {
+        const dogGroundY = this.groundY - 98;
+        this.dog.y = dogGroundY;
+        const pullDx = this.pointer.x - this.dog.x;
+        const pullDy = this.pointer.y - this.dog.y;
+        const pullDist = Math.hypot(pullDx, pullDy);
+        const pullRate = 0.72 + clamp(pullDist / 220, 0, 0.9);
+        this.dog.tugProgress = clamp(this.dog.tugProgress + dt * pullRate, 0, 1);
+        this.screenShake = 3.2;
+
+        targetStretchX = clamp(pullDx * 0.22, -44, 44) + Math.sin(this.time * 36) * 14;
+        targetStretchY = clamp(pullDy * 0.16, -24, 24);
+
+        if (Math.random() < dt * 4.5) {
+          this.audio.squeak(0.9 + Math.random() * 0.24);
+          this.spawnDust(this.dog.x, this.groundY);
+        }
+        if (this.dog.tugProgress >= 1) {
+          this.finishTugGiveToy();
+        }
+      } else if (this.state === "DROP_TEASE") {
+        const dogGroundY = this.groundY - 98;
+        this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 9, 0, 1));
+        const tx = this.pointer.insideStage ? clamp(this.pointer.x, 120, this.W - 120) : this.homeX;
+        const dx = tx - this.dog.x;
+        this.dog.x += clamp(dx * 4.5, -360, 360) * dt;
+        this.dog.facing = dx >= 0 ? 1 : -1;
+        this.dog.runPhase += dt * 10;
+
+        if (Math.abs(dx) < 62 || this.stateTime > 1.9) {
+          this.rallies += 1;
+          this.proj.heldBy = "pointer";
+          this.proj.x = clamp(this.pointer.x, 30, this.W - 30);
+          this.proj.y = clamp(this.pointer.y, 30, this.H - 30);
+          this.dog.portraitMode = true;
+          this.dog.x = this.homeX;
+          this.dog.y = this.homeY;
+          this.audio.squeak(1.15);
+          this.setSpeech("Right at your feet — throw it again!", 1.8);
+          this.setState("STALKING");
+        }
+      } else if (this.state === "RING_PLAY") {
+        // Multi-ring carnival physics (1..5 simultaneous street-fair plastic rings!)
+        const dogGroundY = this.groundY - 122;
+        let activeFlying = [];
+
+        for (const ring of this.activeRings) {
+          if (ring.status === "caught") continue;
+          if (!ring.launched) {
+            ring.delay -= dt;
+            if (ring.delay <= 0) {
+              ring.launched = true;
+              this.audio.ringClink(0.95 + ring.id * 0.08);
+            } else {
+              activeFlying.push(ring);
+              continue;
+            }
+          }
+
+          if (ring.status === "flying") {
+            ring.vy += 860 * dt;
+            ring.x += ring.vx * dt;
+            ring.y += ring.vy * dt;
+            ring.rot += ring.vrot * dt;
+            ring.tiltPhase += dt * 7.5;
+
+            if (ring.x < 38) {
+              ring.x = 38;
+              ring.vx = Math.abs(ring.vx) * 0.65;
+            } else if (ring.x > this.W - 38) {
+              ring.x = this.W - 38;
+              ring.vx = -Math.abs(ring.vx) * 0.65;
+            }
+
+            // Catch check centered directly on Snowy's REAL head/neck coordinates!
+            const catchX = this.dog.x + 34;
+            const catchY = this.dog.y - 52;
+            const catchRadius = this.ringRoundTotal === 1 ? 98 : 80;
+            if (ring.vy > -120 && dist(ring.x, ring.y, catchX, catchY) < catchRadius) {
+              ring.status = "caught";
+              this.ringRoundCaught += 1;
+              this.ringsCaughtTotal += 1;
+              this.rallies += 1;
+              this.ringCatchPause = 0.42;
+              this.dog.squishX = 1.1;
+              this.dog.squishY = 0.91;
+              this.audio.ringClink(1.22 + this.ringRoundCaught * 0.1);
+              this.spawnBurst(catchX, catchY, [ring.style.fill, ring.style.light, "#FFF"], 14);
+
+              // Loop the caught plastic ring smoothly OVER Snowy's head & snugly around his real neck!
+              this.dog.neckRings.push({
+                ...ring.style,
+                tilt: (Math.random() - 0.5) * 0.09,
+                dx: (Math.random() - 0.5) * 4,
+                dropT: 0, // animates 0 -> 1 over his head onto his collar stack!
+              });
+              if (this.dog.neckRings.length > 5) {
+                this.dog.neckRings.shift();
+              }
+
+              // Wear ring durability
+              this.currentHp -= 14 + Math.random() * 8;
+              if (this.currentHp <= 0) {
+                this.breakCurrentToy();
+                return;
+              }
+              continue;
+            }
+
+            // Missed -> clatters onto ground!
+            if (ring.y >= this.groundY - 10) {
+              ring.y = this.groundY - 10;
+              ring.status = "missed";
+              ring.vy = -Math.abs(ring.vy) * 0.38;
+              ring.vx *= 0.6;
+              this.audio.bounce(0.35);
+            } else {
+              activeFlying.push(ring);
+            }
+          } else if (ring.status === "missed") {
+            ring.vy += 900 * dt;
+            ring.x += ring.vx * dt;
+            ring.y += ring.vy * dt;
+            if (ring.y >= this.groundY - 10) {
+              ring.y = this.groundY - 10;
+              ring.vy = Math.abs(ring.vy) > 50 ? -Math.abs(ring.vy) * 0.3 : 0;
+              ring.vx *= 0.72;
+            }
+            ring.missTimer += dt;
+          }
+        }
+
+        // Snowy chases the soonest-landing launched flying ring (aligning his real neck directly under it!)
+        const launchedFlying = activeFlying.filter((r) => r.launched);
+        if (launchedFlying.length > 0) {
+          launchedFlying.sort((a, b) => b.y - a.y);
+          const target = launchedFlying[0];
+          const maxSpd = this.ringRoundTotal === 1 ? 820 : this.ringRoundTotal === 2 ? 640 : 540;
+          const dx = target.x - (this.dog.x + 34);
+          const desiredVx = clamp(dx * 6.5, -maxSpd, maxSpd);
+          this.dog.vx = lerp(this.dog.vx, desiredVx, clamp(dt * 11, 0, 1));
+          this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 105, this.W - 105);
+          if (Math.abs(dx) > 10) this.dog.facing = dx >= 0 ? 1 : -1;
+
+          const hopY = Math.abs(dx) < 95 && target.y < dogGroundY - 35 ? -26 : 0;
+          this.dog.y = lerp(this.dog.y, dogGroundY + hopY, clamp(dt * 12, 0, 1));
+          this.dog.runPhase += dt * 15;
+        } else {
+          this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 10, 0, 1));
+          this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 10, 0, 1));
+        }
+
+        // Round complete when no rings are left flying/unlaunched
+        if (activeFlying.length === 0) {
+          this.proj.heldBy = "pointer";
+          this.proj.x = clamp(this.pointer.x, 30, this.W - 30);
+          this.proj.y = clamp(this.pointer.y, 30, this.H - 30);
+
+          const c = this.ringRoundCaught;
+          const t = this.ringRoundTotal;
+          if (t === 1) {
+            this.setSpeech(`Easy catch! Ring #${this.dog.neckRings.length} snug on the neck!`, 2.2);
+          } else if (c === t) {
+            this.setSpeech(`BOOM!! Caught ALL ${t} rings — stacked on my neck!`, 2.6);
+          } else if (c > 0) {
+            this.setSpeech(`Caught ${c} of ${t}! Stacked on my neck — go again!`, 2.4);
+          } else {
+            this.setSpeech("Whoa those went wide — toss 'em again!", 2.0);
+          }
+          this.setState("RING_SHOWOFF");
+        }
+      } else if (this.state === "RING_SHOWOFF") {
+        // Stay upright showing off all the colorful rings stacked snugly on Snowy's neck!
+        const dogGroundY = this.groundY - 122;
+        this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 8, 0, 1));
+        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 8, 0, 1));
+        const tx = this.pointer.insideStage ? this.pointer.x : this.W * 0.35;
+        const ty = this.pointer.insideStage ? this.pointer.y : this.H * 0.44;
+        this.proj.x = lerp(this.proj.x, tx, clamp(dt * 26, 0, 1));
+        this.proj.y = lerp(this.proj.y, ty, clamp(dt * 26, 0, 1));
+
+        for (const ring of this.activeRings) {
+          if (ring.status === "missed") ring.missTimer += dt;
+        }
+        this.activeRings = this.activeRings.filter((r) => r.status === "missed" && r.missTimer < 2.2);
+      } else if (this.state === "TOY_BROKEN") {
+        this.dog.x = lerp(this.dog.x, this.homeX, clamp(dt * 5, 0, 1));
+        this.dog.y = lerp(this.dog.y, this.homeY, clamp(dt * 5, 0, 1));
+        for (const h of this.brokenPieces) {
+          h.vy += 1100 * dt;
+          h.x += h.vx * dt;
+          h.y += h.vy * dt;
+          h.rot += h.vrot * dt;
+          if (h.y > this.groundY - 12) {
+            h.y = this.groundY - 12;
+            h.vy = -Math.abs(h.vy) * 0.42;
+            h.vx *= 0.72;
+            h.vrot *= 0.6;
+          }
+        }
+        if (this.stateTime > 2.5) {
+          this.spawnFreshToy();
+        }
+      }
+
+      // Elastic stretch spring
+      const k = 150;
+      const damp = 0.07;
+      this.dog.stretchVx += (targetStretchX - this.dog.stretchX) * k * dt;
+      this.dog.stretchVy += (targetStretchY - this.dog.stretchY) * k * dt;
+      this.dog.stretchVx *= Math.pow(damp, dt);
+      this.dog.stretchVy *= Math.pow(damp, dt);
+      this.dog.stretchX += this.dog.stretchVx * dt;
+      this.dog.stretchY += this.dog.stretchVy * dt;
+
+      const wantTilt =
+        this.state === "TUG_OF_WAR"
+          ? Math.sin(this.time * 34) * 0.1
+          : this.dog.portraitMode
+          ? clamp(this.dog.lookNx * 0.06, -0.07, 0.07)
+          : clamp(this.dog.vx * 0.00012, -0.08, 0.08);
+      this.dog.tilt = lerp(this.dog.tilt, wantTilt, clamp(dt * 9, 0, 1));
+
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.vy += 420 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+      }
+
+      this.syncHud();
+    }
+
+    drawHomeCircle(ctx) {
+      // Bold rameerez tangerine circle ONLY sits as the resting portrait backdrop on the right (NEVER follows Snowy when running/catching!)
+      ctx.save();
+      const r = this.circleR + (this.dog.portraitMode ? Math.sin(this.time * 2.2) * 2 : 0);
+      if (this.dog.portraitMode) {
+        ctx.fillStyle = "rgba(25, 22, 20, 0.08)";
+        ctx.beginPath();
+        ctx.arc(this.homeX + 4, this.homeY + 7, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#F06423";
+        ctx.beginPath();
+        ctx.arc(this.homeX, this.homeY, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Subtle light ring mark when Snowy has bounded out full-body so the yard stays completely clean!
+        ctx.strokeStyle = "rgba(240, 100, 35, 0.18)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.arc(this.homeX, this.homeY, r * 0.92, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    drawNeckRingHalf(ctx, cx, cy, rx, ry, style, isFront, tilt, tubeW = 9.5) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt || 0);
+      ctx.lineCap = "round";
+
+      // Extend slightly past 0 and PI so back & front halves fuse into a 100% seamless unbroken 3D torus!
+      const startA = isFront ? -0.06 : Math.PI - 0.06;
+      const endA = isFront ? Math.PI + 0.06 : Math.PI * 2 + 0.06;
+
+      if (isFront) {
+        // Soft fur contact shadow resting gently on Snowy's fluffy white chest!
+        ctx.shadowColor = "rgba(25, 22, 20, 0.26)";
+        ctx.shadowBlur = 5.5;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 3.5;
+      }
+
+      // Outer dark rim for realistic thick carnival plastic tube
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, startA, endA, false);
+      ctx.strokeStyle = style.dark;
+      ctx.lineWidth = tubeW + 3.4;
+      ctx.stroke();
+
+      // Clear shadow before bright fill & highlight
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Main vivid plastic body (slightly shaded in back for realistic 3D depth)
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, startA, endA, false);
+      ctx.strokeStyle = isFront ? style.fill : style.dark;
+      ctx.lineWidth = tubeW;
+      ctx.stroke();
+
+      if (!isFront) {
+        // Subtle mid-tone on visible back-side shoulders so back arc clearly reads as colored plastic
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2, false);
+        ctx.strokeStyle = style.fill;
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = tubeW - 1.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else {
+        // Crisp glossy specular shine along top ridge of front arc
+        ctx.strokeStyle = style.light;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -1.6, rx - 1.2, Math.max(3, ry - 1.4), 0, 0.22, Math.PI - 0.28, false);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Compute exact snug 3D ring placement on Snowy's real neck (supports both upright sitting & sprinting!)
+    getNeckRingGeometry(nr, idx, drawX, drawY, drawW, drawH, isUprightRing, flipX) {
+      const easeOutBack = (t) => {
+        const c1 = 1.4;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+      const dt = nr.dropT ?? 1;
+
+      if (isUprightRing) {
+        // Pixel-verified neck of body_ring_ready.png (496x672):
+        // u_center = 0.692 -> drawX + 0.192 * drawW
+        // collar base v = 0.405 -> drawY - 0.095 * drawH (stacking upward 9.5px per ring!)
+        // neck width = 0.395 * drawW -> rx = 0.288 * drawW extends cleanly ~15px past BOTH sides of his neck!
+        const restX = drawX + 0.192 * drawW + (nr.dx || 0);
+        const restY = drawY - 0.095 * drawH - idx * 9.5;
+        const rx = 0.288 * drawW;
+        const ry = rx * 0.31;
+        const tilt = 0.03 + (nr.tilt || 0);
+        if (dt < 1) {
+          const startY = drawY - 0.56 * drawH;
+          const p = easeOutBack(clamp(dt, 0, 1));
+          const curY = lerp(startY, restY, p);
+          return { x: restX, y: curY, rx: rx * lerp(1.08, 1, clamp(dt * 1.4, 0, 1)), ry, tilt, tubeW: 9.5, overCrown: dt < 0.24 };
+        }
+        return { x: restX, y: restY, rx, ry, tilt, tubeW: 9.5, overCrown: false };
+      }
+
+      // Running sprite (body_run.png): keep caught rings snugly wrapped around Snowy's running collar!
+      const runNeckX = drawX + flipX * 0.155 * drawW;
+      const runNeckY = drawY - 0.055 * drawH - idx * 5.5;
+      const rx = 0.168 * drawW;
+      const ry = rx * 0.37;
+      const tilt = flipX * 0.48 + (nr.tilt || 0) * 0.5;
+      return { x: runNeckX, y: runNeckY, rx, ry, tilt, tubeW: 7.5, overCrown: false };
+    }
+
+    drawSnowy(ctx) {
+      const d = this.dog;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      // --- A. RESTING PORTRAIT MODE: Extra-fluffy photorealistic big head in rameerez orange circle ---
+      // Strictly stay on the 3x3 fluffy eye-tracking gaze portrait unless the user explicitly selects a mood pill!
+      if (d.portraitMode) {
+        let img = this.imgs.gaze[d.gazeRow][d.gazeCol];
+        let activeMood = null;
+
+        if (d.moodLock && this.imgs.expr[d.moodLock]) {
+          img = this.imgs.expr[d.moodLock];
+          activeMood = d.moodLock;
+        } else if (this.state === "TOY_BROKEN") {
+          // Look down guiltily at the broken toy using the SAME fluffy portrait (never randomly swaps photos!)
+          img = this.imgs.gaze[2][1];
+        }
+        if (!img || !img.complete || img.naturalWidth === 0) return;
+
+        // Crisp instant frame switch (like rameerez.com) — zero double-exposure ghosting on eyes/nose!
+        d.lastPortraitImg = img;
+
+        const size = this.circleR * 2.26;
+        const breath = this.reducedMotion ? 0 : Math.sin(this.time * (activeMood === "sleepy" ? 1.5 : 2.7)) * 2.2;
+        const parallax = activeMood ? 0.45 : 1.0;
+        const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.55;
+        const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.55;
+        const stretchMagX = 1 + Math.abs(d.stretchX) * 0.0046;
+        const sx = d.squishX * stretchMagX;
+        const sy = d.squishY * (1 / Math.sqrt(stretchMagX)) * (1 + Math.abs(d.stretchY) * 0.004);
+        const skewX = clamp(d.stretchX * 0.003, -0.2, 0.2);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI, false);
+        ctx.lineTo(this.homeX - this.circleR * 1.9, this.homeY);
+        ctx.lineTo(this.homeX - this.circleR * 1.9, this.homeY - this.circleR * 2.4);
+        ctx.lineTo(this.homeX + this.circleR * 1.9, this.homeY - this.circleR * 2.4);
+        ctx.lineTo(this.homeX + this.circleR * 1.9, this.homeY);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.translate(drawX, drawY + size * 0.06);
+        ctx.rotate(d.tilt * (activeMood ? 0.5 : 1.0));
+        ctx.transform(1, 0, skewX, 1, 0, 0);
+        ctx.scale(sx, sy);
+        ctx.drawImage(img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+
+        if (d.speech) {
+          this.drawSpeechBubble(ctx, drawX, drawY - size * 0.45, d.speech);
+        }
+        return;
+      }
+
+      // --- B. FULL-BODY ACTION MODE (ZERO BACKGROUND CIRCLE! PURE TRANSPARENT CUTOUT!) ---
+      let img = this.imgs.bodyRun;
+      let baseMirror = 1; // 1 means sprite faces right natively, -1 means faces left natively
+      let targetH = 205;
+      let isUprightRing = false;
+
+      if (this.state === "LEAP_HOLD") {
+        img = this.imgs.bodyLeapFrisbee;
+        baseMirror = 1;
+        targetH = 218;
+      } else if (this.state === "CHASING") {
+        img = this.imgs.bodyRun;
+        baseMirror = 1;
+        targetH = 192;
+      } else if (this.state === "TROTTING_BACK" || this.state === "KEEP_AWAY" || this.state === "DROP_TEASE") {
+        if (this.proj.toyType === "frisbee") {
+          img = this.imgs.bodyHoldFrisbee;
+          baseMirror = -1; // bodyHoldFrisbee faces left-front natively
+        } else {
+          img = this.imgs.bodyHoldBall;
+          baseMirror = 1; // bodyHoldBall faces right-front natively
+        }
+        targetH = 205;
+      } else if (this.state === "TUG_OF_WAR") {
+        img = this.proj.toyType === "frisbee" ? this.imgs.bodyHoldFrisbee : this.imgs.bodyTugBall;
+        baseMirror = -1; // bodyTugBall faces left natively
+        targetH = 214;
+      } else if (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF") {
+        const runningFast = Math.abs(d.vx) > 140 && this.ringCatchPause <= 0 && this.state === "RING_PLAY";
+        if (runningFast) {
+          img = this.imgs.bodyRun;
+          baseMirror = 1;
+          targetH = 196;
+        } else {
+          img = this.imgs.bodyRingReady;
+          baseMirror = 1;
+          targetH = 250;
+          isUprightRing = true;
+        }
+      }
+
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const drawH = targetH;
+      const drawW = drawH * aspect;
+      const hop = this.state === "CHASING" || this.state === "TROTTING_BACK" ? Math.abs(Math.sin(d.runPhase)) * -14 : 0;
+      const drawX = d.x + d.stretchX * 0.45;
+      const drawY = d.y + hop + d.stretchY * 0.35;
+      const flipX = isUprightRing ? 1 : (d.facing * baseMirror < 0 ? -1 : 1);
+
+      // Soft natural ground shadow beneath Snowy's real paws (NO circle!)
+      const airAlt = Math.max(0, (this.groundY - 94) - d.y);
+      const shadowScale = clamp(1 - airAlt / 260, 0.45, 1);
+      ctx.save();
+      ctx.fillStyle = "rgba(25, 22, 20, 0.14)";
+      ctx.beginPath();
+      ctx.ellipse(drawX + (isUprightRing ? drawW * 0.08 : 0), this.groundY - 4, drawW * 0.36 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const showNeckRings = (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF") && d.neckRings.length > 0;
+      const ringGeoms = showNeckRings
+        ? d.neckRings.map((nr, idx) => ({
+            nr,
+            g: this.getNeckRingGeometry(nr, idx, drawX, drawY, drawW, drawH, isUprightRing, flipX),
+          }))
+        : [];
+
+      // 1. Draw BACK half of each stacked carnival ring BEHIND Snowy's real fluffy neck!
+      for (const { nr, g } of ringGeoms) {
+        if (!g.overCrown) {
+          this.drawNeckRingHalf(ctx, g.x, g.y, g.rx, g.ry, nr, false, g.tilt, g.tubeW);
+        }
+      }
+
+      // 2. Draw crisp full-body Snowy cutout (mirrored smoothly to face exact movement direction!)
+      ctx.save();
+      ctx.translate(drawX, drawY);
+      ctx.rotate(d.tilt);
+      const stretchMagX = 1 + Math.abs(d.stretchX) * 0.004;
+      ctx.scale(flipX * d.squishX * stretchMagX, d.squishY * (1 / Math.sqrt(stretchMagX)));
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      // 3. Draw FRONT half of each stacked carnival ring OVER Snowy's fluffy white neck/chest fur!
+      for (const { nr, g } of ringGeoms) {
+        if (g.overCrown) {
+          // Still sliding down above crown -> draw full ring in front!
+          this.drawNeckRingHalf(ctx, g.x, g.y, g.rx, g.ry, nr, false, g.tilt, g.tubeW);
+        }
+        this.drawNeckRingHalf(ctx, g.x, g.y, g.rx, g.ry, nr, true, g.tilt, g.tubeW);
+      }
+
+      if (d.speech) {
+        this.drawSpeechBubble(ctx, drawX + (isUprightRing ? drawW * 0.16 : 0), drawY - drawH * 0.54, d.speech);
+      }
+    }
+
+    drawSpeechBubble(ctx, x, y, text) {
+      ctx.save();
+      ctx.font = "700 13.5px 'Nunito', 'Fredoka', -apple-system, sans-serif";
+      const metrics = ctx.measureText(text);
+      const padX = 14;
+      const bw = metrics.width + padX * 2;
+      const bh = 32;
+      const bx = clamp(x - bw / 2, 16, this.W - bw - 16);
+      const by = clamp(y - bh, 16, this.H - bh - 16);
+
+      ctx.fillStyle = "#191614";
+      ctx.beginPath();
+      ctx.roundRect(bx + 3, by + 3, bw, bh, 999);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFDF8";
+      ctx.strokeStyle = "#191614";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#191614";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, bx + padX, by + bh / 2 + 0.5);
+      ctx.restore();
+    }
+
+    drawAimArc(ctx) {
+      if (this.state !== "AIMING" || this.dog.cheekGrabbed) return;
+      const { vx, vy } = this.computeThrowVelocity(this.pointer);
+      const g = this.toyMode === "frisbee" ? 330 : this.toyMode === "ring" ? 860 : 1280;
+      ctx.save();
+      ctx.fillStyle = this.toyMode === "frisbee" ? "#228BE6" : this.toyMode === "ring" ? "#2FB344" : "#5B3CE8";
+      let px = this.proj.x;
+      let py = this.proj.y;
+      let pvx = vx;
+      let pvy = vy;
+      const dtStep = 0.032;
+      for (let i = 1; i <= 15; i++) {
+        pvy += g * dtStep;
+        if (this.toyMode === "frisbee") pvy -= 130 * dtStep;
+        px += pvx * dtStep;
+        py += pvy * dtStep;
+        if (py > this.groundY) break;
+        ctx.globalAlpha = (1 - i / 17) * 0.82;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2.4, 5.4 - i * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawTugFeedback(ctx) {
+      if (this.state !== "TUG_OF_WAR") return;
+      const mouthX = this.dog.x + this.dog.stretchX * 0.45;
+      const mouthY = this.dog.y - 16 + this.dog.stretchY * 0.35;
+      ctx.save();
+      ctx.strokeStyle = "#d64536";
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(mouthX, mouthY);
+      ctx.lineTo(this.pointer.x, this.pointer.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "rgba(25, 22, 20, 0.2)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(mouthX, mouthY, 38, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#C7EA2F";
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.arc(mouthX, mouthY, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.dog.tugProgress);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawPlasticRing(ctx, x, y, r, style, tiltPhase, rot, hp = 100, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      const ry = Math.max(8, r * (0.38 + Math.abs(Math.cos(tiltPhase)) * 0.48));
+      const warp = hp < 55 ? 1.07 : 1;
+
+      // Outer dark rim
+      ctx.strokeStyle = style.dark;
+      ctx.lineWidth = 10.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * warp, ry / warp, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Main vivid glossy plastic body
+      ctx.strokeStyle = style.fill;
+      ctx.lineWidth = 7.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r * warp, ry / warp, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Specular glossy shine
+      ctx.strokeStyle = style.light;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, -1, (r - 1.5) * warp, Math.max(4, ry / warp - 1.5), 0, Math.PI * 1.1, Math.PI * 1.85);
+      ctx.stroke();
+
+      // Bite marks when chewed!
+      if (hp < 70) {
+        ctx.strokeStyle = "rgba(25,22,20,0.55)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(r * 0.7, -3);
+        ctx.lineTo(r * 0.95, 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawActiveToys(ctx) {
+      // Dropped frisbee gag when user pulls out a Ball!
+      if (this.droppedToy && this.imgs.frisbee.complete) {
+        ctx.save();
+        ctx.globalAlpha = clamp(this.droppedToy.life, 0, 1);
+        ctx.translate(this.droppedToy.x, this.droppedToy.y);
+        ctx.rotate(this.droppedToy.rot);
+        ctx.drawImage(this.imgs.frisbee, -34, -22, 68, 44);
+        ctx.restore();
+      }
+
+      // Draw airborne/missed street-fair rings in Ring mode
+      for (const ring of this.activeRings) {
+        if (!ring.launched || ring.status === "caught") continue;
+        const alpha = ring.status === "missed" ? clamp(1 - ring.missTimer / 2.2, 0, 1) : 1;
+        // Ground shadow
+        const alt = Math.max(0, this.groundY - ring.y);
+        const s = clamp(1 - alt / 380, 0.25, 1);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.16;
+        ctx.fillStyle = "#191614";
+        ctx.beginPath();
+        ctx.ellipse(ring.x, this.groundY - 4, ring.r * s, 6 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        this.drawPlasticRing(
+          ctx,
+          ring.x,
+          ring.y,
+          ring.r,
+          ring.style,
+          ring.status === "missed" ? Math.PI / 2 : ring.tiltPhase,
+          ring.status === "missed" ? 0 : ring.rot,
+          this.currentHp,
+          alpha
+        );
+      }
+
+      // Cursor or primary airborne toy (Ball / Frisbee / Ring stack cursor)
+      if (this.proj.heldBy === "snowy" || this.proj.heldBy === "broken") return;
+      if (this.proj.heldBy === "pointer" && this.pointer.overInteractive) return;
+      if (this.toyMode === "ring" && this.proj.heldBy === "air") return;
+
+      const b = this.proj;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      if (b.heldBy === "air") {
+        const alt = Math.max(0, this.groundY - b.y);
+        const s = clamp(1 - alt / 420, 0.25, 1);
+        ctx.save();
+        ctx.fillStyle = "rgba(25, 22, 20, 0.16)";
+        ctx.beginPath();
+        ctx.ellipse(0, alt - 2, 26 * s, 8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.fillStyle = "rgba(25, 22, 20, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(3, 26, 17, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (this.toyMode === "ring") {
+        // Show crisp stack of 1..5 colorful carnival rings right on the cursor!
+        const showN = Math.min(this.ringCount, 5);
+        for (let i = showN - 1; i >= 0; i--) {
+          const style = this.getRingStyle(i);
+          this.drawPlasticRing(ctx, i * 4, -i * 5, 25, style, 0.65, -0.15, this.currentHp, 1);
+        }
+      } else if (this.toyMode === "frisbee") {
+        ctx.rotate(b.rot * 0.45 - 0.18);
+        ctx.scale(b.scaleX, b.scaleY);
+        const img = this.imgs.frisbee;
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, -35, -32, 70, 64);
+        }
+      } else {
+        // Realistic fuzzy tennis ball!
+        ctx.rotate(b.rot);
+        ctx.scale(b.scaleX, b.scaleY);
+        const r = b.r;
+        const img = this.imgs.ball;
+        if (img && img.complete && img.naturalWidth > 0) {
+          if (this.colorway.filter !== "none") ctx.filter = this.colorway.filter;
+          ctx.drawImage(img, -r, -r, r * 2, r * 2);
+          ctx.filter = "none";
+        }
+        if (this.currentHp < 80) {
+          ctx.fillStyle = "rgba(25, 22, 20, 0.38)";
+          ctx.beginPath();
+          ctx.arc(-6, 6, 2.3, 0, Math.PI * 2);
+          ctx.arc(-1, 9, 2.0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (this.currentHp < 40) {
+          ctx.strokeStyle = "rgba(25, 22, 20, 0.85)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(-9, -1);
+          ctx.lineTo(-2, 3);
+          ctx.lineTo(4, -3);
+          ctx.lineTo(9, 4);
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    drawBrokenPieces(ctx) {
+      for (const h of this.brokenPieces) {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.rotate(h.rot);
+        if (h.isRing) {
+          ctx.strokeStyle = h.c;
+          ctx.lineWidth = 7;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.arc(0, 0, 20, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = h.c;
+          ctx.strokeStyle = "#191614";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 17, 0, Math.PI);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    drawParticles(ctx) {
+      for (const p of this.particles) {
+        ctx.save();
+        ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    render() {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.W, this.H);
+
+      ctx.save();
+      if (this.screenShake > 0.2 && !this.reducedMotion) {
+        ctx.translate(
+          (Math.random() - 0.5) * this.screenShake,
+          (Math.random() - 0.5) * this.screenShake
+        );
+      }
+
+      this.drawHomeCircle(ctx);
+      this.drawAimArc(ctx);
+      this.drawSnowy(ctx);
+      this.drawTugFeedback(ctx);
+
+      if (this.proj.heldBy === "broken") {
+        this.drawBrokenPieces(ctx);
+      }
+      this.drawActiveToys(ctx);
+      this.drawParticles(ctx);
+      ctx.restore();
+    }
+
+    loop(now) {
+      const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
+      this.lastFrame = now;
+      this.update(dt);
+      this.render();
+      this.raf = requestAnimationFrame((t) => this.loop(t));
+    }
+  }
+
+  window.GigwiArena = SnowyPlayground;
+})();
