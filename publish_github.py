@@ -95,6 +95,13 @@ def sanitize_home_privacy(payload):
             o["lat"] = None
             o["lon"] = None
 
+    # Double-check Wrapped section strips any accidental home label/coordinates
+    wrapped = payload.get("wrapped") or {}
+    for period in (wrapped.get("years") or {}).values():
+        turf = period.get("turf") or {}
+        if turf.get("top_spots"):
+            turf["top_spots"] = [sp for sp in turf["top_spots"] if not _is_home_obj({"zh_place": sp.get("name", ""), "en_place": sp.get("name", "")})]
+
     return payload
 
 

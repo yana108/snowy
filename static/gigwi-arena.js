@@ -3,9 +3,9 @@
 
   const SPRITE_URLS = {
     gaze: [
-      ["./media/sprites/gaze_0_0.png?v=5", "./media/sprites/gaze_0_1.png?v=5", "./media/sprites/gaze_0_2.png?v=5"],
-      ["./media/sprites/gaze_1_0.png?v=5", "./media/sprites/gaze_1_1.png?v=5", "./media/sprites/gaze_1_2.png?v=5"],
-      ["./media/sprites/gaze_2_0.png?v=5", "./media/sprites/gaze_2_1.png?v=5", "./media/sprites/gaze_2_2.png?v=5"],
+      ["./media/sprites/gaze_0_0.png?v=6", "./media/sprites/gaze_0_1.png?v=6", "./media/sprites/gaze_0_2.png?v=6"],
+      ["./media/sprites/gaze_1_0.png?v=6", "./media/sprites/gaze_1_1.png?v=6", "./media/sprites/gaze_1_2.png?v=6"],
+      ["./media/sprites/gaze_2_0.png?v=6", "./media/sprites/gaze_2_1.png?v=6", "./media/sprites/gaze_2_2.png?v=6"],
     ],
     excited: "./media/sprites/expr_puppy.png?v=5",
     // Real iCloud album Snowy expressions (silky fur-edge cutouts!)
@@ -19,8 +19,8 @@
       puppy: "./media/sprites/expr_puppy.png?v=5",
       ski: "./media/sprites/expr_ski.png?v=5",
     },
-    petBliss: "./media/sprites/pet_bliss.png?v=5",
-    petSquish: "./media/sprites/pet_squish.png?v=5",
+    petBliss: "./media/sprites/pet_bliss.png?v=6",
+    petSquish: "./media/sprites/pet_squish.png?v=6",
     // Full-body razor-clean transparent action cutouts (NO circle background!)
     bodyRun: "./media/sprites/body_run.png?v=3",
     bodyLeapFrisbee: "./media/sprites/body_leap_frisbee.png?v=3",

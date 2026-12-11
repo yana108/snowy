@@ -15,6 +15,9 @@
     arena: null,
     lightboxItems: [],
     lightboxIndex: 0,
+    wrappedYear: "2026",
+    wrappedSlide: 0,
+    wrappedMode: "story",
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -222,13 +225,18 @@
   }
 
   function renderStats() {
-    const { stats, gigwi } = state.data;
+    const { stats, wrapped } = state.data;
     const c = stats.counts || {};
-    $("#hero-destroyed-count").textContent = gigwi.total_destroyed ?? 0;
-    $("#graveyard-total").textContent = gigwi.total_destroyed ?? 0;
+    const share2026 = wrapped?.years?.["2026"]?.takeover?.share_pct;
+    const heroShareEl = $("#hero-wrapped-share");
+    if (heroShareEl && share2026 != null) heroShareEl.textContent = `${share2026}%`;
     $("#sync-status-label").textContent = `Synced ${stats.synced_at || "now"}`;
     const ageEl = $("#snowy-age-label");
     if (ageEl) ageEl.textContent = computeSnowyAge();
+
+    const allTak = wrapped?.years?.all?.takeover;
+    const totalHours = allTak ? (allTak.video_minutes / 60).toFixed(1) : ((c.videos || 0) * 0.3 / 60).toFixed(1);
+    const totalMovies = allTak ? allTak.movies_equiv : "2.5";
 
     const cards = [
       {
@@ -250,9 +258,9 @@
         accent: false,
       },
       {
-        num: String(gigwi.total_destroyed ?? 0),
-        label: "Toys Retired",
-        sub: "Ball #1 · frisbees & rings too",
+        num: `${totalHours} hrs`,
+        label: "Video Runtime",
+        sub: `${c.videos || 0} clips · ≈ ${totalMovies} feature films`,
         accent: true,
       },
     ];
@@ -361,7 +369,7 @@
           <div>
             <div class="section-kicker">CAMERA ROLL MILESTONES</div>
             <h4>Snowy's High Scores</h4>
-            <p class="an-sub">Born Apr 25, 2024 · Auto-tallied from 4,864 iCloud memories.</p>
+            <p class="an-sub">Born Apr 25, 2024 · Auto-tallied from ${((c.photos || 0) + (c.videos || 0)).toLocaleString()} iCloud memories.</p>
           </div>
           <div class="milestone-list">
             <div class="milestone-item"><span>Birthday</span><strong>Apr 25, 2024 🎂</strong></div>
@@ -828,29 +836,442 @@
       .join("");
   }
 
-  function renderGigwiHall() {
-    const gigwi = state.data.gigwi || { total_destroyed: 0, graveyard: [] };
-    $("#hero-destroyed-count").textContent = gigwi.total_destroyed ?? 0;
-    $("#graveyard-total").textContent = gigwi.total_destroyed ?? 0;
+  const WRAPPED_CHAPTERS = [
+    { id: "takeover", num: "01", label: "Takeover" },
+    { id: "heatmap", num: "02", label: "365-Day Heat" },
+    { id: "clock", num: "03", label: "Night & Dawn" },
+    { id: "lenses", num: "04", label: "Lens DNA" },
+    { id: "turf", num: "05", label: "Turf & Miles" },
+    { id: "gvc", num: "06", label: "Glamour vs Chaos" },
+    { id: "scenes", num: "07", label: "AI Scenes" },
+    { id: "persona", num: "08", label: "Persona Ticket" },
+  ];
 
-    $("#graveyard-list").innerHTML = (gigwi.graveyard || [])
-      .map(
-        (g) => `
-      <article class="grave-item">
-        <div class="ball-icon ${escapeHtml(g.colorway || "purple-lime")}" aria-hidden="true"></div>
-        <div class="grave-body">
-          <strong>${escapeHtml(g.name)}</strong>
-          <div class="grave-meta">${escapeHtml(g.date || "")} · ${g.lifespan_days ? `Survived ${g.lifespan_days} days` : "Popped live on site"}${g.source === "arena" ? " · Live Arena" : ""}</div>
-          <p class="grave-cause">${escapeHtml(g.cause || "")}</p>
-        </div>
-        ${
-          g.photo
-            ? `<img src="${escapeHtml(assetUrl(g.photo))}" alt="Retired toy proof" style="width:58px; height:58px; border-radius:10px; object-fit:cover; border:1px solid var(--ink); cursor:pointer;" data-lightbox="${escapeHtml(assetUrl(g.photo))}" data-caption="${escapeHtml(g.name + " — " + g.cause)}" />`
-            : ""
+  function buildHeatmapSvg(cal) {
+    const daysMap = cal?.days || {};
+    const dates = Object.keys(daysMap).sort();
+    const endDate = state.wrappedYear === "2026"
+      ? new Date("2026-12-31T12:00:00Z")
+      : state.wrappedYear === "2025"
+      ? new Date("2025-12-31T12:00:00Z")
+      : dates.length
+      ? new Date(`${dates[dates.length - 1]}T12:00:00Z`)
+      : new Date("2026-12-31T12:00:00Z");
+
+    const startDate = new Date(endDate);
+    startDate.setUTCDate(startDate.getUTCDate() - 364);
+    const startDow = startDate.getUTCDay();
+    startDate.setUTCDate(startDate.getUTCDate() - startDow);
+
+    const cell = 11;
+    const gap = 3;
+    const pitch = cell + gap;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const rects = [];
+    const monthLabels = [];
+    let lastMonth = -1;
+    let lastLabelCol = -4;
+    let cursor = new Date(startDate);
+    let col = 0;
+
+    while (cursor <= endDate || col < 53) {
+      const m = cursor.getUTCMonth();
+      if (m !== lastMonth && col < 52) {
+        if (col - lastLabelCol >= 3) {
+          monthLabels.push(`<text x="${col * pitch}" y="10" fill="#70665e" font-size="9" font-family="JetBrains Mono, monospace">${months[m]}</text>`);
+          lastLabelCol = col;
         }
-      </article>`
-      )
-      .join("");
+        lastMonth = m;
+      }
+      for (let row = 0; row < 7; row++) {
+        if (cursor > endDate) break;
+        const iso = cursor.toISOString().slice(0, 10);
+        const cnt = daysMap[iso] || 0;
+        const fill = cnt === 0 ? "#ece6d9" : cnt <= 5 ? "#fdd1b8" : cnt <= 20 ? "#fb9b6b" : cnt <= 50 ? "#f06423" : "#a83607";
+        rects.push(`<rect x="${col * pitch}" y="${16 + row * pitch}" width="${cell}" height="${cell}" rx="2.5" fill="${fill}"><title>${iso}: ${cnt} snaps</title></rect>`);
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+      col += 1;
+      if (col > 54) break;
+    }
+    const w = Math.max(col * pitch, 720);
+    return `<svg viewBox="0 0 ${w} 118" style="width:100%; height:auto; display:block;" role="img" aria-label="Snowy daily camera activity heatmap">${monthLabels.join("")}${rects.join("")}</svg>`;
+  }
+
+  function buildClockSvg(clock) {
+    const hourly = clock?.hourly || Array(24).fill(0);
+    const maxH = Math.max(1, ...hourly);
+    const cx = 120;
+    const cy = 120;
+    const rInner = 34;
+    const rOuterMax = 96;
+    const spokes = hourly.map((cnt, h) => {
+      const a0 = ((h - 0.38) / 24) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((h + 0.38) / 24) * Math.PI * 2 - Math.PI / 2;
+      const r1 = rInner + Math.max(4, (cnt / maxH) * (rOuterMax - rInner));
+      const x1 = cx + Math.cos(a0) * rInner;
+      const y1 = cy + Math.sin(a0) * rInner;
+      const x2 = cx + Math.cos(a0) * r1;
+      const y2 = cy + Math.sin(a0) * r1;
+      const x3 = cx + Math.cos(a1) * r1;
+      const y3 = cy + Math.sin(a1) * r1;
+      const x4 = cx + Math.cos(a1) * rInner;
+      const y4 = cy + Math.sin(a1) * rInner;
+      const isPeak = h === clock?.peak_hour;
+      const isNight = h < 5;
+      const fill = isPeak ? "#f06423" : isNight ? "#5d46e8" : cnt > maxH * 0.45 ? "#e09f3e" : "#d8cfc1";
+      return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} L${x4.toFixed(1)},${y4.toFixed(1)} Z" fill="${fill}"><title>${String(h).padStart(2, "0")}:00 — ${cnt} snaps</title></path>`;
+    });
+    return `
+      <svg viewBox="0 0 240 240" style="width:100%; max-width:230px; margin:0 auto; display:block;" role="img" aria-label="24 hour Snowy photo clock">
+        <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(25,22,20,0.08)" stroke-dasharray="3 3"/>
+        <circle cx="120" cy="120" r="66" fill="none" stroke="rgba(25,22,20,0.06)"/>
+        ${spokes.join("")}
+        <circle cx="120" cy="120" r="28" fill="#fbf8f1" stroke="#191614" stroke-width="1.5"/>
+        <text x="120" y="118" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#191614">${escapeHtml(String(clock?.peak_hour ?? 15).padStart(2, "0"))}:00</text>
+        <text x="120" y="131" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f655c">PEAK</text>
+        <text x="120" y="12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#5d46e8">00:00 🌙</text>
+        <text x="224" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#6f655c">06</text>
+        <text x="120" y="235" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#6f655c">12:00 ☀️</text>
+        <text x="16" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#f06423">18</text>
+      </svg>`;
+  }
+
+  function renderWrappedChapterHtml(idx, d, yrLabel) {
+    const t = d.takeover || {};
+    const cal = d.calendar || {};
+    const clk = d.clock || {};
+    const turf = d.turf || {};
+    const gvc = d.glamour_vs_chaos || {};
+    const sc = d.scenes || {};
+    const per = d.persona || {};
+
+    if (idx === 0) {
+      const r = 46;
+      const circ = 2 * Math.PI * r;
+      const dash = ((t.share_pct || 0) / 100) * circ;
+      return `
+        <div class="w-takeover-card">
+          <div>
+            <div class="w-chapter-kicker">01 · CAMERA ROLL TAKEOVER (${escapeHtml(yrLabel)})</div>
+            <h3 class="w-slide-title" style="color:#fffdf8;">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
+            <div class="w-big-stat">${escapeHtml(t.share_pct)}%</div>
+            <p class="w-slide-lead">
+              Out of <strong>${(t.library_total || 0).toLocaleString()}</strong> total items in Yana's ${escapeHtml(yrLabel)} iCloud library,
+              <strong>${(t.snowy_total || 0).toLocaleString()}</strong> starred Snowy — plus
+              <strong>${escapeHtml(t.video_minutes)} minutes</strong> of video (≈ ${escapeHtml(t.movies_equiv)} feature films).
+            </p>
+            <div class="w-chip-row">
+              <div class="w-dark-chip"><strong>${(t.photos || 0).toLocaleString()}</strong>Still Photos</div>
+              <div class="w-dark-chip"><strong>${(t.videos || 0).toLocaleString()}</strong>Videos (${escapeHtml(t.video_minutes)}m)</div>
+              <div class="w-dark-chip"><strong>${(t.live_photos || 0).toLocaleString()}</strong>Live Photos</div>
+              <div class="w-dark-chip"><strong>${(t.favorites || 0).toLocaleString()}</strong>Hearted ★</div>
+              <div class="w-dark-chip"><strong>${(t.yana_co_count || 0).toLocaleString()}</strong>Yana × Snowy</div>
+            </div>
+          </div>
+          <div class="w-donut-wrap">
+            <svg viewBox="0 0 120 120" style="width:180px; height:180px;">
+              <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="14"/>
+              <circle cx="60" cy="60" r="${r}" fill="none" stroke="#ff8c55" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/>
+              <text x="60" y="57" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
+              <text x="60" y="73" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#d3c7b8">SNOWY SHARE</text>
+            </svg>
+            <div style="font-size:12px; color:rgba(245,243,236,0.7); margin-top:6px;">
+              Longest single clip: <strong>${Math.round(t.longest_video_sec || 0)}s</strong> (${escapeHtml(t.longest_video_date || "")})
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 1) {
+      const big = cal.biggest_day || {};
+      return `
+        <div>
+          <div class="w-chapter-kicker">02 · 365-DAY PRESENCE HEATMAP</div>
+          <h3 class="w-slide-title">On camera for ${cal.active_days || 0} days · Streak: ${cal.longest_streak || 0} days straight</h3>
+          <p class="w-slide-lead">Peak shoot day was <strong>${escapeHtml(big.date || "")}</strong> (${escapeHtml(big.label || "")}) with <strong>${big.count || 0}</strong> captured moments.</p>
+          <div class="w-heat-layout">
+            <div class="w-heat-box">
+              <div class="w-heat-grid">${buildHeatmapSvg(cal)}</div>
+              <div class="w-heat-legend">
+                <span>${escapeHtml(cal.label || "")}</span>
+                <div class="w-heat-scale">
+                  <span>Less</span>
+                  <span class="w-heat-swatch" style="background:#ece6d9;"></span>
+                  <span class="w-heat-swatch" style="background:#fdd1b8;"></span>
+                  <span class="w-heat-swatch" style="background:#fb9b6b;"></span>
+                  <span class="w-heat-swatch" style="background:#f06423;"></span>
+                  <span class="w-heat-swatch" style="background:#a83607;"></span>
+                  <span>More</span>
+                </div>
+              </div>
+            </div>
+            <div class="w-polaroid-feature wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}">
+              ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700;">👑 BIGGEST DAY · ${escapeHtml(big.date || "")}</div>
+              <strong style="font-size:14px;">${escapeHtml(big.label || "")} (${big.count || 0} snaps)</strong>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 2) {
+      const night = clk.night_owl;
+      const early = clk.early_bird;
+      return `
+        <div>
+          <div class="w-chapter-kicker">03 · LATE-NIGHT &amp; EARLY-MORNING SECRETS</div>
+          <h3 class="w-slide-title">Prime zoomies hit at ${escapeHtml(clk.peak_hour_label || "15:00")}, with rare midnight &amp; dawn cameos</h3>
+          <div class="w-clock-layout">
+            <div class="w-clock-svg-box">${buildClockSvg(clk)}</div>
+            <div class="w-twins-grid wrapped-photo-group">
+              ${
+                night
+                  ? `<div class="w-twin-card" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
+                      <div style="font-family:var(--font-mono); font-size:11px; color:#5d46e8; font-weight:700;">🌙 LATEST NIGHT OWL · ${escapeHtml(night.time)}</div>
+                      <strong style="font-size:14px;">${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong>
+                      <img src="${escapeHtml(assetUrl(night.src))}" alt="Late night Snowy" loading="lazy"/>
+                    </div>`
+                  : `<div class="w-twin-card">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
+              }
+              ${
+                early
+                  ? `<div class="w-twin-card" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
+                      <div style="font-family:var(--font-mono); font-size:11px; color:#f06423; font-weight:700;">☀️ EARLIEST MORNING · ${escapeHtml(early.time)}</div>
+                      <strong style="font-size:14px;">${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong>
+                      <img src="${escapeHtml(assetUrl(early.src))}" alt="Early morning Snowy" loading="lazy"/>
+                    </div>`
+                  : `<div class="w-twin-card">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
+              }
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 3) {
+      const lenses = d.lenses || [];
+      return `
+        <div>
+          <div class="w-chapter-kicker">04 · CAMERA LENS DNA (REAL EXIF)</div>
+          <h3 class="w-slide-title">How Yana framed Snowy across the year</h3>
+          <p class="w-slide-lead">From handheld selfie closeness to 0.5x big-nose comedy and stealth telephoto lawn shots.</p>
+          <div class="w-lens-list">
+            ${lenses
+              .map(
+                (l) => `
+              <div class="w-lens-row">
+                <div class="w-lens-top">
+                  <div><strong>${escapeHtml(l.label)}</strong> <span style="font-size:12.5px; color:var(--ink-muted);">· ${escapeHtml(l.tagline)}</span></div>
+                  <div style="font-family:var(--font-mono); font-size:12.5px; font-weight:700;">${(l.count || 0).toLocaleString()} <span style="color:#f06423;">(${l.pct}%)</span></div>
+                </div>
+                <div class="w-lens-bar-bg"><div class="w-lens-bar-fill" style="width:${Math.max(3, l.pct || 0)}%"></div></div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+    }
+
+    if (idx === 4) {
+      const spots = turf.top_spots || [];
+      const maxSpot = Math.max(1, ...spots.map((s) => s.photos || 0));
+      return `
+        <div>
+          <div class="w-chapter-kicker">05 · PASSPORT STAMPS &amp; TOP TURF</div>
+          <h3 class="w-slide-title">${turf.unique_spots || 0} GPS spots unlocked · Furthest trip: ${escapeHtml(turf.furthest_trip?.name || "Shanghai")} (${(turf.furthest_trip?.km || 0).toLocaleString()} km)</h3>
+          <div class="w-turf-layout">
+            <div class="w-passport-panel">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted); margin-bottom:8px;">CITIES STAMPED</div>
+                <div class="w-stamp-row">
+                  ${(turf.cities || []).map((c) => `<span class="w-passport-stamp">✈ ${escapeHtml(c)}</span>`).join("")}
+                </div>
+              </div>
+              <div style="padding:12px 14px; border-radius:12px; background:var(--paper-soft); border:1px solid var(--line-strong);">
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel);">FARTHEST FROM SHANGHAI</div>
+                <strong style="font-size:18px; font-family:var(--font-display);">${escapeHtml(turf.furthest_trip?.name || "")} · ${(turf.furthest_trip?.km || 0).toLocaleString()} km</strong>
+                <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Home coordinates remain strictly hidden for privacy.</div>
+              </div>
+            </div>
+            <div class="w-turf-ranks">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">TOP OUTDOOR SPOTS (EXCL. HOME)</div>
+              ${spots
+                .map(
+                  (sp, i) => `
+                <div class="w-turf-item">
+                  <span style="font-family:var(--font-mono); font-weight:700; color:#f06423;">#${i + 1}</span>
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(sp.name)}</div>
+                    <div class="w-lens-bar-bg" style="height:6px; margin-top:3px;"><div class="w-lens-bar-fill" style="width:${Math.max(8, Math.round(((sp.photos || 0) / maxSpot) * 100))}%"></div></div>
+                  </div>
+                  <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-muted);">${sp.days}d · ${sp.photos}</span>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 5) {
+      const glam = gvc.glamour || [];
+      const chs = gvc.chaos || [];
+      return `
+        <div>
+          <div class="w-chapter-kicker">06 · COVER STAR VS. PURE CHAOS</div>
+          <h3 class="w-slide-title">Two wolves inside every Australian Labradoodle</h3>
+          <p class="w-slide-lead">Tap any frame to open the full-resolution gallery. Apple AI scored both Snowy's highest glamour frames and his blurriest chaos.</p>
+          <div class="w-gvc-grid wrapped-photo-group">
+            <div class="w-gvc-col">
+              <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#2b8a3e;">✨ COVER STAR TOP 3</div>
+              <div class="w-gvc-photos">
+                ${glam
+                  .map(
+                    (g, k) => `
+                  <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(g.src))}" data-caption="${escapeHtml("Cover Star #" + (k + 1) + " · " + g.date + " · " + g.place)}">
+                    <img src="${escapeHtml(assetUrl(g.src))}" alt="Snowy cover star ${k + 1}" loading="lazy"/>
+                    <div class="w-gvc-meta"><strong>${escapeHtml(g.date)}</strong><br/>${escapeHtml(g.place)}</div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="w-gvc-col chaos">
+              <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#f06423;">💨 TOO FAST FOR FOCUS TOP 3</div>
+              <div class="w-gvc-photos">
+                ${chs
+                  .map(
+                    (c, k) => `
+                  <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(c.src))}" data-caption="${escapeHtml("Chaos #" + (k + 1) + " · " + c.date + " — " + c.caption)}">
+                    <img src="${escapeHtml(assetUrl(c.src))}" alt="Snowy chaos ${k + 1}" loading="lazy"/>
+                    <div class="w-gvc-meta"><strong>${escapeHtml(c.date)}</strong><br/>${escapeHtml(c.place)}</div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 6) {
+      const tags = sc.tags || [];
+      const crisis = sc.ai_identity_crisis || [];
+      return `
+        <div>
+          <div class="w-chapter-kicker">07 · APPLE VISION SCENE RECOGNITION</div>
+          <h3 class="w-slide-title">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Cozy Indoors</h3>
+          <p class="w-slide-lead">Scanned directly from macOS Photos' on-device neural scene index across Snowy's photos.</p>
+          <div class="w-scenes-layout">
+            <div class="w-tag-cloud">
+              ${tags
+                .map((tg, i) => {
+                  const sz = i < 3 ? 16 : i < 7 ? 14 : 12.5;
+                  return `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="font-size:${sz}px;">${escapeHtml(tg.label)} <span style="font-family:var(--font-mono); font-size:11px; opacity:0.7;">${tg.count}</span></span>`;
+                })
+                .join("")}
+            </div>
+            <div class="w-crisis-box">
+              <div>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">🕵️ AI IDENTITY CRISIS</div>
+                <strong style="font-size:17px; font-family:var(--font-display); display:block; margin-top:4px;">What Apple Photos thought Snowy was:</strong>
+              </div>
+              <div>
+                ${crisis
+                  .map(
+                    (b) => `
+                  <div class="w-breed-row">
+                    <span>${escapeHtml(b.breed)}</span>
+                    <strong style="font-family:var(--font-mono); color:#ff8c55;">${b.count}×</strong>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div>
+        <div class="w-chapter-kicker">08 · OFFICIAL YEAR-IN-REVIEW KEEPSAKE</div>
+        <h3 class="w-slide-title">Snowy's ${escapeHtml(yrLabel)} Persona Card</h3>
+        <div class="w-persona-ticket">
+          ${
+            per.cover_src
+              ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Cover Star")}"/>`
+              : ""
+          }
+          <div>
+            <div style="font-family:var(--font-mono); font-size:11px; color:#f06423; font-weight:700;">SNOWY ♂ · BORN APR 25, 2024 · ${escapeHtml(yrLabel.toUpperCase())}</div>
+            <h4 style="margin:4px 0 8px; font-family:var(--font-display); font-size:clamp(22px, 2.8vw, 30px); line-height:1.12;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
+            <p style="margin:0; font-size:14px; color:var(--ink-muted); line-height:1.5;">${escapeHtml(per.subtitle || "")}</p>
+            <div class="w-persona-badges">
+              ${(per.badges || []).map((b) => `<div class="w-pbadge">${escapeHtml(b)}</div>`).join("")}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy ${escapeHtml(yrLabel)} Summary</button>
+              <a href="#outings" class="btn btn-sm">Explore Full Journal →</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderWrapped() {
+    const wrapped = state.data.wrapped;
+    const stage = $("#wrapped-stage");
+    const chaps = $("#wrapped-chapters");
+    if (!stage || !wrapped || !wrapped.years) return;
+
+    const yr = wrapped.years[state.wrappedYear] ? state.wrappedYear : wrapped.default_year || "2026";
+    state.wrappedYear = yr;
+    const d = wrapped.years[yr];
+    const yrLabel = yr === "all" ? "All-Time" : yr;
+
+    const titleYr = $("#wrapped-title-year");
+    if (titleYr) titleYr.textContent = yrLabel;
+    $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
+    const modeBtn = $("#btn-wrapped-mode");
+    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "📰 All Chapters" : "📖 Story Deck";
+
+    if (chaps) {
+      chaps.style.display = state.wrappedMode === "story" ? "flex" : "none";
+      chaps.innerHTML = WRAPPED_CHAPTERS.map(
+        (ch, i) => `
+        <button class="w-chap-pill ${state.wrappedSlide === i ? "active" : ""}" data-wslide="${i}" type="button">
+          <span class="w-chap-num">${ch.num}</span>${escapeHtml(ch.label)}
+        </button>`
+      ).join("");
+    }
+
+    if (state.wrappedMode === "all") {
+      stage.innerHTML = `
+        <div class="wrapped-full-grid">
+          ${WRAPPED_CHAPTERS.map((_, i) => `<div class="w-full-block">${renderWrappedChapterHtml(i, d, yrLabel)}</div>`).join("")}
+        </div>`;
+      return;
+    }
+
+    const idx = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide));
+    state.wrappedSlide = idx;
+    stage.innerHTML = `
+      <div class="wrapped-stage">
+        <div class="wrapped-progress" role="tablist" aria-label="Chapter progress">
+          ${WRAPPED_CHAPTERS.map(
+            (ch, i) => `<button class="w-seg-btn ${i === idx ? "active" : i < idx ? "done" : ""}" data-wslide="${i}" type="button" title="${escapeHtml(ch.num + " " + ch.label)}"></button>`
+          ).join("")}
+        </div>
+        <div class="wrapped-slide-body">
+          ${renderWrappedChapterHtml(idx, d, yrLabel)}
+        </div>
+        <div class="wrapped-slide-nav">
+          <button id="btn-w-prev" class="btn btn-sm" type="button" ${idx === 0 ? "disabled" : ""}>← Prev</button>
+          <span style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); font-weight:700;">${idx + 1} / ${WRAPPED_CHAPTERS.length} · ${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</span>
+          <button id="btn-w-next" class="btn btn-sm btn-primary" type="button">${idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →"}</button>
+        </div>
+      </div>`;
   }
 
   function renderAll() {
@@ -859,7 +1280,7 @@
     renderOutings();
     renderTerritory();
     renderSelfies();
-    renderGigwiHall();
+    renderWrapped();
   }
 
   function initArena() {
@@ -891,27 +1312,7 @@
       },
       async onToyDestroyed(toyType, colorway) {
         const tName = toyType === "ring" ? "plastic ring" : toyType === "frisbee" ? "frisbee" : "ball";
-        if (state.staticMode) {
-          const gigwi = recordStaticToyDestroyed(toyType, colorway, "arena");
-          renderStats();
-          renderGigwiHall();
-          showToast(`💥 Snowy chewed right through that ${tName}! (#${gigwi.total_destroyed} retired)`);
-          return;
-        }
-        try {
-          const res = await apiJson("/api/toys/destroy", {
-            method: "POST",
-            body: JSON.stringify({ source: "arena", toy_type: toyType, colorway }),
-          });
-          if (state.data && res.gigwi) {
-            state.data.gigwi = res.gigwi;
-            renderStats();
-            renderGigwiHall();
-          }
-          showToast(`💥 Snowy chewed right through that ${tName}! (#${res.gigwi.total_destroyed} retired)`);
-        } catch (err) {
-          console.error(err);
-        }
+        showToast(`💥 Snowy chewed right through that ${tName}! Dropping a fresh one!`);
       },
     });
 
@@ -984,8 +1385,8 @@
     document.addEventListener("click", (e) => {
       const lb = e.target.closest("[data-lightbox]");
       if (lb) {
-        // Group-aware lightbox: browse all photos in the same outing, daily pick, highlights strip, or selfie grid!
-        const groupEl = lb.closest(".outing-photos, #highlights-strip, #selfie-grid");
+        // Group-aware lightbox: browse all photos in the same outing, daily pick, highlights strip, selfie grid, or wrapped chapter!
+        const groupEl = lb.closest(".outing-photos, #highlights-strip, #selfie-grid, .wrapped-photo-group");
         if (groupEl) {
           const nodes = Array.from(groupEl.querySelectorAll("[data-lightbox]"));
           const items = nodes.map((n) => ({
@@ -1211,34 +1612,71 @@
       }
     });
 
-    $("#gigwi-log-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const rawVal = $("#gigwi-colorway").value;
-      const [toy_type, colorway] = rawVal.includes(":") ? rawVal.split(":") : ["ball", rawVal];
-      const lifespan_days = Number($("#gigwi-days").value || 7);
-      const cause = $("#gigwi-cause").value.trim();
-      if (state.staticMode) {
-        const gigwi = recordStaticToyDestroyed(toy_type, colorway, "manual", lifespan_days, cause);
-        renderStats();
-        renderGigwiHall();
-        $("#gigwi-cause").value = "";
-        showToast(`Logged! ${gigwi.total_destroyed} brave toys retired.`);
+    $("#wrapped-year-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      state.wrappedYear = btn.dataset.wyear;
+      state.wrappedSlide = 0;
+      renderWrapped();
+    });
+
+    $("#btn-wrapped-mode")?.addEventListener("click", () => {
+      state.wrappedMode = state.wrappedMode === "story" ? "all" : "story";
+      renderWrapped();
+    });
+
+    $("#wrapped-chapters")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-wslide]");
+      if (!btn) return;
+      state.wrappedSlide = Number(btn.dataset.wslide);
+      renderWrapped();
+    });
+
+    $("#wrapped-stage")?.addEventListener("click", (e) => {
+      const seg = e.target.closest("[data-wslide]");
+      if (seg) {
+        state.wrappedSlide = Number(seg.dataset.wslide);
+        renderWrapped();
         return;
       }
-      try {
-        const res = await apiJson("/api/toys/destroy", {
-          method: "POST",
-          body: JSON.stringify({ source: "manual", toy_type, colorway, lifespan_days, cause }),
-        });
-        state.data.gigwi = res.gigwi;
-        renderStats();
-        renderGigwiHall();
-        $("#gigwi-cause").value = "";
-        showToast(`Logged! ${res.gigwi.total_destroyed} brave toys retired.`);
-      } catch (err) {
-        showToast("Log failed: " + err.message);
+      if (e.target.closest("#btn-w-prev")) {
+        state.wrappedSlide = Math.max(0, state.wrappedSlide - 1);
+        renderWrapped();
+        return;
+      }
+      if (e.target.closest("#btn-w-next")) {
+        state.wrappedSlide = state.wrappedSlide === WRAPPED_CHAPTERS.length - 1 ? 0 : state.wrappedSlide + 1;
+        renderWrapped();
+        return;
+      }
+      if (e.target.closest("#btn-copy-wrapped")) {
+        const d = state.data.wrapped?.years?.[state.wrappedYear];
+        if (!d) return;
+        const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
+        const txt = `🐾 Snowy ${yrLabel} Wrapped — ${d.persona?.title}\n${d.persona?.subtitle}\n${(d.persona?.badges || []).join(" · ")}`;
+        navigator.clipboard?.writeText(txt).then(
+          () => showToast("Copied Snowy Wrapped summary! 📋"),
+          () => showToast("Ready to share! 🐾")
+        );
       }
     });
+
+    let wTouchX = null;
+    $("#wrapped-stage")?.addEventListener("touchstart", (e) => {
+      if (state.wrappedMode !== "story") return;
+      wTouchX = e.touches?.[0]?.clientX ?? null;
+    }, { passive: true });
+    $("#wrapped-stage")?.addEventListener("touchend", (e) => {
+      if (wTouchX === null || state.wrappedMode !== "story") return;
+      const dx = (e.changedTouches?.[0]?.clientX ?? wTouchX) - wTouchX;
+      wTouchX = null;
+      if (Math.abs(dx) > 45) {
+        state.wrappedSlide = dx < 0
+          ? Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide + 1)
+          : Math.max(0, state.wrappedSlide - 1);
+        renderWrapped();
+      }
+    }, { passive: true });
 
     const curateBtn = $("#btn-run-curate");
     if (curateBtn) {

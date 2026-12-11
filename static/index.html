@@ -34,7 +34,7 @@
         <a href="#outings">Journal</a>
         <a href="#territory">Map</a>
         <a href="#selfies">Selfies</a>
-        <a href="#gigwi-hall">Toy Graveyard</a>
+        <a href="#wrapped" class="nav-wrapped-link">✨ 2026 Wrapped</a>
       </nav>
 
       <div class="nav-actions">
@@ -158,7 +158,7 @@
                 <div class="hp-bar"><div id="ball-hp-fill" class="hp-fill"></div></div>
                 <span id="ball-hp-text">100%</span>
               </div>
-              <span class="gigwi-pill-count"><b id="hero-destroyed-count">12</b> toys retired</span>
+              <a href="#wrapped" class="wrapped-hud-pill">✨ 2026 Wrapped · <b id="hero-wrapped-share">25.8%</b></a>
               <span class="hud-mini-stat">Rallies <strong id="arena-rallies">0</strong> · Air <strong id="arena-air-catches">0</strong></span>
               <span id="sync-status-label" class="hud-mini-stat">Synced</span>
             </div>
@@ -288,57 +288,34 @@
       </div>
     </section>
 
-    <!-- SECTION 6: TOY GRAVEYARD -->
-    <section id="gigwi-hall" class="section">
+    <!-- SECTION 6: SNOWY WRAPPED · ANNUAL ICLOUD REPORT -->
+    <section id="wrapped" class="section wrapped-section">
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">HALL OF BRAVE TOYS</div>
-            <h2 class="section-title">Toy Graveyard</h2>
-            <p class="section-desc">Balls, backup frisbees, and indoor plastic rings — they all meet the same joyful fate eventually. Any toy Snowy pops up top gets logged right here too.</p>
+            <div class="section-kicker">ANNUAL ICLOUD REPORT · READ-ONLY CAMERA ROLL DATA</div>
+            <h2 class="section-title">Snowy <span id="wrapped-title-year">2026</span> Wrapped</h2>
+            <p class="section-desc">Built straight from real EXIF lenses, video runtimes, GPS turf, and Apple Vision scene recognition — flip through chapters like a music year-in-review.</p>
           </div>
-        </div>
-
-        <div class="gigwi-layout">
-          <div class="gigwi-hero-card">
-            <img class="gigwi-proof-photo" src="./media/highlights/snowy_broken_ball.jpg" alt="Snowy beside a chewed-open ball" data-lightbox="./media/highlights/snowy_broken_ball.jpg" data-caption="Another one retired." />
-            <div class="section-kicker">TOTAL TOYS RETIRED</div>
-            <div class="gigwi-big-counter">
-              <strong id="graveyard-total">12</strong>
-              <span>bravely chewed through</span>
+          <div class="wrapped-controls">
+            <div id="wrapped-year-tabs" class="filter-pills" role="tablist" aria-label="Select Wrapped Period">
+              <button class="pill active" data-wyear="2026" type="button">2026 Wrapped</button>
+              <button class="pill" data-wyear="2025" type="button">2025</button>
+              <button class="pill" data-wyear="all" type="button">All-Time</button>
             </div>
-            <p style="margin: 6px 0 0; font-size: 13.5px; color: var(--ink-muted);">
-              Official ranking: Ball (#1 forever) &gt; Frisbee (backup only) · Indoor specialty: stacking tossed rings.
-            </p>
-
-            <form id="gigwi-log-form" class="gigwi-form">
-              <div style="font-size: 13.5px; font-weight: 700;">Another one bites the dust? Log it here:</div>
-              <div class="gigwi-form-row">
-                <select id="gigwi-colorway">
-                  <option value="ball:purple-lime">🎾 Purple &amp; Lime Ball</option>
-                  <option value="ball:orange-blue">🎾 Orange / Red-Blue Ball</option>
-                  <option value="ring:ring-red">⭕ Red Plastic Ring</option>
-                  <option value="ring:ring-yellow">⭕ Yellow Plastic Ring</option>
-                  <option value="ring:ring-blue">⭕ Blue Plastic Ring</option>
-                  <option value="ring:ring-green">⭕ Green Plastic Ring</option>
-                  <option value="frisbee:sky-blue">🥏 Sky-Blue Frisbee</option>
-                </select>
-                <input id="gigwi-days" type="number" min="1" max="365" value="9" placeholder="Days" title="Days survived" />
-              </div>
-              <input id="gigwi-cause" type="text" placeholder="Cause of retirement (e.g. snapped mid-tug on the lawn...)" />
-              <button class="btn btn-primary" type="submit">+ Retire Toy &amp; Restock</button>
-            </form>
+            <button id="btn-wrapped-mode" class="btn btn-sm" type="button">📰 All Chapters</button>
           </div>
-
-          <div id="graveyard-list" class="graveyard-list"></div>
         </div>
+
+        <div id="wrapped-chapters" class="wrapped-chapters" aria-label="Wrapped Chapters"></div>
+        <div id="wrapped-stage" class="wrapped-stage-wrap"></div>
       </div>
     </section>
   </main>
 
   <footer class="container footer">
     <div>SNOWY ♂ · Born Apr 25, 2024 · Australian Labradoodle · SF → LA ↔ Shanghai</div>
-    <div>Read-only iCloud Photos sync · All stories &amp; toy logs saved locally</div>
+    <div>Read-only iCloud Photos sync · Zero originals modified</div>
   </footer>
 
   <!-- Manual Story Modal -->
@@ -371,7 +348,7 @@
         </div>
         <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; margin-bottom:14px; cursor:pointer;">
           <input id="ms-broken" type="checkbox" />
-          Chewed through a ball or ring on this trip (+1 to Toy Graveyard)
+          Chewed through a ball or ring on this trip
         </label>
         <div style="display:flex; justify-content:flex-end; gap:8px;">
           <button id="btn-close-story" class="btn btn-ghost" type="button">Cancel</button>

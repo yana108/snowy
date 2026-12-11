@@ -162,7 +162,10 @@ def clean_place_info(rev_strs, lat, lon, moment_title):
         return (s, s, "Shanghai", "city")
 
     if moment_title and moment_title not in ("Shanghai",):
-        return (moment_title.replace("\xa0", " "), moment_title.replace("\xa0", " "), "Shanghai", "city")
+        cleaned = moment_title.replace("\xa0", " ")
+        if "Qingningsi" in cleaned:
+            return ("浦东森兰", "North Pudong · Senlan", "Shanghai", "park")
+        return (cleaned, cleaned, "Shanghai", "city")
 
     # Coastal / suburban / riverside Shanghai fallbacks by GPS
     if lat and lon and 30.7 <= lat <= 31.5 and 121.0 <= lon <= 122.0:

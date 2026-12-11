@@ -1,0 +1,1475 @@
+{
+  "default_year": "2026",
+  "generated_at": "2026-12-12 02:54",
+  "years": {
+    "2026": {
+      "label": "2026 Wrapped",
+      "takeover": {
+        "snowy_total": 3397,
+        "library_total": 13169,
+        "share_pct": 25.8,
+        "photos": 2899,
+        "videos": 498,
+        "video_minutes": 177.8,
+        "movies_equiv": 1.9,
+        "live_photos": 2430,
+        "favorites": 107,
+        "yana_co_count": 432,
+        "longest_video_sec": 243.0,
+        "longest_video_date": "2026-03-26"
+      },
+      "calendar": {
+        "label": "2026",
+        "days": {
+          "2026-01-01": 12,
+          "2026-01-02": 18,
+          "2026-01-03": 20,
+          "2026-01-14": 18,
+          "2026-01-15": 3,
+          "2026-01-17": 9,
+          "2026-01-18": 19,
+          "2026-01-19": 6,
+          "2026-01-20": 8,
+          "2026-01-21": 4,
+          "2026-01-31": 40,
+          "2026-02-01": 21,
+          "2026-02-13": 7,
+          "2026-02-14": 41,
+          "2026-02-15": 45,
+          "2026-02-16": 36,
+          "2026-02-17": 17,
+          "2026-02-18": 16,
+          "2026-02-19": 5,
+          "2026-02-20": 5,
+          "2026-02-21": 21,
+          "2026-02-23": 1,
+          "2026-02-24": 2,
+          "2026-02-28": 1,
+          "2026-03-01": 30,
+          "2026-03-07": 2,
+          "2026-03-08": 12,
+          "2026-03-11": 2,
+          "2026-03-12": 1,
+          "2026-03-13": 1,
+          "2026-03-14": 2,
+          "2026-03-15": 1,
+          "2026-03-16": 3,
+          "2026-03-18": 1,
+          "2026-03-19": 17,
+          "2026-03-20": 11,
+          "2026-03-21": 9,
+          "2026-03-22": 20,
+          "2026-03-25": 2,
+          "2026-03-26": 39,
+          "2026-03-27": 3,
+          "2026-03-28": 4,
+          "2026-03-29": 8,
+          "2026-03-30": 34,
+          "2026-03-31": 49,
+          "2026-04-01": 12,
+          "2026-04-02": 34,
+          "2026-04-09": 70,
+          "2026-04-10": 15,
+          "2026-04-11": 17,
+          "2026-04-13": 9,
+          "2026-04-23": 1,
+          "2026-04-24": 3,
+          "2026-04-26": 36,
+          "2026-04-27": 39,
+          "2026-04-28": 1,
+          "2026-04-29": 2,
+          "2026-04-30": 9,
+          "2026-05-01": 14,
+          "2026-05-02": 3,
+          "2026-05-03": 1,
+          "2026-05-04": 15,
+          "2026-05-10": 1,
+          "2026-05-18": 8,
+          "2026-05-22": 19,
+          "2026-05-23": 47,
+          "2026-05-24": 46,
+          "2026-05-25": 12,
+          "2026-05-26": 2,
+          "2026-05-29": 28,
+          "2026-06-01": 141,
+          "2026-06-02": 93,
+          "2026-06-03": 93,
+          "2026-06-04": 45,
+          "2026-06-06": 61,
+          "2026-06-07": 51,
+          "2026-06-08": 14,
+          "2026-06-09": 7,
+          "2026-06-10": 110,
+          "2026-06-11": 19,
+          "2026-06-12": 25,
+          "2026-06-13": 12,
+          "2026-06-14": 37,
+          "2026-06-15": 117,
+          "2026-06-16": 5,
+          "2026-06-26": 1,
+          "2026-07-01": 1,
+          "2026-07-13": 7,
+          "2026-07-20": 1,
+          "2026-08-04": 7,
+          "2026-08-05": 24,
+          "2026-08-06": 55,
+          "2026-08-07": 86,
+          "2026-08-08": 72,
+          "2026-08-09": 22,
+          "2026-08-10": 6,
+          "2026-08-11": 7,
+          "2026-08-12": 8,
+          "2026-08-14": 2,
+          "2026-08-15": 8,
+          "2026-08-18": 6,
+          "2026-08-20": 2,
+          "2026-08-27": 24,
+          "2026-08-30": 8,
+          "2026-09-07": 32,
+          "2026-09-12": 8,
+          "2026-09-14": 1,
+          "2026-09-15": 1,
+          "2026-09-20": 69,
+          "2026-09-21": 2,
+          "2026-09-23": 3,
+          "2026-09-26": 113,
+          "2026-09-27": 71,
+          "2026-09-28": 11,
+          "2026-09-29": 24,
+          "2026-09-30": 16,
+          "2026-10-02": 38,
+          "2026-10-05": 107,
+          "2026-10-08": 3,
+          "2026-10-09": 13,
+          "2026-10-10": 10,
+          "2026-10-13": 59,
+          "2026-10-14": 53,
+          "2026-10-17": 3,
+          "2026-10-18": 4,
+          "2026-10-25": 9,
+          "2026-10-31": 22,
+          "2026-11-04": 9,
+          "2026-11-07": 8,
+          "2026-11-09": 3,
+          "2026-11-10": 10,
+          "2026-11-15": 4,
+          "2026-11-17": 41,
+          "2026-11-21": 75,
+          "2026-11-22": 19,
+          "2026-11-24": 27,
+          "2026-11-29": 80,
+          "2026-12-01": 68,
+          "2026-12-03": 65,
+          "2026-12-04": 9,
+          "2026-12-05": 13,
+          "2026-12-06": 1,
+          "2026-12-11": 46
+        },
+        "active_days": 143,
+        "longest_streak": 11,
+        "biggest_day": {
+          "date": "2026-06-01",
+          "count": 141,
+          "label": "Children's Day Shoot! 🎈",
+          "src": "/media/wrapped/biggest_2026_51678.jpg"
+        },
+        "monthly": [
+          {
+            "month": "2026-01",
+            "count": 157
+          },
+          {
+            "month": "2026-02",
+            "count": 218
+          },
+          {
+            "month": "2026-03",
+            "count": 251
+          },
+          {
+            "month": "2026-04",
+            "count": 248
+          },
+          {
+            "month": "2026-05",
+            "count": 196
+          },
+          {
+            "month": "2026-06",
+            "count": 831
+          },
+          {
+            "month": "2026-07",
+            "count": 9
+          },
+          {
+            "month": "2026-08",
+            "count": 337
+          },
+          {
+            "month": "2026-09",
+            "count": 351
+          },
+          {
+            "month": "2026-10",
+            "count": 321
+          },
+          {
+            "month": "2026-11",
+            "count": 276
+          },
+          {
+            "month": "2026-12",
+            "count": 202
+          }
+        ]
+      },
+      "clock": {
+        "hourly": [
+          38,
+          12,
+          1,
+          0,
+          0,
+          1,
+          4,
+          3,
+          16,
+          125,
+          121,
+          170,
+          94,
+          156,
+          318,
+          479,
+          456,
+          435,
+          232,
+          236,
+          176,
+          135,
+          109,
+          80
+        ],
+        "peak_hour": 15,
+        "peak_hour_label": "15:00–16:00",
+        "night_owl": {
+          "date": "2026-06-11",
+          "time": "01:22",
+          "place": "Home",
+          "src": "/media/wrapped/night_2026_52532.jpg"
+        },
+        "early_bird": {
+          "date": "2026-02-14",
+          "time": "06:26",
+          "place": "Shanghai Pudong International Airport",
+          "src": "/media/wrapped/early_2026_44167.jpg"
+        }
+      },
+      "lenses": [
+        {
+          "id": "main",
+          "label": "1x Main Cam",
+          "tagline": "Daily walk & portrait staple",
+          "count": 2118,
+          "pct": 64.4
+        },
+        {
+          "id": "front",
+          "label": "Front Selfie",
+          "tagline": "Up-close boop & Yana co-star cam",
+          "count": 842,
+          "pct": 25.6
+        },
+        {
+          "id": "ultrawide",
+          "label": "0.5x Ultra-Wide",
+          "tagline": "Big-snoot comedic perspective",
+          "count": 201,
+          "pct": 6.1
+        },
+        {
+          "id": "tele",
+          "label": "Telephoto Zoom",
+          "tagline": "Long-range lawn zoomie stalker",
+          "count": 128,
+          "pct": 3.9
+        }
+      ],
+      "turf": {
+        "cities": [
+          "Shanghai",
+          "Bangkok"
+        ],
+        "city_count": 2,
+        "unique_spots": 102,
+        "furthest_trip": {
+          "name": "Bangkok · Phloen Chit",
+          "km": 2888
+        },
+        "top_spots": [
+          {
+            "name": "Shanghai Outing",
+            "days": 67,
+            "photos": 344
+          },
+          {
+            "name": "Pudong Riverside Trail",
+            "days": 11,
+            "photos": 168
+          },
+          {
+            "name": "Bangkok · Phloen Chit",
+            "days": 7,
+            "photos": 138
+          },
+          {
+            "name": "East Pudong · Jinqiao",
+            "days": 2,
+            "photos": 105
+          },
+          {
+            "name": "Jinqiao / Biyun",
+            "days": 2,
+            "photos": 95
+          },
+          {
+            "name": "Jinyang",
+            "days": 10,
+            "photos": 82
+          }
+        ]
+      },
+      "glamour_vs_chaos": {
+        "glamour": [
+          {
+            "date": "2026-06-01",
+            "place": "Jinqiao / Biyun",
+            "score": 0.86,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2026_1_51592.jpg"
+          },
+          {
+            "date": "2026-06-02",
+            "place": "Home",
+            "score": 0.82,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2026_2_51753.jpg"
+          },
+          {
+            "date": "2026-05-01",
+            "place": "Yuedong Park",
+            "score": 0.68,
+            "fav": true,
+            "src": "/media/wrapped/glamour_2026_3_50030.jpg"
+          }
+        ],
+        "chaos": [
+          {
+            "date": "2026-04-11",
+            "place": "Home",
+            "caption": "Too fast for iPhone shutter speed 💨",
+            "src": "/media/wrapped/chaos_2026_1_49345.jpg"
+          },
+          {
+            "date": "2026-04-09",
+            "place": "Binjiang Skate Park",
+            "caption": "Zero regret, maximum fur blur 🌀",
+            "src": "/media/wrapped/chaos_2026_2_49272.jpg"
+          },
+          {
+            "date": "2026-06-11",
+            "place": "Taipingqiao Park",
+            "caption": "Uncapturable noodle energy ⚡",
+            "src": "/media/wrapped/chaos_2026_3_52565.jpg"
+          }
+        ]
+      },
+      "scenes": {
+        "outdoor_pct": 72,
+        "indoor_pct": 28,
+        "tags": [
+          {
+            "label": "Outdoor",
+            "count": 1224
+          },
+          {
+            "label": "Plant",
+            "count": 737
+          },
+          {
+            "label": "Grass",
+            "count": 712
+          },
+          {
+            "label": "Sky",
+            "count": 595
+          },
+          {
+            "label": "Furniture",
+            "count": 593
+          },
+          {
+            "label": "Shrub",
+            "count": 414
+          },
+          {
+            "label": "Leash",
+            "count": 360
+          },
+          {
+            "label": "Building",
+            "count": 335
+          },
+          {
+            "label": "Cloudy",
+            "count": 248
+          },
+          {
+            "label": "Fence",
+            "count": 208
+          },
+          {
+            "label": "Path",
+            "count": 195
+          },
+          {
+            "label": "Window",
+            "count": 175
+          },
+          {
+            "label": "Sunglasses",
+            "count": 157
+          },
+          {
+            "label": "Vehicle",
+            "count": 138
+          }
+        ],
+        "ai_identity_crisis": [
+          {
+            "breed": "Bichon",
+            "count": 321
+          },
+          {
+            "breed": "Havanese",
+            "count": 252
+          },
+          {
+            "breed": "Morkie",
+            "count": 144
+          },
+          {
+            "breed": "Schnoodle",
+            "count": 131
+          },
+          {
+            "breed": "Coton De Tulear",
+            "count": 106
+          }
+        ]
+      },
+      "persona": {
+        "title": "Main-Character Fluffy Nomad",
+        "subtitle": "Claimed 25.8% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
+        "top_spot": "Shanghai Outing",
+        "cover_src": "/media/wrapped/glamour_2026_1_51592.jpg",
+        "badges": [
+          "📸 25.8% Camera Roll Share",
+          "🎬 178 min Filmography",
+          "🌿 #1 Turf: Shanghai Outing",
+          "🕵️ Mistaken for Bichon"
+        ]
+      }
+    },
+    "2025": {
+      "label": "2025 Wrapped",
+      "takeover": {
+        "snowy_total": 1354,
+        "library_total": 11184,
+        "share_pct": 12.1,
+        "photos": 1169,
+        "videos": 185,
+        "video_minutes": 51.8,
+        "movies_equiv": 0.5,
+        "live_photos": 970,
+        "favorites": 26,
+        "yana_co_count": 368,
+        "longest_video_sec": 121.4,
+        "longest_video_date": "2025-12-30"
+      },
+      "calendar": {
+        "label": "2025",
+        "days": {
+          "2025-01-01": 17,
+          "2025-01-02": 3,
+          "2025-01-04": 11,
+          "2025-01-05": 5,
+          "2025-01-06": 6,
+          "2025-01-08": 1,
+          "2025-01-12": 3,
+          "2025-01-18": 1,
+          "2025-02-05": 1,
+          "2025-02-17": 2,
+          "2025-02-20": 1,
+          "2025-03-13": 13,
+          "2025-03-16": 1,
+          "2025-04-14": 1,
+          "2025-04-16": 1,
+          "2025-04-23": 2,
+          "2025-05-13": 1,
+          "2025-05-24": 9,
+          "2025-05-25": 5,
+          "2025-05-30": 1,
+          "2025-05-31": 6,
+          "2025-06-08": 3,
+          "2025-06-13": 2,
+          "2025-06-14": 3,
+          "2025-06-17": 6,
+          "2025-06-18": 1,
+          "2025-08-06": 2,
+          "2025-08-07": 3,
+          "2025-08-11": 1,
+          "2025-09-02": 8,
+          "2025-09-03": 2,
+          "2025-09-04": 2,
+          "2025-09-05": 2,
+          "2025-09-06": 1,
+          "2025-09-11": 2,
+          "2025-09-14": 7,
+          "2025-09-16": 3,
+          "2025-09-18": 1,
+          "2025-09-19": 4,
+          "2025-09-20": 15,
+          "2025-09-21": 43,
+          "2025-09-22": 1,
+          "2025-09-23": 2,
+          "2025-09-27": 34,
+          "2025-09-30": 4,
+          "2025-10-01": 33,
+          "2025-10-02": 65,
+          "2025-10-03": 50,
+          "2025-10-04": 21,
+          "2025-10-05": 15,
+          "2025-10-06": 2,
+          "2025-10-09": 25,
+          "2025-10-10": 21,
+          "2025-10-11": 2,
+          "2025-10-12": 32,
+          "2025-10-13": 1,
+          "2025-10-18": 9,
+          "2025-10-19": 12,
+          "2025-10-25": 36,
+          "2025-10-28": 10,
+          "2025-10-29": 14,
+          "2025-10-31": 20,
+          "2025-11-01": 23,
+          "2025-11-02": 22,
+          "2025-11-03": 2,
+          "2025-11-13": 17,
+          "2025-11-14": 55,
+          "2025-11-15": 25,
+          "2025-11-16": 24,
+          "2025-11-17": 28,
+          "2025-11-19": 1,
+          "2025-11-25": 31,
+          "2025-11-26": 12,
+          "2025-11-27": 40,
+          "2025-11-30": 49,
+          "2025-12-03": 1,
+          "2025-12-05": 29,
+          "2025-12-06": 74,
+          "2025-12-07": 42,
+          "2025-12-08": 3,
+          "2025-12-10": 1,
+          "2025-12-12": 23,
+          "2025-12-13": 38,
+          "2025-12-14": 17,
+          "2025-12-18": 23,
+          "2025-12-19": 17,
+          "2025-12-20": 22,
+          "2025-12-22": 1,
+          "2025-12-23": 19,
+          "2025-12-24": 7,
+          "2025-12-25": 9,
+          "2025-12-26": 5,
+          "2025-12-27": 7,
+          "2025-12-28": 49,
+          "2025-12-29": 1,
+          "2025-12-30": 20,
+          "2025-12-31": 6
+        },
+        "active_days": 97,
+        "longest_streak": 10,
+        "biggest_day": {
+          "date": "2025-12-06",
+          "count": 74,
+          "label": "74 snaps in one day",
+          "src": "/media/wrapped/biggest_2025_3173.jpg"
+        },
+        "monthly": [
+          {
+            "month": "2025-01",
+            "count": 47
+          },
+          {
+            "month": "2025-02",
+            "count": 4
+          },
+          {
+            "month": "2025-03",
+            "count": 14
+          },
+          {
+            "month": "2025-04",
+            "count": 4
+          },
+          {
+            "month": "2025-05",
+            "count": 22
+          },
+          {
+            "month": "2025-06",
+            "count": 15
+          },
+          {
+            "month": "2025-08",
+            "count": 6
+          },
+          {
+            "month": "2025-09",
+            "count": 131
+          },
+          {
+            "month": "2025-10",
+            "count": 368
+          },
+          {
+            "month": "2025-11",
+            "count": 329
+          },
+          {
+            "month": "2025-12",
+            "count": 414
+          }
+        ]
+      },
+      "clock": {
+        "hourly": [
+          11,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          11,
+          25,
+          124,
+          71,
+          63,
+          109,
+          75,
+          149,
+          149,
+          120,
+          45,
+          145,
+          92,
+          53,
+          73,
+          29
+        ],
+        "peak_hour": 15,
+        "peak_hour_label": "15:00–16:00",
+        "night_owl": {
+          "date": "2025-12-28",
+          "time": "01:01",
+          "place": "Home",
+          "src": "/media/wrapped/night_2025_2267.jpg"
+        },
+        "early_bird": {
+          "date": "2025-09-05",
+          "time": "07:36",
+          "place": "Home",
+          "src": "/media/wrapped/early_2025_6390.jpg"
+        }
+      },
+      "lenses": [
+        {
+          "id": "main",
+          "label": "1x Main Cam",
+          "tagline": "Daily walk & portrait staple",
+          "count": 796,
+          "pct": 61.3
+        },
+        {
+          "id": "front",
+          "label": "Front Selfie",
+          "tagline": "Up-close boop & Yana co-star cam",
+          "count": 402,
+          "pct": 30.9
+        },
+        {
+          "id": "ultrawide",
+          "label": "0.5x Ultra-Wide",
+          "tagline": "Big-snoot comedic perspective",
+          "count": 68,
+          "pct": 5.2
+        },
+        {
+          "id": "tele",
+          "label": "Telephoto Zoom",
+          "tagline": "Long-range lawn zoomie stalker",
+          "count": 33,
+          "pct": 2.5
+        }
+      ],
+      "turf": {
+        "cities": [
+          "Shanghai",
+          "Suzhou"
+        ],
+        "city_count": 2,
+        "unique_spots": 64,
+        "furthest_trip": {
+          "name": "Kimpton Bamboo Grove · Suzhou",
+          "km": 80
+        },
+        "top_spots": [
+          {
+            "name": "Shanghai Outing",
+            "days": 39,
+            "photos": 143
+          },
+          {
+            "name": "South Shanghai Coast",
+            "days": 1,
+            "photos": 47
+          },
+          {
+            "name": "Xuhui",
+            "days": 5,
+            "photos": 39
+          },
+          {
+            "name": "Senlan Greenland",
+            "days": 2,
+            "photos": 31
+          },
+          {
+            "name": "Yangjing Riverside",
+            "days": 14,
+            "photos": 25
+          },
+          {
+            "name": "Gate M West Bund",
+            "days": 4,
+            "photos": 25
+          }
+        ]
+      },
+      "glamour_vs_chaos": {
+        "glamour": [
+          {
+            "date": "2025-12-28",
+            "place": "Shanghai Outing",
+            "score": 0.93,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2025_1_2254.jpg"
+          },
+          {
+            "date": "2025-09-27",
+            "place": "Home",
+            "score": 0.78,
+            "fav": true,
+            "src": "/media/wrapped/glamour_2025_2_5856.jpg"
+          },
+          {
+            "date": "2025-11-02",
+            "place": "Home",
+            "score": 0.8,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2025_3_4716.jpg"
+          }
+        ],
+        "chaos": [
+          {
+            "date": "2025-10-10",
+            "place": "Home",
+            "caption": "Too fast for iPhone shutter speed 💨",
+            "src": "/media/wrapped/chaos_2025_1_5209.jpg"
+          },
+          {
+            "date": "2025-10-12",
+            "place": "Home",
+            "caption": "Zero regret, maximum fur blur 🌀",
+            "src": "/media/wrapped/chaos_2025_2_5190.jpg"
+          },
+          {
+            "date": "2025-10-03",
+            "place": "Home",
+            "caption": "Uncapturable noodle energy ⚡",
+            "src": "/media/wrapped/chaos_2025_3_5467.jpg"
+          }
+        ]
+      },
+      "scenes": {
+        "outdoor_pct": 67,
+        "indoor_pct": 33,
+        "tags": [
+          {
+            "label": "Outdoor",
+            "count": 399
+          },
+          {
+            "label": "Plant",
+            "count": 269
+          },
+          {
+            "label": "Grass",
+            "count": 257
+          },
+          {
+            "label": "Furniture",
+            "count": 229
+          },
+          {
+            "label": "Sky",
+            "count": 197
+          },
+          {
+            "label": "Shrub",
+            "count": 153
+          },
+          {
+            "label": "Leash",
+            "count": 147
+          },
+          {
+            "label": "Path",
+            "count": 100
+          },
+          {
+            "label": "Building",
+            "count": 93
+          },
+          {
+            "label": "Fence",
+            "count": 90
+          },
+          {
+            "label": "Pillow",
+            "count": 75
+          },
+          {
+            "label": "Window",
+            "count": 71
+          },
+          {
+            "label": "Sunglasses",
+            "count": 67
+          },
+          {
+            "label": "Lawn",
+            "count": 63
+          }
+        ],
+        "ai_identity_crisis": [
+          {
+            "breed": "Havanese",
+            "count": 119
+          },
+          {
+            "breed": "Bichon",
+            "count": 115
+          },
+          {
+            "breed": "Schnoodle",
+            "count": 80
+          },
+          {
+            "breed": "Morkie",
+            "count": 76
+          },
+          {
+            "breed": "Coton De Tulear",
+            "count": 36
+          }
+        ]
+      },
+      "persona": {
+        "title": "Riverside Zoomie Rookie",
+        "subtitle": "Claimed 12.1% of Yana's 2025 camera roll, clocked 0.9 hrs of video, and convinced Apple AI he was a Havanese 119 times.",
+        "top_spot": "Shanghai Outing",
+        "cover_src": "/media/wrapped/glamour_2025_1_2254.jpg",
+        "badges": [
+          "📸 12.1% Camera Roll Share",
+          "🎬 52 min Filmography",
+          "🌿 #1 Turf: Shanghai Outing",
+          "🕵️ Mistaken for Havanese"
+        ]
+      }
+    },
+    "all": {
+      "label": "All-Time (2024–2026)",
+      "takeover": {
+        "snowy_total": 4903,
+        "library_total": 34752,
+        "share_pct": 14.1,
+        "photos": 4176,
+        "videos": 727,
+        "video_minutes": 243.0,
+        "movies_equiv": 2.6,
+        "live_photos": 3487,
+        "favorites": 135,
+        "yana_co_count": 832,
+        "longest_video_sec": 243.0,
+        "longest_video_date": "2026-03-26"
+      },
+      "calendar": {
+        "label": "2025-12-12 – 2026-12-11",
+        "days": {
+          "2025-12-12": 23,
+          "2025-12-13": 38,
+          "2025-12-14": 17,
+          "2025-12-18": 23,
+          "2025-12-19": 17,
+          "2025-12-20": 22,
+          "2025-12-22": 1,
+          "2025-12-23": 19,
+          "2025-12-24": 7,
+          "2025-12-25": 9,
+          "2025-12-26": 5,
+          "2025-12-27": 7,
+          "2025-12-28": 49,
+          "2025-12-29": 1,
+          "2025-12-30": 20,
+          "2025-12-31": 6,
+          "2026-01-01": 12,
+          "2026-01-02": 18,
+          "2026-01-03": 20,
+          "2026-01-14": 18,
+          "2026-01-15": 3,
+          "2026-01-17": 9,
+          "2026-01-18": 19,
+          "2026-01-19": 6,
+          "2026-01-20": 8,
+          "2026-01-21": 4,
+          "2026-01-31": 40,
+          "2026-02-01": 21,
+          "2026-02-13": 7,
+          "2026-02-14": 41,
+          "2026-02-15": 45,
+          "2026-02-16": 36,
+          "2026-02-17": 17,
+          "2026-02-18": 16,
+          "2026-02-19": 5,
+          "2026-02-20": 5,
+          "2026-02-21": 21,
+          "2026-02-23": 1,
+          "2026-02-24": 2,
+          "2026-02-28": 1,
+          "2026-03-01": 30,
+          "2026-03-07": 2,
+          "2026-03-08": 12,
+          "2026-03-11": 2,
+          "2026-03-12": 1,
+          "2026-03-13": 1,
+          "2026-03-14": 2,
+          "2026-03-15": 1,
+          "2026-03-16": 3,
+          "2026-03-18": 1,
+          "2026-03-19": 17,
+          "2026-03-20": 11,
+          "2026-03-21": 9,
+          "2026-03-22": 20,
+          "2026-03-25": 2,
+          "2026-03-26": 39,
+          "2026-03-27": 3,
+          "2026-03-28": 4,
+          "2026-03-29": 8,
+          "2026-03-30": 34,
+          "2026-03-31": 49,
+          "2026-04-01": 12,
+          "2026-04-02": 34,
+          "2026-04-09": 70,
+          "2026-04-10": 15,
+          "2026-04-11": 17,
+          "2026-04-13": 9,
+          "2026-04-23": 1,
+          "2026-04-24": 3,
+          "2026-04-26": 36,
+          "2026-04-27": 39,
+          "2026-04-28": 1,
+          "2026-04-29": 2,
+          "2026-04-30": 9,
+          "2026-05-01": 14,
+          "2026-05-02": 3,
+          "2026-05-03": 1,
+          "2026-05-04": 15,
+          "2026-05-10": 1,
+          "2026-05-18": 8,
+          "2026-05-22": 19,
+          "2026-05-23": 47,
+          "2026-05-24": 46,
+          "2026-05-25": 12,
+          "2026-05-26": 2,
+          "2026-05-29": 28,
+          "2026-06-01": 141,
+          "2026-06-02": 93,
+          "2026-06-03": 93,
+          "2026-06-04": 45,
+          "2026-06-06": 61,
+          "2026-06-07": 51,
+          "2026-06-08": 14,
+          "2026-06-09": 7,
+          "2026-06-10": 110,
+          "2026-06-11": 19,
+          "2026-06-12": 25,
+          "2026-06-13": 12,
+          "2026-06-14": 37,
+          "2026-06-15": 117,
+          "2026-06-16": 5,
+          "2026-06-26": 1,
+          "2026-07-01": 1,
+          "2026-07-13": 7,
+          "2026-07-20": 1,
+          "2026-08-04": 7,
+          "2026-08-05": 24,
+          "2026-08-06": 55,
+          "2026-08-07": 86,
+          "2026-08-08": 72,
+          "2026-08-09": 22,
+          "2026-08-10": 6,
+          "2026-08-11": 7,
+          "2026-08-12": 8,
+          "2026-08-14": 2,
+          "2026-08-15": 8,
+          "2026-08-18": 6,
+          "2026-08-20": 2,
+          "2026-08-27": 24,
+          "2026-08-30": 8,
+          "2026-09-07": 32,
+          "2026-09-12": 8,
+          "2026-09-14": 1,
+          "2026-09-15": 1,
+          "2026-09-20": 69,
+          "2026-09-21": 2,
+          "2026-09-23": 3,
+          "2026-09-26": 113,
+          "2026-09-27": 71,
+          "2026-09-28": 11,
+          "2026-09-29": 24,
+          "2026-09-30": 16,
+          "2026-10-02": 38,
+          "2026-10-05": 107,
+          "2026-10-08": 3,
+          "2026-10-09": 13,
+          "2026-10-10": 10,
+          "2026-10-13": 59,
+          "2026-10-14": 53,
+          "2026-10-17": 3,
+          "2026-10-18": 4,
+          "2026-10-25": 9,
+          "2026-10-31": 22,
+          "2026-11-04": 9,
+          "2026-11-07": 8,
+          "2026-11-09": 3,
+          "2026-11-10": 10,
+          "2026-11-15": 4,
+          "2026-11-17": 41,
+          "2026-11-21": 75,
+          "2026-11-22": 19,
+          "2026-11-24": 27,
+          "2026-11-29": 80,
+          "2026-12-01": 68,
+          "2026-12-03": 65,
+          "2026-12-04": 9,
+          "2026-12-05": 13,
+          "2026-12-06": 1,
+          "2026-12-11": 46
+        },
+        "active_days": 263,
+        "longest_streak": 13,
+        "biggest_day": {
+          "date": "2026-06-01",
+          "count": 141,
+          "label": "Children's Day Shoot! 🎈",
+          "src": "/media/wrapped/biggest_all_51678.jpg"
+        },
+        "monthly": [
+          {
+            "month": "2024-08",
+            "count": 24
+          },
+          {
+            "month": "2024-09",
+            "count": 2
+          },
+          {
+            "month": "2024-11",
+            "count": 5
+          },
+          {
+            "month": "2024-12",
+            "count": 121
+          },
+          {
+            "month": "2025-01",
+            "count": 47
+          },
+          {
+            "month": "2025-02",
+            "count": 4
+          },
+          {
+            "month": "2025-03",
+            "count": 14
+          },
+          {
+            "month": "2025-04",
+            "count": 4
+          },
+          {
+            "month": "2025-05",
+            "count": 22
+          },
+          {
+            "month": "2025-06",
+            "count": 15
+          },
+          {
+            "month": "2025-08",
+            "count": 6
+          },
+          {
+            "month": "2025-09",
+            "count": 131
+          },
+          {
+            "month": "2025-10",
+            "count": 368
+          },
+          {
+            "month": "2025-11",
+            "count": 329
+          },
+          {
+            "month": "2025-12",
+            "count": 414
+          },
+          {
+            "month": "2026-01",
+            "count": 157
+          },
+          {
+            "month": "2026-02",
+            "count": 218
+          },
+          {
+            "month": "2026-03",
+            "count": 251
+          },
+          {
+            "month": "2026-04",
+            "count": 248
+          },
+          {
+            "month": "2026-05",
+            "count": 196
+          },
+          {
+            "month": "2026-06",
+            "count": 831
+          },
+          {
+            "month": "2026-07",
+            "count": 9
+          },
+          {
+            "month": "2026-08",
+            "count": 337
+          },
+          {
+            "month": "2026-09",
+            "count": 351
+          },
+          {
+            "month": "2026-10",
+            "count": 321
+          },
+          {
+            "month": "2026-11",
+            "count": 276
+          },
+          {
+            "month": "2026-12",
+            "count": 202
+          }
+        ]
+      },
+      "clock": {
+        "hourly": [
+          49,
+          20,
+          1,
+          0,
+          0,
+          1,
+          4,
+          6,
+          31,
+          155,
+          248,
+          258,
+          162,
+          271,
+          395,
+          645,
+          649,
+          557,
+          278,
+          400,
+          278,
+          196,
+          186,
+          113
+        ],
+        "peak_hour": 16,
+        "peak_hour_label": "16:00–17:00",
+        "night_owl": {
+          "date": "2026-06-11",
+          "time": "01:22",
+          "place": "Home",
+          "src": "/media/wrapped/night_all_52532.jpg"
+        },
+        "early_bird": {
+          "date": "2026-02-14",
+          "time": "06:26",
+          "place": "Shanghai Pudong International Airport",
+          "src": "/media/wrapped/early_all_44167.jpg"
+        }
+      },
+      "lenses": [
+        {
+          "id": "main",
+          "label": "1x Main Cam",
+          "tagline": "Daily walk & portrait staple",
+          "count": 3026,
+          "pct": 63.9
+        },
+        {
+          "id": "front",
+          "label": "Front Selfie",
+          "tagline": "Up-close boop & Yana co-star cam",
+          "count": 1274,
+          "pct": 26.9
+        },
+        {
+          "id": "ultrawide",
+          "label": "0.5x Ultra-Wide",
+          "tagline": "Big-snoot comedic perspective",
+          "count": 271,
+          "pct": 5.7
+        },
+        {
+          "id": "tele",
+          "label": "Telephoto Zoom",
+          "tagline": "Long-range lawn zoomie stalker",
+          "count": 163,
+          "pct": 3.4
+        }
+      ],
+      "turf": {
+        "cities": [
+          "San Francisco",
+          "Los Angeles",
+          "Shanghai",
+          "Suzhou",
+          "Bangkok"
+        ],
+        "city_count": 5,
+        "unique_spots": 140,
+        "furthest_trip": {
+          "name": "Bangkok · Phloen Chit",
+          "km": 2888
+        },
+        "top_spots": [
+          {
+            "name": "Shanghai Outing",
+            "days": 111,
+            "photos": 509
+          },
+          {
+            "name": "Pudong Riverside Trail",
+            "days": 13,
+            "photos": 173
+          },
+          {
+            "name": "Bangkok · Phloen Chit",
+            "days": 7,
+            "photos": 138
+          },
+          {
+            "name": "East Pudong · Jinqiao",
+            "days": 2,
+            "photos": 105
+          },
+          {
+            "name": "Jinqiao / Biyun",
+            "days": 2,
+            "photos": 95
+          },
+          {
+            "name": "Dong'an Greenway",
+            "days": 14,
+            "photos": 92
+          }
+        ]
+      },
+      "glamour_vs_chaos": {
+        "glamour": [
+          {
+            "date": "2025-12-28",
+            "place": "Shanghai Outing",
+            "score": 0.93,
+            "fav": false,
+            "src": "/media/wrapped/glamour_all_1_2254.jpg"
+          },
+          {
+            "date": "2025-09-27",
+            "place": "Home",
+            "score": 0.78,
+            "fav": true,
+            "src": "/media/wrapped/glamour_all_2_5856.jpg"
+          },
+          {
+            "date": "2026-06-01",
+            "place": "Jinqiao / Biyun",
+            "score": 0.86,
+            "fav": false,
+            "src": "/media/wrapped/glamour_all_3_51592.jpg"
+          }
+        ],
+        "chaos": [
+          {
+            "date": "2025-10-10",
+            "place": "Home",
+            "caption": "Too fast for iPhone shutter speed 💨",
+            "src": "/media/wrapped/chaos_all_1_5209.jpg"
+          },
+          {
+            "date": "2026-04-11",
+            "place": "Home",
+            "caption": "Zero regret, maximum fur blur 🌀",
+            "src": "/media/wrapped/chaos_all_2_49345.jpg"
+          },
+          {
+            "date": "2026-04-09",
+            "place": "Binjiang Skate Park",
+            "caption": "Uncapturable noodle energy ⚡",
+            "src": "/media/wrapped/chaos_all_3_49272.jpg"
+          }
+        ]
+      },
+      "scenes": {
+        "outdoor_pct": 70,
+        "indoor_pct": 30,
+        "tags": [
+          {
+            "label": "Outdoor",
+            "count": 1663
+          },
+          {
+            "label": "Plant",
+            "count": 1054
+          },
+          {
+            "label": "Grass",
+            "count": 999
+          },
+          {
+            "label": "Furniture",
+            "count": 843
+          },
+          {
+            "label": "Sky",
+            "count": 808
+          },
+          {
+            "label": "Shrub",
+            "count": 584
+          },
+          {
+            "label": "Leash",
+            "count": 516
+          },
+          {
+            "label": "Building",
+            "count": 432
+          },
+          {
+            "label": "Fence",
+            "count": 308
+          },
+          {
+            "label": "Cloudy",
+            "count": 304
+          },
+          {
+            "label": "Path",
+            "count": 303
+          },
+          {
+            "label": "Window",
+            "count": 249
+          },
+          {
+            "label": "Sunglasses",
+            "count": 232
+          },
+          {
+            "label": "Lawn",
+            "count": 199
+          }
+        ],
+        "ai_identity_crisis": [
+          {
+            "breed": "Bichon",
+            "count": 438
+          },
+          {
+            "breed": "Havanese",
+            "count": 388
+          },
+          {
+            "breed": "Morkie",
+            "count": 225
+          },
+          {
+            "breed": "Schnoodle",
+            "count": 216
+          },
+          {
+            "breed": "Coton De Tulear",
+            "count": 148
+          }
+        ]
+      },
+      "persona": {
+        "title": "SF → LA ↔ Shanghai Legend",
+        "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.0 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
+        "top_spot": "Shanghai Outing",
+        "cover_src": "/media/wrapped/glamour_all_1_2254.jpg",
+        "badges": [
+          "📸 14.1% Camera Roll Share",
+          "🎬 243 min Filmography",
+          "🌿 #1 Turf: Shanghai Outing",
+          "🕵️ Mistaken for Bichon"
+        ]
+      }
+    }
+  }
+}

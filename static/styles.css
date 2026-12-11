@@ -155,6 +155,17 @@ a {
   color: var(--ink);
 }
 
+.nav-links a.nav-wrapped-link {
+  background: rgba(240, 100, 35, 0.11);
+  color: #b43e0d;
+  font-weight: 700;
+}
+
+.nav-links a.nav-wrapped-link:hover {
+  background: #f06423;
+  color: #fffdf8;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -270,8 +281,8 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
   align-items: center;
-  min-height: clamp(500px, 65vh, 610px);
-  padding: 50px 56px 34px;
+  min-height: clamp(540px, 68vh, 640px);
+  padding: 46px 56px 56px;
   gap: 24px;
   pointer-events: none;
 }
@@ -507,9 +518,9 @@ a {
 .mood-bar-wrap {
   position: absolute;
   right: 30px;
-  bottom: 66px;
+  bottom: 82px;
   z-index: 5;
-  width: min(44%, 440px);
+  width: min(46%, 460px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -602,17 +613,25 @@ a {
   color: var(--ink-muted);
 }
 
-.gigwi-pill-count {
+.wrapped-hud-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: var(--gigwi-purple-soft);
-  color: var(--gigwi-purple);
+  background: rgba(240, 100, 35, 0.13);
+  border: 1px solid rgba(240, 100, 35, 0.35);
+  color: #b43e0d;
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.wrapped-hud-pill:hover {
+  background: #f06423;
+  color: #fffdf8;
+  transform: translateY(-1px);
 }
 
 .arena-state-pill {
@@ -1467,162 +1486,564 @@ a {
   text-overflow: ellipsis;
 }
 
-/* ---------- GiGwi Graveyard ---------- */
-.gigwi-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
-  gap: 18px;
-}
-
-.gigwi-hero-card {
-  background: var(--paper-soft);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-md);
-  padding: 18px;
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
-.gigwi-proof-photo {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1.5px solid var(--ink);
-  margin-bottom: 14px;
-  cursor: pointer;
-}
-
-.gigwi-big-counter {
+/* ---------- Snowy Wrapped · Annual iCloud Report ---------- */
+.wrapped-controls {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wrapped-chapters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.w-chap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper-soft);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.w-chap-pill:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.w-chap-pill.active {
+  background: var(--ink);
+  color: var(--paper-soft);
+  border-color: var(--ink);
+}
+
+.w-chap-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.wrapped-stage {
+  background: var(--paper-soft);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  padding: 18px 22px 20px;
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wrapped-progress {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.w-seg-btn {
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--paper-deep);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.14s ease;
+}
+
+.w-seg-btn.done {
+  background: rgba(240, 100, 35, 0.45);
+}
+
+.w-seg-btn.active {
+  background: #f06423;
+  transform: scaleY(1.25);
+}
+
+.wrapped-slide-body {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: wFadeIn 0.24s ease;
+}
+
+@keyframes wFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-slide-body { animation: none; }
+}
+
+.wrapped-slide-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.w-chapter-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f06423;
+  margin-bottom: 4px;
+}
+
+.w-slide-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.w-slide-lead {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-muted);
+  max-width: 620px;
+}
+
+/* Chapter 01: Espresso Editorial Takeover */
+.w-takeover-card {
+  background: #191614;
+  color: #f5f3ec;
+  border-radius: 16px;
+  padding: 24px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.w-takeover-card .w-chapter-kicker {
+  color: #ff8c55;
+}
+
+.w-takeover-card .w-slide-lead {
+  color: rgba(245, 243, 236, 0.78);
+}
+
+.w-big-stat {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 62px);
+  line-height: 1;
+  font-weight: 700;
+  color: #ff8c55;
+  margin: 8px 0 6px;
+}
+
+.w-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.w-dark-chip {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(245, 243, 236, 0.09);
+  border: 1px solid rgba(245, 243, 236, 0.16);
+  font-size: 12.5px;
+}
+
+.w-dark-chip strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: #fffdf8;
+}
+
+.w-donut-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Chapter 02: 365-Day Heatmap */
+.w-heat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.65fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 14px;
+}
+
+.w-heat-box {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.gigwi-big-counter strong {
-  font-family: var(--font-display);
-  font-size: 54px;
-  font-weight: 700;
-  line-height: 1;
+.w-heat-grid {
+  width: 100%;
+  overflow-x: auto;
 }
 
-.gigwi-form {
+.w-heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+  flex-wrap: wrap;
+}
+
+.w-heat-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.w-heat-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(25, 22, 20, 0.1);
+}
+
+.w-polaroid-feature {
+  background: #fffdf8;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 9px 9px 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.w-polaroid-feature img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+
+/* Chapter 03: 24h Radial Clock + Night Owl / Early Bird */
+.w-clock-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.78fr) minmax(0, 1.22fr);
+  gap: 18px;
+  align-items: center;
   margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--line-strong);
+}
+
+.w-clock-svg-box {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+}
+
+.w-twins-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.w-twin-card {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.w-twin-card:hover {
+  transform: translateY(-2px);
+}
+
+.w-twin-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  margin-top: 7px;
+}
+
+/* Chapter 04: Camera Lenses */
+.w-lens-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 16px;
+}
+
+.w-lens-row {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 11px 14px;
+}
+
+.w-lens-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.w-lens-bar-bg {
+  height: 11px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+  border: 1px solid rgba(25, 22, 20, 0.14);
+}
+
+.w-lens-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f06423, #f59f00);
+}
+
+/* Chapter 05: Turf & Travel */
+.w-turf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.w-passport-panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.w-stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.w-passport-stamp {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px dashed #f06423;
+  background: rgba(240, 100, 35, 0.08);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #b43e0d;
+}
+
+.w-turf-ranks {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.gigwi-form input,
-.gigwi-form select {
-  padding: 8px 11px;
-  border-radius: 10px;
-  border: 1.5px solid var(--line-strong);
-  background: #fff;
+.w-turf-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
 }
 
-.gigwi-form-row {
+/* Chapter 06: Glamour vs Chaos */
+.w-gvc-grid {
   display: grid;
-  grid-template-columns: 1fr 110px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.w-gvc-col {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.w-gvc-col.chaos {
+  background: #fdf4ef;
+}
+
+.w-gvc-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.w-gvc-shot {
+  cursor: pointer;
+}
+
+.w-gvc-shot img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  transition: transform 0.16s ease;
+}
+
+.w-gvc-shot:hover img {
+  transform: scale(1.03);
+}
+
+.w-gvc-meta {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+/* Chapter 07: Apple Vision AI Scenes + Identity Crisis */
+.w-scenes-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.w-tag-cloud {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
-.graveyard-list {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-
-.grave-item {
-  display: flex;
+.w-scene-bubble {
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 13px 15px;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
   background: var(--paper-soft);
   border: 1.5px solid var(--ink);
-  border-radius: 14px;
+  font-weight: 700;
 }
 
-.ball-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+.w-scene-bubble.top {
+  background: #f06423;
+  color: #fffdf8;
+}
+
+.w-crisis-box {
+  background: #191614;
+  color: #f5f3ec;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.w-breed-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 5px 0;
+  border-bottom: 1px dashed rgba(245, 243, 236, 0.15);
+}
+
+/* Chapter 08: Shareable Persona Ticket */
+.w-persona-ticket {
+  margin-top: 12px;
+  background: linear-gradient(135deg, #fffdf8 0%, #f5efe2 100%);
   border: 2px solid var(--ink);
-  flex-shrink: 0;
+  border-radius: 20px;
+  padding: 20px 22px;
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
   position: relative;
 }
 
-.ball-icon.purple-lime {
-  background: linear-gradient(135deg, var(--gigwi-purple) 0 49%, #fff 49% 53%, var(--gigwi-lime) 53% 100%);
+.w-persona-cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 #f06423;
+  cursor: pointer;
 }
 
-.ball-icon.orange-blue {
-  background: linear-gradient(135deg, #f37021 0 49%, #fff 49% 53%, #2b7de9 53% 100%);
-}
-
-.ball-icon.pink-yellow {
-  background: linear-gradient(135deg, #eb4e8c 0 49%, #fff 49% 53%, #f7e34b 53% 100%);
-}
-
-.ball-icon.mint-coral {
-  background: linear-gradient(135deg, #3ac7a4 0 49%, #fff 49% 53%, #ff7a59 53% 100%);
-}
-
-.ball-icon.sky-blue {
-  background: radial-gradient(circle at 35% 35%, #74c0fc, #228be6);
-  border-radius: 50%;
-}
-
-.ball-icon.ring-red,
-.ball-icon.ring-yellow,
-.ball-icon.ring-blue,
-.ball-icon.ring-green,
-.ball-icon.ring-pink,
-.ball-icon.ring-mix {
-  background: transparent;
-  border-width: 7px;
-}
-
-.ball-icon.ring-red { border-color: #f03e3e; }
-.ball-icon.ring-yellow { border-color: #f5c418; }
-.ball-icon.ring-blue { border-color: #228be6; }
-.ball-icon.ring-green { border-color: #2fb344; }
-.ball-icon.ring-pink { border-color: #f06595; }
-.ball-icon.ring-mix { border-color: #f06423; }
-
-.ball-icon::after {
-  content: "✕";
-  position: absolute;
-  inset: 0;
+.w-persona-badges {
   display: grid;
-  place-items: center;
-  font-size: 16px;
-  font-weight: 900;
-  color: rgba(25, 22, 20, 0.72);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
 }
 
-.grave-body {
-  flex: 1;
-  min-width: 0;
+.w-pbadge {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--paper-soft);
+  border: 1.5px solid var(--line-strong);
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
-.grave-body strong {
-  font-size: 14.5px;
+/* Full Report ("All Chapters") layout */
+.wrapped-full-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.grave-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--caramel);
-  margin-top: 2px;
-}
-
-.grave-cause {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--ink-muted);
+.w-full-block {
+  background: var(--paper-soft);
+  border: 1.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 /* ---------- Modals & Toast ---------- */
@@ -1816,8 +2237,18 @@ a {
   .hero-header,
   .highlights-layout,
   .map-grid,
-  .gigwi-layout,
+  .w-takeover-card,
+  .w-heat-layout,
+  .w-clock-layout,
+  .w-turf-layout,
+  .w-gvc-grid,
+  .w-scenes-layout,
+  .w-persona-ticket,
   .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  .w-twins-grid,
+  .w-persona-badges {
     grid-template-columns: 1fr;
   }
   .stats-grid {
