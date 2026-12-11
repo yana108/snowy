@@ -73,10 +73,16 @@
               </div>
 
               <div class="toy-controls-wrap">
-                <div id="toy-switcher" class="toy-switcher" role="tablist" aria-label="Choose Snowy's toy">
+                <div id="toy-switcher" class="toy-switcher" role="tablist" aria-label="Choose Snowy's toy or pet him">
                   <button class="toy-tab active" data-toy="ball" type="button" role="tab" aria-selected="true">🎾 Ball · #1 always</button>
                   <button class="toy-tab" data-toy="frisbee" type="button" role="tab" aria-selected="false">🥏 Frisbee · backup</button>
                   <button class="toy-tab" data-toy="ring" type="button" role="tab" aria-selected="false">⭕ Rings · indoor pro</button>
+                  <button class="toy-tab" data-toy="hand" type="button" role="tab" aria-selected="false">✋ Pet &amp; Squish</button>
+                </div>
+
+                <!-- Pet & Squish hand subbar -->
+                <div id="hand-subbar" class="toy-subbar" style="display: none;">
+                  <span class="subbar-hint">🤏 Grab &amp; pull his cheeks or ears to stretch · ✋ Rub his fluffy head for pure bliss!</span>
                 </div>
 
                 <!-- Frisbee priority gag bar -->
@@ -387,13 +393,18 @@
     </div>
   </div>
 
-  <!-- Lightbox Modal -->
+  <!-- Lightbox Modal with Prev/Next Group Gallery Navigation -->
   <div id="lightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Photo lightbox">
+    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo (Left Arrow)">‹</button>
     <div class="lightbox-inner">
       <img id="lightbox-img" src="" alt="" />
-      <div id="lightbox-caption" class="lightbox-caption"></div>
-      <button id="lightbox-close" class="btn btn-sm" type="button">Close (Esc)</button>
+      <div class="lightbox-bar">
+        <span id="lightbox-counter" class="lightbox-counter">1 / 1</span>
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+        <button id="lightbox-close" class="btn btn-sm" type="button">Close (Esc)</button>
+      </div>
     </div>
+    <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo (Right Arrow)">›</button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

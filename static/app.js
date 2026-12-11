@@ -13,6 +13,8 @@
     selfieFilter: "all",
     selectedSpot: null,
     arena: null,
+    lightboxItems: [],
+    lightboxIndex: 0,
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -130,10 +132,40 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  function openLightbox(src, caption) {
-    $("#lightbox-img").src = assetUrl(src);
-    $("#lightbox-caption").textContent = caption || "";
+  function renderLightboxCurrent() {
+    const items = state.lightboxItems;
+    if (!items.length) return;
+    const idx = ((state.lightboxIndex % items.length) + items.length) % items.length;
+    state.lightboxIndex = idx;
+    const cur = items[idx];
+    $("#lightbox-img").src = assetUrl(cur.src);
+    $("#lightbox-caption").textContent = cur.caption || "";
+    const multi = items.length > 1;
+    $("#lightbox-prev").style.display = multi ? "inline-flex" : "none";
+    $("#lightbox-next").style.display = multi ? "inline-flex" : "none";
+    const counter = $("#lightbox-counter");
+    if (counter) {
+      counter.style.display = multi ? "inline-block" : "none";
+      counter.textContent = `${idx + 1} / ${items.length}`;
+    }
+  }
+
+  function openLightbox(src, caption, items = null, startIndex = 0) {
+    if (Array.isArray(items) && items.length) {
+      state.lightboxItems = items;
+      state.lightboxIndex = startIndex;
+    } else {
+      state.lightboxItems = [{ src, caption }];
+      state.lightboxIndex = 0;
+    }
+    renderLightboxCurrent();
     $("#lightbox").classList.add("open");
+  }
+
+  function stepLightbox(delta) {
+    if (!$("#lightbox").classList.contains("open") || state.lightboxItems.length <= 1) return;
+    state.lightboxIndex = (state.lightboxIndex + delta + state.lightboxItems.length) % state.lightboxItems.length;
+    renderLightboxCurrent();
   }
 
   function closeLightbox() {
@@ -764,7 +796,11 @@
         $("#ball-hp-text").textContent = `${info.hp}%`;
         $("#ball-hp-fill").style.width = `${info.hp}%`;
         $("#ball-hp-fill").style.background =
-          info.hp < 35 ? "#d64536" : "linear-gradient(90deg, var(--gigwi-purple), var(--gigwi-lime-deep))";
+          info.toyMode === "hand"
+            ? "linear-gradient(90deg, #ff7eb3, #f06423)"
+            : info.hp < 35
+            ? "#d64536"
+            : "linear-gradient(90deg, var(--gigwi-purple), var(--gigwi-lime-deep))";
         $("#arena-rallies").textContent = info.rallies;
         $("#arena-air-catches").textContent = info.airCatches;
         const neckEl = $("#neck-ring-count");
@@ -809,8 +845,18 @@
       });
       $("#frisbee-subbar").style.display = toy === "frisbee" ? "flex" : "none";
       $("#ring-subbar").style.display = toy === "ring" ? "flex" : "none";
+      const handBar = $("#hand-subbar");
+      if (handBar) handBar.style.display = toy === "hand" ? "flex" : "none";
       $("#btn-quick-throw").textContent =
-        toy === "ring" ? "Toss Rings (Space) →" : toy === "frisbee" ? "Toss Frisbee (Space) →" : "Toss Ball (Space) →";
+        toy === "hand"
+          ? "💕 Squish & Pet (Space)"
+          : toy === "ring"
+          ? "Toss Rings (Space) →"
+          : toy === "frisbee"
+          ? "Toss Frisbee (Space) →"
+          : "Toss Ball (Space) →";
+      const newBtn = $("#btn-new-ball");
+      if (newBtn) newBtn.style.display = toy === "hand" ? "none" : "inline-flex";
     };
 
     $("#toy-switcher").addEventListener("click", (e) => {
@@ -841,6 +887,7 @@
     });
 
     $("#btn-shake-rings").addEventListener("click", () => state.arena.shakeOffNeckRings());
+    $("#btn-auto-pet")?.addEventListener("click", () => state.arena.triggerAutoPet());
     $("#mood-pills")?.addEventListener("click", (e) => {
       const pill = e.target.closest(".mood-pill");
       if (!pill) return;
@@ -859,7 +906,19 @@
     document.addEventListener("click", (e) => {
       const lb = e.target.closest("[data-lightbox]");
       if (lb) {
-        openLightbox(lb.dataset.lightbox, lb.dataset.caption || "");
+        // Group-aware lightbox: browse all photos in the same outing, daily pick, highlights strip, or selfie grid!
+        const groupEl = lb.closest(".outing-photos, #highlights-strip, #selfie-grid");
+        if (groupEl) {
+          const nodes = Array.from(groupEl.querySelectorAll("[data-lightbox]"));
+          const items = nodes.map((n) => ({
+            src: n.dataset.lightbox,
+            caption: n.dataset.caption || "",
+          }));
+          const startIdx = Math.max(0, nodes.indexOf(lb));
+          openLightbox(lb.dataset.lightbox, lb.dataset.caption || "", items, startIdx);
+        } else {
+          openLightbox(lb.dataset.lightbox, lb.dataset.caption || "");
+        }
         return;
       }
 
@@ -924,10 +983,41 @@
     });
 
     $("#lightbox-close").addEventListener("click", closeLightbox);
+    $("#lightbox-prev").addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepLightbox(-1);
+    });
+    $("#lightbox-next").addEventListener("click", (e) => {
+      e.stopPropagation();
+      stepLightbox(1);
+    });
     $("#lightbox").addEventListener("click", (e) => {
       if (e.target.id === "lightbox") closeLightbox();
     });
+    // Touch swipe left/right inside lightbox
+    let lbTouchX = null;
+    $("#lightbox").addEventListener("touchstart", (e) => {
+      lbTouchX = e.touches?.[0]?.clientX ?? null;
+    }, { passive: true });
+    $("#lightbox").addEventListener("touchend", (e) => {
+      if (lbTouchX === null) return;
+      const dx = (e.changedTouches?.[0]?.clientX ?? lbTouchX) - lbTouchX;
+      lbTouchX = null;
+      if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
     document.addEventListener("keydown", (e) => {
+      if ($("#lightbox").classList.contains("open")) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          stepLightbox(-1);
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          stepLightbox(1);
+          return;
+        }
+      }
       if (e.key === "Escape") {
         closeLightbox();
         $("#story-modal").classList.remove("open");

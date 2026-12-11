@@ -360,12 +360,12 @@ a {
 }
 
 .toy-tab {
-  padding: 7px 13px;
+  padding: 6px 11.5px;
   border-radius: 999px;
   border: 1.5px solid var(--ink);
   background: var(--paper-soft);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
@@ -1666,12 +1666,12 @@ a {
 
 .lightbox-inner {
   position: relative;
-  max-width: min(92vw, 960px);
-  max-height: 88vh;
+  max-width: min(82vw, 960px);
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .lightbox-inner img {
@@ -1680,12 +1680,87 @@ a {
   border-radius: 14px;
   border: 2px solid var(--paper-soft);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.14s ease;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lightbox-counter {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.16);
+  color: var(--paper-soft);
+  border: 1px solid rgba(255, 253, 248, 0.35);
 }
 
 .lightbox-caption {
   color: var(--paper-soft);
   font-size: 13.5px;
   text-align: center;
+}
+
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 85;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper-soft);
+  color: var(--ink);
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 3px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lightbox-nav:hover {
+  background: #f06423;
+  color: #fffdf8;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.lightbox-nav:active {
+  transform: translateY(-50%) scale(0.96);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.lightbox-prev {
+  left: max(18px, 3vw);
+}
+
+.lightbox-next {
+  right: max(18px, 3vw);
+}
+
+@media (max-width: 720px) {
+  .lightbox-inner {
+    max-width: 94vw;
+  }
+  .lightbox-nav {
+    width: 42px;
+    height: 42px;
+    font-size: 24px;
+  }
+  .lightbox-prev { left: 10px; }
+  .lightbox-next { right: 10px; }
 }
 
 .toast {

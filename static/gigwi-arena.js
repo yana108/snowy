@@ -10,15 +10,17 @@
     excited: "./media/sprites/expr_puppy.png?v=3",
     // Real iCloud album Snowy expressions (silky fur-edge cutouts!)
     expr: {
-      wink: "./media/sprites/expr_wink.png?v=3",
-      laugh: "./media/sprites/expr_laugh.png?v=3",
-      tilt: "./media/sprites/expr_tilt.png?v=3",
-      sideeye: "./media/sprites/expr_sideeye.png?v=3",
-      bedhead: "./media/sprites/expr_bedhead.png?v=3",
-      sleepy: "./media/sprites/expr_sleepy.png?v=3",
-      puppy: "./media/sprites/expr_puppy.png?v=3",
-      ski: "./media/sprites/expr_ski.png?v=3",
+      wink: "./media/sprites/expr_wink.png?v=4",
+      laugh: "./media/sprites/expr_laugh.png?v=4",
+      tilt: "./media/sprites/expr_tilt.png?v=4",
+      sideeye: "./media/sprites/expr_sideeye.png?v=4",
+      bedhead: "./media/sprites/expr_bedhead.png?v=4",
+      sleepy: "./media/sprites/expr_sleepy.png?v=4",
+      puppy: "./media/sprites/expr_puppy.png?v=4",
+      ski: "./media/sprites/expr_ski.png?v=4",
     },
+    petBliss: "./media/sprites/pet_bliss.png?v=4",
+    petSquish: "./media/sprites/pet_squish.png?v=4",
     // Full-body razor-clean transparent action cutouts (NO circle background!)
     bodyRun: "./media/sprites/body_run.png?v=3",
     bodyLeapFrisbee: "./media/sprites/body_leap_frisbee.png?v=3",
@@ -186,6 +188,8 @@
         gaze: SPRITE_URLS.gaze.map((row) => row.map(loadImg)),
         excited: loadImg(SPRITE_URLS.excited),
         expr: Object.fromEntries(Object.entries(SPRITE_URLS.expr).map(([k, u]) => [k, loadImg(u)])),
+        petBliss: loadImg(SPRITE_URLS.petBliss),
+        petSquish: loadImg(SPRITE_URLS.petSquish),
         bodyRun: loadImg(SPRITE_URLS.bodyRun),
         bodyLeapFrisbee: loadImg(SPRITE_URLS.bodyLeapFrisbee),
         bodyHoldBall: loadImg(SPRITE_URLS.bodyHoldBall),
@@ -285,6 +289,21 @@
         ignoreTimer: 0,
         tugProgress: 0,
         cheekGrabbed: false,
+        // Mochi-cheek localized warp state (used in ✋ Pet & Squish mode!)
+        grabU: 0.5,
+        grabV: 0.55,
+        grabZone: "cheek", // cheek | ear | crown | nose
+        warpDx: 0,
+        warpDy: 0,
+        warpVx: 0,
+        warpVy: 0,
+        petComfort: 0,      // 0..100 cozy bliss meter
+        petBlissTimer: 0,   // >0 keeps eyes peacefully shut in bliss
+        petSquishTimer: 0,  // >0 shows ecstatic tongue-out delight
+        petRubEnergy: 0,    // increases when rubbing crown/ears with hand
+        autoPetTimer: 0,    // >0 runs adorable scripted squish/pat demo
+        autoPetPhase: 0,
+        handPose: "open",   // open | pet | pinch
         neckRings: [], // stacked colorful rings worn around Snowy's real neck!
         moodLock: null, // null = live gaze + organic moods, or explicit expr key
         autoExpr: null,
@@ -328,6 +347,7 @@
     }
 
     getCurrentToyLabel() {
+      if (this.toyMode === "hand") return "Cozy Bliss";
       if (this.toyMode === "ball") return this.colorway.label;
       if (this.toyMode === "frisbee") return "Sky-Blue Frisbee";
       if (this.ringColorId === "ring-mix") return `Mix Rings ×${this.ringCount}`;
@@ -335,7 +355,7 @@
     }
 
     setToyMode(mode, fromPriorityBtn = false) {
-      if (!["ball", "frisbee", "ring"].includes(mode)) return;
+      if (!["ball", "frisbee", "ring", "hand"].includes(mode)) return;
       const prev = this.toyMode;
       if (prev === mode && !fromPriorityBtn) return;
 
@@ -358,15 +378,28 @@
       this.proj.vx = 0;
       this.proj.vy = 0;
       this.proj.rot = 0;
-      this.proj.x = this.pointer.insideStage ? this.pointer.x : this.W * 0.5;
+      this.proj.x = this.pointer.insideStage ? this.pointer.x : this.W * 0.56;
       this.proj.y = this.pointer.insideStage ? this.pointer.y : this.H * 0.44;
       this.dog.portraitMode = true;
+      this.dog.cheekGrabbed = false;
+      this.dog.autoPetTimer = 0;
+      this.dog.handPose = "open";
       this.dog.x = this.homeX;
       this.dog.y = this.homeY;
       this.dog.vx = 0;
       this.dog.vy = 0;
+      if (mode !== "hand") {
+        this.dog.petBlissTimer = 0;
+        this.dog.petSquishTimer = 0;
+        this.dog.petRubEnergy = 0;
+      }
 
-      if (mode === "ball") {
+      if (mode === "hand") {
+        this.dog.moodLock = null;
+        if (this.opts.onMoodChange) this.opts.onMoodChange("gaze");
+        this.audio.squeak(1.18);
+        this.setSpeech("✋ Ooh, pets?! Grab my mochi cheeks or scratch my ears!", 2.6);
+      } else if (mode === "ball") {
         this.audio.squeak(1.25);
         this.setSpeech(
           prev === "frisbee" ? "WAIT — YOU HAVE A BALL?! Bye frisbee!" : "Ball is #1. Always!",
@@ -380,6 +413,24 @@
         this.setSpeech("Ring toss time! Throw 1 to 5 — bring it on!", 2.3);
       }
       this.setState("STALKING");
+    }
+
+    triggerAutoPet() {
+      if (this.toyMode !== "hand") {
+        this.setToyMode("hand");
+      }
+      this.dog.moodLock = null;
+      if (this.opts.onMoodChange) this.opts.onMoodChange("gaze");
+      this.dog.autoPetTimer = 1.9;
+      this.dog.autoPetPhase = 0;
+      this.dog.grabU = Math.random() < 0.5 ? 0.34 : 0.66;
+      this.dog.grabV = 0.56;
+      this.dog.grabZone = "cheek";
+      this.dog.petBlissTimer = 2.2;
+      this.dog.petComfort = clamp(this.dog.petComfort + 28, 35, 100);
+      this.audio.squeak(1.15);
+      this.spawnHearts(this.homeX, this.homeY - 30, 5);
+      this.setSpeech("Mmmm~ marshmallow cheek squishes!! So comfy~", 2.2);
     }
 
     setMood(moodId) {
@@ -496,12 +547,18 @@
       const stateMap = {
         STALKING: {
           text:
-            this.toyMode === "ring"
+            this.toyMode === "hand"
+              ? this.dog.cheekGrabbed
+                ? "🤏 Stretching Snowy's squishy mochi cheeks — release to watch them boing back!"
+                : this.dog.petBlissTimer > 0.2 || this.dog.petSquishTimer > 0.2
+                ? "💕 Pure marshmallow bliss! Keep petting his head or pinching his fluffy cheeks~"
+                : "✋ Pet & Squish Mode · Grab & drag his cheeks/ears to stretch, or rub his head for bliss!"
+              : this.toyMode === "ring"
               ? `⭕ Ring Toss (×${this.ringCount}) · Flick or click to toss — caught rings stack right on Snowy's neck!`
               : this.toyMode === "frisbee"
               ? "🥏 Frisbee Backup Mode · Flick to sail it across the yard for a mid-air leap!"
-              : "👀 Eyes locked on the ball · Flick to toss, or squish Snowy's fluffy cheeks!",
-          color: this.toyMode === "frisbee" ? "#228BE6" : this.toyMode === "ring" ? "#2FB344" : "#F06423",
+              : "👀 Eyes locked on the ball · Move cursor to steer his gaze, flick or click to toss!",
+          color: this.toyMode === "hand" ? "#F06595" : this.toyMode === "frisbee" ? "#228BE6" : this.toyMode === "ring" ? "#2FB344" : "#F06423",
         },
         AIMING: { text: `🎯 Aiming the ${toyName}... release to launch!`, color: "#5b3ce8" },
         CHASING: { text: `💨 Full-speed zoomies after the ${toyName}!`, color: "#F06423" },
@@ -521,7 +578,7 @@
           state: this.state,
           stateText: info.text,
           stateColor: info.color,
-          hp: Math.max(0, Math.round(this.currentHp)),
+          hp: this.toyMode === "hand" ? Math.max(0, Math.round(this.dog.petComfort)) : Math.max(0, Math.round(this.currentHp)),
           toyLabel: this.getCurrentToyLabel(),
           rallies: this.rallies,
           airCatches: this.airCatches,
@@ -601,13 +658,45 @@
         }
 
         if ((this.state === "STALKING" || this.state === "RING_SHOWOFF") && this.proj.heldBy === "pointer") {
-          if (this.dog.portraitMode && dDog < this.circleR * 0.72) {
-            this.dog.cheekGrabbed = true;
-            this.audio.squeak(1.24);
-            this.setSpeech("Hehe stop squishing my cheeks, throw it!", 1.7);
-          } else {
-            this.dog.cheekGrabbed = false;
+          if (this.toyMode === "hand" && this.dog.portraitMode) {
+            if (dDog < this.circleR * 0.96) {
+              // Compute exact normalized grab point (u, v) on Snowy's fluffy portrait!
+              const size = this.circleR * 2.26;
+              const topLeftX = this.dog.x - size / 2;
+              const topLeftY = this.dog.y + size * 0.06 - size / 2;
+              const u = clamp((pt.x - topLeftX) / size, 0.16, 0.84);
+              const v = clamp((pt.y - topLeftY) / size, 0.14, 0.84);
+              this.dog.grabU = u;
+              this.dog.grabV = v;
+              this.dog.cheekGrabbed = true;
+              this.dog.autoPetTimer = 0;
+              this.dog.handPose = "pinch";
+              // Identify which adorable zone Yana grabbed!
+              if (Math.hypot(u - 0.5, v - 0.5) < 0.095) {
+                this.dog.grabZone = "nose";
+              } else if (v < 0.34) {
+                this.dog.grabZone = "crown";
+              } else if (u < 0.28 || u > 0.72) {
+                this.dog.grabZone = "ear";
+              } else {
+                this.dog.grabZone = "cheek";
+              }
+              this.dog.petComfort = clamp(this.dog.petComfort + 14, 25, 100);
+              this.dog.petBlissTimer = 1.6;
+              this.spawnHearts(pt.x, pt.y - 12, 3);
+              const zoneMsgs = {
+                cheek: ["Mmmm~ squishier! My cheeks are pure mochi!", "Hehe stretch my marshmallow cheeks~", "Soooo comfy... don't let go~"],
+                ear: ["Oooo caramel ear scritches!! Heaven~", "Gentle ear tug — feels so good!"],
+                crown: ["Ahhh right on top of my fluffy head~", "Best head pats ever!!"],
+                nose: ["Boop!! Hehe got my truffle nose!"],
+              };
+              const pool = zoneMsgs[this.dog.grabZone] || zoneMsgs.cheek;
+              this.setSpeech(pool[Math.floor(Math.random() * pool.length)], 2.1);
+            }
+            return;
           }
+          // In Ball / Frisbee / Ring modes: clicking always aims & throws cleanly (never switches portrait!)
+          this.dog.cheekGrabbed = false;
           this.setState("AIMING");
         }
       });
@@ -619,18 +708,37 @@
         this.pointer.y = pt.y;
         this.pointer.down = false;
 
-        if (this.state === "AIMING") {
-          const dragDist = dist(pt.x, pt.y, this.pointer.downX, this.pointer.downY);
-          if (this.dog.cheekGrabbed && dragDist < 42) {
+        if (this.toyMode === "hand") {
+          if (this.dog.cheekGrabbed) {
+            const dragDist = dist(pt.x, pt.y, this.pointer.downX, this.pointer.downY);
             this.dog.cheekGrabbed = false;
-            this.dog.squishX = 1.12;
-            this.dog.squishY = 0.89;
-            this.setSpeech("Hehe stop squishing my cheeks — throw it!", 1.8);
-            this.setState("STALKING");
-          } else {
-            this.dog.cheekGrabbed = false;
-            this.releaseThrow(pt);
+            this.dog.handPose = "open";
+            // Elastic mochi boing recoil + joyful squish grin!
+            if (dragDist < 16 && this.dog.grabZone === "nose") {
+              this.dog.squishX = 1.13;
+              this.dog.squishY = 0.88;
+              this.dog.petSquishTimer = 2.0;
+              this.audio.squeak(1.3);
+              this.spawnHearts(this.dog.x, this.dog.y - 26, 6);
+              this.setSpeech("Boop!! Hehe do it again!!", 2.0);
+            } else if (dragDist >= 22) {
+              this.dog.petSquishTimer = 1.9;
+              this.audio.squeak(1.16);
+              this.spawnHearts(pt.x, pt.y - 10, 5);
+              this.setSpeech("BOING!! Hehe my cheeks bounced right back!", 2.0);
+            } else {
+              this.dog.squishX = 1.09;
+              this.dog.squishY = 0.92;
+              this.dog.petBlissTimer = 1.6;
+              this.spawnHearts(pt.x, pt.y - 12, 4);
+            }
           }
+          return;
+        }
+
+        if (this.state === "AIMING") {
+          this.dog.cheekGrabbed = false;
+          this.releaseThrow(pt);
         } else if (this.state === "TUG_OF_WAR") {
           if (this.dog.tugProgress > 0.5) {
             this.finishTugGiveToy();
@@ -719,6 +827,10 @@
     }
 
     quickThrow() {
+      if (this.toyMode === "hand") {
+        this.triggerAutoPet();
+        return;
+      }
       if (this.state === "TOY_BROKEN") {
         this.spawnFreshToy();
         return;
@@ -980,6 +1092,7 @@
         const a = Math.random() * Math.PI * 2;
         const spd = 70 + Math.random() * 230;
         this.particles.push({
+          kind: "dot",
           x,
           y,
           vx: Math.cos(a) * spd,
@@ -988,6 +1101,24 @@
           color: colors[i % colors.length],
           life: 0.45 + Math.random() * 0.48,
           maxLife: 0.93,
+        });
+      }
+    }
+
+    spawnHearts(x, y, count = 4) {
+      if (this.reducedMotion) return;
+      const palette = ["#FF6B9A", "#FF8FA3", "#F06423", "#FFD166"];
+      for (let i = 0; i < count; i++) {
+        this.particles.push({
+          kind: i % 3 === 2 ? "sparkle" : "heart",
+          x: x + (Math.random() - 0.5) * 44,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 52,
+          vy: -55 - Math.random() * 68,
+          r: 6.5 + Math.random() * 5,
+          color: palette[i % palette.length],
+          life: 0.85 + Math.random() * 0.55,
+          maxLife: 1.4,
         });
       }
     }
@@ -1075,6 +1206,20 @@
 
       let targetStretchX = 0;
       let targetStretchY = 0;
+      let targetWarpDx = 0;
+      let targetWarpDy = 0;
+
+      // Decay petting timers smoothly
+      this.dog.petBlissTimer = Math.max(0, this.dog.petBlissTimer - dt);
+      this.dog.petSquishTimer = Math.max(0, this.dog.petSquishTimer - dt);
+      this.dog.petRubEnergy = Math.max(0, this.dog.petRubEnergy - dt * 1.45);
+      if (this.toyMode === "hand") {
+        if (!this.dog.cheekGrabbed && this.dog.petBlissTimer <= 0 && this.dog.petSquishTimer <= 0 && this.dog.autoPetTimer <= 0) {
+          this.dog.petComfort = Math.max(0, this.dog.petComfort - dt * 9);
+        }
+      } else {
+        this.dog.petComfort = Math.max(0, this.dog.petComfort - dt * 35);
+      }
 
       if (this.state === "STALKING" || this.state === "AIMING") {
         if (this.dog.portraitMode) {
@@ -1082,7 +1227,7 @@
           this.dog.y = lerp(this.dog.y, this.homeY, clamp(dt * 7, 0, 1));
         }
 
-        const tx = this.pointer.insideStage ? this.pointer.x : this.W * 0.52 + Math.sin(this.time * 1.1) * 28;
+        const tx = this.pointer.insideStage ? this.pointer.x : this.W * 0.56 + Math.sin(this.time * 1.1) * 24;
         const ty = this.pointer.insideStage ? this.pointer.y : this.H * 0.44 + Math.cos(this.time * 1.6) * 14;
         this.proj.x = lerp(this.proj.x, tx, clamp(dt * 26, 0, 1));
         this.proj.y = lerp(this.proj.y, ty, clamp(dt * 26, 0, 1));
@@ -1090,16 +1235,86 @@
 
         this.updateGazeGrid(this.proj.x, this.proj.y);
 
-        if (this.dog.cheekGrabbed && this.pointer.down) {
-          targetStretchX = clamp((this.pointer.x - this.pointer.downX) * 0.46, -54, 54);
-          targetStretchY = clamp((this.pointer.y - this.pointer.downY) * 0.4, -44, 44);
-        }
-
-        const dToy = dist(this.dog.x, this.dog.y, this.proj.x, this.proj.y);
-        if (this.pointer.waveEnergy > 1.35 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
-          this.setSpeech("Left! Right! Are you gonna throw or what?!", 1.7);
-        } else if (this.pointer.insideStage && dToy < this.circleR * 0.85 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
-          this.setSpeech(this.toyMode === "ring" ? "Toss the ring!!" : this.toyMode === "frisbee" ? "Throw the frisbee!" : "Throw it! Throw it!", 1.3);
+        if (this.toyMode === "hand" && this.dog.portraitMode) {
+          const dHand = dist(this.dog.x, this.dog.y, this.pointer.x, this.pointer.y);
+          if (this.dog.autoPetTimer > 0) {
+            this.dog.autoPetTimer = Math.max(0, this.dog.autoPetTimer - dt);
+            this.dog.autoPetPhase += dt * 5.2;
+            const side = this.dog.grabU < 0.5 ? -1 : 1;
+            const pullWave = Math.sin(this.dog.autoPetPhase);
+            targetWarpDx = side * (32 + pullWave * 28);
+            targetWarpDy = Math.cos(this.dog.autoPetPhase * 0.8) * 14;
+            targetStretchX = targetWarpDx * 0.32;
+            targetStretchY = targetWarpDy * 0.25;
+            this.dog.handPose = "pinch";
+            this.dog.petComfort = clamp(this.dog.petComfort + dt * 26, 0, 100);
+            if (this.dog.autoPetTimer < 0.55) {
+              this.dog.petSquishTimer = 1.4;
+            }
+            if (Math.random() < dt * 4.5) {
+              this.spawnHearts(this.dog.x + side * 65, this.dog.y - 24, 1);
+            }
+            if (this.dog.autoPetTimer === 0) {
+              this.dog.handPose = "open";
+            }
+          } else if (this.dog.cheekGrabbed && this.pointer.down) {
+            // Live localized mochi-cheek stretch directly following Yana's pinching hand!
+            const rawDx = this.pointer.x - this.pointer.downX;
+            const rawDy = this.pointer.y - this.pointer.downY;
+            const pullDist = Math.hypot(rawDx, rawDy);
+            // Generous juicy elastic cheek stretch (up to ~92px localized pull!)
+            targetWarpDx = clamp(rawDx * 0.88, -96, 96);
+            targetWarpDy = clamp(rawDy * 0.78, -76, 76);
+            targetStretchX = clamp(rawDx * 0.2, -34, 34);
+            targetStretchY = clamp(rawDy * 0.16, -24, 24);
+            this.dog.handPose = "pinch";
+            this.dog.petComfort = clamp(this.dog.petComfort + dt * (24 + pullDist * 0.18), 0, 100);
+            if (pullDist > 48) {
+              // Big comical cheek stretch -> joyful tongue-out squish smile!
+              this.dog.petSquishTimer = 0.65;
+            } else {
+              // Gentle cozy squish -> peaceful closed-eye bliss!
+              this.dog.petBlissTimer = 1.1;
+            }
+            if (Math.random() < dt * 5.2) {
+              this.spawnHearts(this.pointer.x, this.pointer.y - 16, 1);
+            }
+          } else if (this.pointer.insideStage && dHand < this.circleR * 0.92 && this.pointer.waveEnergy > 0.18) {
+            // Hovering & gently rubbing Snowy's fluffy head/ears without clicking -> cozy scritches!
+            this.dog.handPose = "pet";
+            this.dog.petRubEnergy = clamp(this.dog.petRubEnergy + dt * 2.2, 0, 2);
+            this.dog.petComfort = clamp(this.dog.petComfort + dt * 34, 0, 100);
+            this.dog.petBlissTimer = 1.35;
+            // Subtle gentle head-nod rub response right under the palm!
+            const size = this.circleR * 2.26;
+            const topLeftX = this.dog.x - size / 2;
+            const topLeftY = this.dog.y + size * 0.06 - size / 2;
+            this.dog.grabU = clamp((this.pointer.x - topLeftX) / size, 0.22, 0.78);
+            this.dog.grabV = clamp((this.pointer.y - topLeftY) / size, 0.16, 0.72);
+            targetWarpDx = clamp((this.pointer.x - this.pointer.lastX) * 1.4, -18, 18);
+            targetWarpDy = 7 + Math.sin(this.time * 14) * 4;
+            if (Math.random() < dt * 4.2) {
+              this.spawnHearts(this.pointer.x, this.pointer.y - 14, 1);
+            }
+            if (this.dog.speechTimer <= 0) {
+              const rubs = [
+                "Ahhh~ right behind the ears!!",
+                "Mmmm~ keep petting, I'm melting...",
+                "100% pure marshmallow bliss~",
+                "Grab my cheeks & squish 'em too!",
+              ];
+              this.setSpeech(rubs[Math.floor(Math.random() * rubs.length)], 2.1);
+            }
+          } else {
+            this.dog.handPose = "open";
+          }
+        } else {
+          const dToy = dist(this.dog.x, this.dog.y, this.proj.x, this.proj.y);
+          if (this.pointer.waveEnergy > 1.35 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
+            this.setSpeech("Left! Right! Are you gonna throw or what?!", 1.7);
+          } else if (this.pointer.insideStage && dToy < this.circleR * 0.85 && this.dog.speechTimer <= 0 && this.state === "STALKING") {
+            this.setSpeech(this.toyMode === "ring" ? "Toss the ring!!" : this.toyMode === "frisbee" ? "Throw the frisbee!" : "Throw it! Throw it!", 1.3);
+          }
         }
       } else if (this.state === "CHASING") {
         // Ball vs Frisbee distinct flight physics!
@@ -1472,7 +1687,7 @@
         }
       }
 
-      // Elastic stretch spring
+      // Elastic stretch spring + juicy underdamped mochi-cheek warp spring!
       const k = 150;
       const damp = 0.07;
       this.dog.stretchVx += (targetStretchX - this.dog.stretchX) * k * dt;
@@ -1482,11 +1697,22 @@
       this.dog.stretchX += this.dog.stretchVx * dt;
       this.dog.stretchY += this.dog.stretchVy * dt;
 
+      const wk = this.dog.cheekGrabbed ? 190 : 250;
+      const wdamp = this.dog.cheekGrabbed ? 0.015 : 0.055; // juicy boing-boing wobble on release!
+      this.dog.warpVx += (targetWarpDx - this.dog.warpDx) * wk * dt;
+      this.dog.warpVy += (targetWarpDy - this.dog.warpDy) * wk * dt;
+      this.dog.warpVx *= Math.pow(wdamp, dt);
+      this.dog.warpVy *= Math.pow(wdamp, dt);
+      this.dog.warpDx += this.dog.warpVx * dt;
+      this.dog.warpDy += this.dog.warpVy * dt;
+
       const wantTilt =
         this.state === "TUG_OF_WAR"
           ? Math.sin(this.time * 34) * 0.1
           : this.dog.portraitMode
-          ? clamp(this.dog.lookNx * 0.06, -0.07, 0.07)
+          ? this.toyMode === "hand" && (this.dog.petBlissTimer > 0 || this.dog.cheekGrabbed)
+            ? clamp(this.dog.warpDx * 0.0018 + Math.sin(this.time * 3.8) * 0.035, -0.14, 0.14)
+            : clamp(this.dog.lookNx * 0.06, -0.07, 0.07)
           : clamp(this.dog.vx * 0.00012, -0.08, 0.08);
       this.dog.tilt = lerp(this.dog.tilt, wantTilt, clamp(dt * 9, 0, 1));
 
@@ -1497,7 +1723,12 @@
           this.particles.splice(i, 1);
           continue;
         }
-        p.vy += 420 * dt;
+        if (p.kind === "heart" || p.kind === "sparkle") {
+          p.vy -= 22 * dt; // gently float upward!
+          p.vx *= Math.pow(0.45, dt);
+        } else {
+          p.vy += 420 * dt;
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
       }
@@ -1626,38 +1857,132 @@
       return { x: runNeckX, y: runNeckY, rx, ry, tilt, tubeW: 7.5, overCrown: false };
     }
 
+    drawTexturedTriangle(ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
+      const det = (sx1 - sx0) * (sy2 - sy0) - (sx2 - sx0) * (sy1 - sy0);
+      if (Math.abs(det) < 1e-4) return;
+      // Expand clip triangle slightly by 0.75px outward from centroid so zero hairline seams ever appear
+      const cx = (dx0 + dx1 + dx2) / 3;
+      const cy = (dy0 + dy1 + dy2) / 3;
+      const expand = (x, y) => {
+        const vx = x - cx;
+        const vy = y - cy;
+        const l = Math.hypot(vx, vy) || 1;
+        return [x + (vx / l) * 0.75, y + (vy / l) * 0.75];
+      };
+      const [ex0, ey0] = expand(dx0, dy0);
+      const [ex1, ey1] = expand(dx1, dy1);
+      const [ex2, ey2] = expand(dx2, dy2);
+
+      const a = ((dx1 - dx0) * (sy2 - sy0) - (dx2 - dx0) * (sy1 - sy0)) / det;
+      const b = ((dy1 - dy0) * (sy2 - sy0) - (dy2 - dy0) * (sy1 - sy0)) / det;
+      const c = ((sx1 - sx0) * (dx2 - dx0) - (sx2 - sx0) * (dx1 - dx0)) / det;
+      const d = ((sx1 - sx0) * (dy2 - dy0) - (sx2 - sx0) * (dy1 - dy0)) / det;
+      const e = dx0 - a * sx0 - c * sy0;
+      const f = dy0 - b * sx0 - d * sy0;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ex0, ey0);
+      ctx.lineTo(ex1, ey1);
+      ctx.lineTo(ex2, ey2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.transform(a, b, c, d, e, f);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+    }
+
+    drawWarpedPortrait(ctx, img, size, grabU, grabV, warpDx, warpDy, yOffset = 0) {
+      const pullMag = Math.hypot(warpDx, warpDy);
+      if (pullMag < 0.8) {
+        ctx.drawImage(img, -size / 2, -size / 2 + yOffset, size, size);
+        return;
+      }
+      const N = 8;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const pts = [];
+      const radius = 0.27;
+      const twoR2 = 2 * radius * radius;
+      const pinchTwoR2 = 2 * 0.13 * 0.13;
+
+      for (let j = 0; j <= N; j++) {
+        const v = j / N;
+        const row = [];
+        // Keep bottom collar grounded neatly inside the orange circle
+        const anchor = clamp((0.99 - v) / 0.15, 0, 1);
+        for (let i = 0; i <= N; i++) {
+          const u = i / N;
+          const du = u - grabU;
+          const dv = v - grabV;
+          const d2 = du * du + dv * dv;
+          const w = Math.exp(-d2 / twoR2) * anchor;
+          // Subtle pinch tuck right under the grabbing fingers for authentic squishy mochi feel!
+          const pinchW = Math.exp(-d2 / pinchTwoR2) * anchor * clamp(pullMag / 120, 0, 0.35);
+          const bx = -size / 2 + u * size;
+          const by = -size / 2 + yOffset + v * size;
+          const x = bx + warpDx * w - du * size * pinchW * 0.18;
+          const y = by + warpDy * w - dv * size * pinchW * 0.18;
+          row.push({ sx: u * iw, sy: v * ih, x, y });
+        }
+        pts.push(row);
+      }
+
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) {
+          const p00 = pts[j][i];
+          const p10 = pts[j][i + 1];
+          const p01 = pts[j + 1][i];
+          const p11 = pts[j + 1][i + 1];
+          this.drawTexturedTriangle(ctx, img, p00.sx, p00.sy, p10.sx, p10.sy, p11.sx, p11.sy, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+          this.drawTexturedTriangle(ctx, img, p00.sx, p00.sy, p11.sx, p11.sy, p01.sx, p01.sy, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+        }
+      }
+    }
+
     drawSnowy(ctx) {
       const d = this.dog;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
 
       // --- A. RESTING PORTRAIT MODE: Extra-fluffy photorealistic big head in rameerez orange circle ---
-      // Strictly stay on the 3x3 fluffy eye-tracking gaze portrait unless the user explicitly selects a mood pill!
+      // Strictly stay on the 3x3 fluffy eye-tracking gaze portrait unless the user explicitly selects a mood pill
+      // OR actively pets/squishes Snowy in ✋ Pet & Squish mode!
       if (d.portraitMode) {
         let img = this.imgs.gaze[d.gazeRow][d.gazeCol];
         let activeMood = null;
+        let petYOffset = 0;
 
         if (d.moodLock && this.imgs.expr[d.moodLock]) {
           img = this.imgs.expr[d.moodLock];
           activeMood = d.moodLock;
+        } else if (this.toyMode === "hand") {
+          if (d.petSquishTimer > 0 && this.imgs.petSquish.complete && this.imgs.petSquish.naturalWidth > 0) {
+            img = this.imgs.petSquish;
+            activeMood = "petSquish";
+            petYOffset = this.circleR * 2.26 * 0.032; // exact pixel registration with gaze_1_1!
+          } else if ((d.petBlissTimer > 0 || d.cheekGrabbed) && this.imgs.petBliss.complete && this.imgs.petBliss.naturalWidth > 0) {
+            img = this.imgs.petBliss;
+            activeMood = "petBliss";
+            petYOffset = this.circleR * 2.26 * 0.032;
+          }
         } else if (this.state === "TOY_BROKEN") {
-          // Look down guiltily at the broken toy using the SAME fluffy portrait (never randomly swaps photos!)
           img = this.imgs.gaze[2][1];
         }
         if (!img || !img.complete || img.naturalWidth === 0) return;
 
-        // Crisp instant frame switch (like rameerez.com) — zero double-exposure ghosting on eyes/nose!
         d.lastPortraitImg = img;
 
         const size = this.circleR * 2.26;
-        const breath = this.reducedMotion ? 0 : Math.sin(this.time * (activeMood === "sleepy" ? 1.5 : 2.7)) * 2.2;
-        const parallax = activeMood ? 0.45 : 1.0;
-        const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.55;
-        const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.55;
-        const stretchMagX = 1 + Math.abs(d.stretchX) * 0.0046;
+        const isPettingNow = this.toyMode === "hand" && (activeMood === "petBliss" || activeMood === "petSquish");
+        const breath = this.reducedMotion ? 0 : Math.sin(this.time * (isPettingNow ? 4.4 : 2.7)) * (isPettingNow ? 3.2 : 2.2);
+        const parallax = activeMood ? 0.35 : 1.0;
+        const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.45;
+        const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.45;
+        const stretchMagX = 1 + Math.abs(d.stretchX) * 0.0032;
         const sx = d.squishX * stretchMagX;
-        const sy = d.squishY * (1 / Math.sqrt(stretchMagX)) * (1 + Math.abs(d.stretchY) * 0.004);
-        const skewX = clamp(d.stretchX * 0.003, -0.2, 0.2);
+        const sy = d.squishY * (1 / Math.sqrt(stretchMagX)) * (1 + Math.abs(d.stretchY) * 0.003);
+        const skewX = clamp(d.stretchX * 0.0022, -0.14, 0.14);
 
         ctx.save();
         ctx.beginPath();
@@ -1670,10 +1995,28 @@
         ctx.clip();
 
         ctx.translate(drawX, drawY + size * 0.06);
-        ctx.rotate(d.tilt * (activeMood ? 0.5 : 1.0));
+        ctx.rotate(d.tilt * (activeMood && !isPettingNow ? 0.5 : 1.0));
         ctx.transform(1, 0, skewX, 1, 0, 0);
         ctx.scale(sx, sy);
-        ctx.drawImage(img, -size / 2, -size / 2, size, size);
+
+        // Localized 8x8 mochi-cheek warp when squishing/pulling, crisp single drawImage at rest!
+        this.drawWarpedPortrait(ctx, img, size, d.grabU, d.grabV, d.warpDx, d.warpDy, petYOffset);
+
+        // Soft warm rosy cheek blush glowing gently as Snowy melts in cozy petting bliss!
+        if (this.toyMode === "hand" && d.petComfort > 18) {
+          const blushAlpha = clamp((d.petComfort - 18) / 82, 0, 1) * 0.28;
+          for (const side of [-1, 1]) {
+            const bx = side * size * 0.165 + d.warpDx * 0.28;
+            const by = size * 0.05 + d.warpDy * 0.25;
+            const g = ctx.createRadialGradient(bx, by, 2, bx, by, size * 0.095);
+            g.addColorStop(0, `rgba(255, 110, 138, ${blushAlpha})`);
+            g.addColorStop(1, "rgba(255, 110, 138, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx, by, size * 0.095, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
         ctx.restore();
 
         if (d.speech) {
@@ -1904,6 +2247,147 @@
       ctx.restore();
     }
 
+    drawPettingHand(ctx, pose = "open") {
+      ctx.save();
+      // Tactile warm peach illustrated hand matching our editorial ink style!
+      const skin = "#FCD5B5";
+      const skinShade = "#F0B892";
+      const ink = "#191614";
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      if (pose === "pinch") {
+        // Pinching / Grabbing hand clamping right onto Snowy's squishy mochi cheek!
+        ctx.rotate(-0.18);
+        ctx.scale(1.12, 1.12);
+        ctx.shadowColor = "rgba(25, 22, 20, 0.22)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 5;
+
+        // Back curled ring/pinky fingers
+        ctx.fillStyle = skinShade;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(4, 2, 16, 15, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // Main palm + wrist
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.moveTo(-10, 6);
+        ctx.quadraticCurveTo(-18, -8, -6, -15);
+        ctx.quadraticCurveTo(8, -19, 18, -8);
+        ctx.quadraticCurveTo(24, 2, 19, 17);
+        ctx.quadraticCurveTo(12, 26, -3, 24);
+        ctx.quadraticCurveTo(-15, 22, -10, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowColor = "transparent";
+        // Pinching curved index finger reaching right to (0, 0) grab anchor
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.moveTo(-10, -10);
+        ctx.quadraticCurveTo(-22, -16, -24, -4);
+        ctx.quadraticCurveTo(-25, 3, -15, 2);
+        ctx.quadraticCurveTo(-8, 1, -4, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Opposing thumb pinching tightly against index finger!
+        ctx.beginPath();
+        ctx.moveTo(-13, 14);
+        ctx.quadraticCurveTo(-25, 11, -23, 3);
+        ctx.quadraticCurveTo(-20, -1, -12, 3);
+        ctx.quadraticCurveTo(-6, 6, -5, 13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cute pinch-squish emphasis ticks right at the pinch tip!
+        ctx.strokeStyle = "#F06423";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-30, -8);
+        ctx.lineTo(-35, -12);
+        ctx.moveTo(-31, 2);
+        ctx.lineTo(-37, 2);
+        ctx.moveTo(-29, 11);
+        ctx.lineTo(-34, 15);
+        ctx.stroke();
+      } else {
+        // Open welcoming petting hand (or gently wiggling scritch hand!)
+        const wiggle = pose === "pet" ? Math.sin(this.time * 18) * 0.12 : 0;
+        ctx.rotate((pose === "pet" ? -0.32 : -0.15) + wiggle);
+        ctx.shadowColor = "rgba(25, 22, 20, 0.2)";
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 6;
+
+        ctx.fillStyle = skin;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.2;
+
+        // 4 fingers (slightly curled & wiggling when petting!)
+        const fSpecs = [
+          { x: -13, y: -26, w: 8.5, h: 22, r: -0.16 + wiggle * 0.5 },
+          { x: -4.5, y: -30, w: 8.5, h: 25, r: -0.04 - wiggle * 0.4 },
+          { x: 4.5, y: -28, w: 8.5, h: 23, r: 0.08 + wiggle * 0.5 },
+          { x: 12.5, y: -22, w: 7.5, h: 19, r: 0.2 - wiggle * 0.4 },
+        ];
+        for (const f of fSpecs) {
+          ctx.save();
+          ctx.translate(f.x, f.y + f.h * 0.5);
+          ctx.rotate(f.r);
+          ctx.beginPath();
+          ctx.roundRect(-f.w / 2, -f.h / 2, f.w, f.h, 4.5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Thumb
+        ctx.save();
+        ctx.translate(-18, 2);
+        ctx.rotate(-0.62);
+        ctx.beginPath();
+        ctx.roundRect(-4.5, -13, 9, 20, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Rounded palm
+        ctx.beginPath();
+        ctx.roundRect(-16, -9, 33, 29, 13);
+        ctx.fill();
+        ctx.stroke();
+
+        // Soft palm line & pink blush cushion
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "rgba(170, 108, 72, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(1, 7, 8, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        // Motion scritch arcs when petting!
+        if (pose === "pet") {
+          ctx.strokeStyle = "#FF6B9A";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-23, -18, 8, Math.PI * 0.75, Math.PI * 1.35);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(23, -14, 8, -Math.PI * 0.35, Math.PI * 0.25);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     drawActiveToys(ctx) {
       // Dropped frisbee gag when user pulls out a Ball!
       if (this.droppedToy && this.imgs.frisbee.complete) {
@@ -1943,7 +2427,19 @@
         );
       }
 
-      // Cursor or primary airborne toy (Ball / Frisbee / Ring stack cursor)
+      // Auto-pet animated hand during scripted "Good-Boy Scritches" button!
+      if (this.toyMode === "hand" && this.dog.autoPetTimer > 0) {
+        const size = this.circleR * 2.26;
+        const hx = this.dog.x - size / 2 + this.dog.grabU * size + this.dog.warpDx + 18;
+        const hy = this.dog.y + size * 0.06 - size / 2 + this.dog.grabV * size + this.dog.warpDy;
+        ctx.save();
+        ctx.translate(hx, hy);
+        this.drawPettingHand(ctx, "pinch");
+        ctx.restore();
+        return;
+      }
+
+      // Cursor or primary airborne toy (Ball / Frisbee / Ring stack / Petting Hand cursor)
       if (this.proj.heldBy === "snowy" || this.proj.heldBy === "broken") return;
       if (this.proj.heldBy === "pointer" && this.pointer.overInteractive) return;
       if (this.toyMode === "ring" && this.proj.heldBy === "air") return;
@@ -1951,6 +2447,14 @@
       const b = this.proj;
       ctx.save();
       ctx.translate(b.x, b.y);
+
+      if (this.toyMode === "hand") {
+        // Offset pinch hand slightly so the fingertips sit right at cursor grab point
+        if (this.dog.handPose === "pinch") ctx.translate(18, 2);
+        this.drawPettingHand(ctx, this.dog.handPose || "open");
+        ctx.restore();
+        return;
+      }
 
       if (b.heldBy === "air") {
         const alt = Math.max(0, this.groundY - b.y);
@@ -2047,10 +2551,32 @@
       for (const p of this.particles) {
         ctx.save();
         ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(p.x, p.y);
+        if (p.kind === "heart") {
+          const s = p.r * 0.14;
+          ctx.scale(s, s);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, 4);
+          ctx.bezierCurveTo(-10, -4, -10, -14, 0, -6);
+          ctx.bezierCurveTo(10, -14, 10, -4, 0, 4);
+          ctx.fill();
+        } else if (p.kind === "sparkle") {
+          const r = p.r;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.quadraticCurveTo(0, 0, 0, r);
+          ctx.quadraticCurveTo(0, 0, -r, 0);
+          ctx.quadraticCurveTo(0, 0, 0, -r);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
     }

@@ -1,5 +1,5 @@
 {
-  "total_destroyed": 27,
+  "total_destroyed": 37,
   "current_ball": {
     "name": "Purple & Lime Tennis Ball #13",
     "toy_type": "ball",
@@ -8,6 +8,116 @@
     "started_at": "2026-12-01"
   },
   "graveyard": [
+    {
+      "id": "toy-37-1796995303",
+      "name": "Mixed Carnival Ring #37",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-36-1796995295",
+      "name": "Mixed Carnival Ring #36",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-35-1796995292",
+      "name": "Mixed Carnival Ring #35",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-34-1796995265",
+      "name": "Purple & Lime Ball #34",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-33-1796994276",
+      "name": "Purple & Lime Ball #33",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-32-1796994249",
+      "name": "Mint & Coral Ball #32",
+      "toy_type": "ball",
+      "colorway": "mint-coral",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-31-1796994236",
+      "name": "Pink & Yellow Ball #31",
+      "toy_type": "ball",
+      "colorway": "pink-yellow",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-30-1796994218",
+      "name": "Orange & Blue Ball #30",
+      "toy_type": "ball",
+      "colorway": "orange-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-29-1796994202",
+      "name": "Mixed Carnival Ring #29",
+      "toy_type": "ring",
+      "colorway": "ring-mix",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Stacked on his neck one too many times — snapped in half!",
+      "source": "arena",
+      "photo": ""
+    },
+    {
+      "id": "toy-28-1796994012",
+      "name": "Purple & Lime Ball #28",
+      "toy_type": "ball",
+      "colorway": "purple-lime",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Chewed through mid-tug-of-war right on the homepage.",
+      "source": "arena",
+      "photo": ""
+    },
     {
       "id": "toy-27-1796993042",
       "name": "Purple & Lime Ball #27",
