@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-12-11 18:36",
+  "synced_at": "2026-12-11 23:19",
   "profile": {
     "name": "Snowy",
     "gender": "male",
@@ -16,13 +16,13 @@
     "obsession": "Ball (#1) > Frisbee (#2) & Indoor Carnival Rings"
   },
   "counts": {
-    "total_assets": 4864,
-    "photos": 4139,
-    "videos": 725,
+    "total_assets": 4911,
+    "photos": 4183,
+    "videos": 728,
     "favorites": 110,
-    "yana_selfies": 814,
-    "outings_logged": 116,
-    "unique_places": 59,
+    "yana_selfies": 823,
+    "outings_logged": 118,
+    "unique_places": 52,
     "cities_stamped": 5
   },
   "transpacific_route": [
@@ -51,10 +51,10 @@
       "city_zh": "Shanghai",
       "city_en": "Shanghai",
       "role": "HOME BASE · MAIN TURF",
-      "note": "Cruising 55 favorite parks & riverside lawns across the city.",
+      "note": "Cruising 48 favorite parks & riverside lawns across the city.",
       "lat": 31.2304,
       "lon": 121.4737,
-      "badge": "4,139 PHOTOS"
+      "badge": "4,183 PHOTOS"
     },
     {
       "id": "suzhou",
@@ -70,25 +70,37 @@
       "id": "bangkok",
       "city_zh": "Bangkok",
       "city_en": "Bangkok",
-      "role": "JET-SETTER · SEAT 8A / 9A",
-      "note": "Flew business class for Lunar New Year & Nov 2026 adventures in Phloen Chit.",
+      "role": "WINTER & FALL TRIPS",
+      "note": "Feb & Nov 2026 getaways around Phloen Chit.",
       "lat": 13.7563,
       "lon": 100.5018,
-      "badge": "BUSINESS CLASS"
+      "badge": "BANGKOK"
     }
   ],
   "territory_spots": [
     {
-      "zh": "上海浦东滨江 · 家",
-      "en": "Shanghai Home · Pudong",
+      "zh": "Home",
+      "en": "Home",
       "city": "Shanghai",
       "category": "home",
-      "lat": 31.24425,
-      "lon": 121.53646,
-      "photo_count": 2158,
-      "visit_days": 172,
-      "latest_date": "2026-12-05",
+      "lat": null,
+      "lon": null,
+      "photo_count": 2175,
+      "visit_days": 173,
+      "latest_date": "2026-12-11",
       "preview": ""
+    },
+    {
+      "zh": "浦东滨江绿道",
+      "en": "Pudong Riverside Trail",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.24765,
+      "lon": 121.52975,
+      "photo_count": 145,
+      "visit_days": 11,
+      "latest_date": "2026-12-05",
+      "preview": "/media/outings/outing-2026-12-05-1_68289.jpg"
     },
     {
       "zh": "曼谷 · Phloen Chit / Nai Lert",
@@ -101,18 +113,6 @@
       "visit_days": 7,
       "latest_date": "2026-11-09",
       "preview": ""
-    },
-    {
-      "zh": "浦东滨江绿道",
-      "en": "Pudong Riverside Trail",
-      "city": "Shanghai",
-      "category": "park",
-      "lat": 31.24957,
-      "lon": 121.52804,
-      "photo_count": 95,
-      "visit_days": 6,
-      "latest_date": "2026-12-03",
-      "preview": "/media/outings/outing-2026-11-24-2_67529.jpg"
     },
     {
       "zh": "金桥碧云片区",
@@ -139,6 +139,18 @@
       "preview": "/media/outings/outing-2026-10-13-1_66124.jpg"
     },
     {
+      "zh": "金桥/浦东东郊公园",
+      "en": "East Pudong · Jinqiao",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.23604,
+      "lon": 121.61862,
+      "photo_count": 80,
+      "visit_days": 2,
+      "latest_date": "2026-11-29",
+      "preview": "/media/outings/outing-2026-11-29-2_67850.jpg"
+    },
+    {
       "zh": "金杨片区",
       "en": "Jinyang",
       "city": "Shanghai",
@@ -151,16 +163,16 @@
       "preview": "/media/outings/outing-2026-04-30-1_49988.jpg"
     },
     {
-      "zh": "滨江大道",
-      "en": "Binjiang Avenue",
+      "zh": "上海外出散步",
+      "en": "Shanghai Outing",
       "city": "Shanghai",
-      "category": "park",
-      "lat": 31.24462,
-      "lon": 121.51941,
-      "photo_count": 71,
-      "visit_days": 11,
-      "latest_date": "2026-12-05",
-      "preview": "/media/outings/outing-2026-12-05-1_68289.jpg"
+      "category": "city",
+      "lat": 31.22998,
+      "lon": 121.53926,
+      "photo_count": 64,
+      "visit_days": 9,
+      "latest_date": "2026-12-04",
+      "preview": "/media/outings/outing-2026-12-04-1_68243.jpg"
     },
     {
       "zh": "森兰绿地",
@@ -199,6 +211,18 @@
       "preview": "/media/outings/outing-2026-10-05-1_65806.jpg"
     },
     {
+      "zh": "滨江大道",
+      "en": "Binjiang Avenue",
+      "city": "Shanghai",
+      "category": "park",
+      "lat": 31.24447,
+      "lon": 121.52015,
+      "photo_count": 52,
+      "visit_days": 7,
+      "latest_date": "2026-12-01",
+      "preview": "/media/outings/outing-2026-12-01-1_68030.jpg"
+    },
+    {
       "zh": "金桥",
       "en": "Jinqiao",
       "city": "Shanghai",
@@ -209,30 +233,6 @@
       "visit_days": 8,
       "latest_date": "2026-11-07",
       "preview": "/media/outings/outing-2026-10-10-1_65970.jpg"
-    },
-    {
-      "zh": "金桥/浦东东郊公园",
-      "en": "East Pudong · Jinqiao",
-      "city": "Shanghai",
-      "category": "park",
-      "lat": 31.23541,
-      "lon": 121.6196,
-      "photo_count": 40,
-      "visit_days": 2,
-      "latest_date": "2026-11-29",
-      "preview": "/media/outings/outing-2026-11-29-2_67850.jpg"
-    },
-    {
-      "zh": "Luoshan Road",
-      "en": "Luoshan Road",
-      "city": "Shanghai",
-      "category": "city",
-      "lat": 31.2493,
-      "lon": 121.55308,
-      "photo_count": 39,
-      "visit_days": 7,
-      "latest_date": "2026-08-06",
-      "preview": "/media/outings/outing-2026-08-06-2_54698.jpg"
     },
     {
       "zh": "花木时光里",
@@ -271,6 +271,18 @@
       "preview": ""
     },
     {
+      "zh": "Luoshan Road",
+      "en": "Luoshan Road",
+      "city": "Shanghai",
+      "category": "city",
+      "lat": 31.24921,
+      "lon": 121.55321,
+      "photo_count": 34,
+      "visit_days": 5,
+      "latest_date": "2026-08-06",
+      "preview": "/media/outings/outing-2026-08-06-2_54698.jpg"
+    },
+    {
       "zh": "徐汇龙华",
       "en": "Longhua · Xuhui",
       "city": "Shanghai",
@@ -283,16 +295,16 @@
       "preview": ""
     },
     {
-      "zh": "金桥金槐路草坪",
-      "en": "Jinhuai Rd · Jinqiao",
+      "zh": "Shanghai & Qingningsi",
+      "en": "Shanghai & Qingningsi",
       "city": "Shanghai",
-      "category": "park",
-      "lat": 31.23618,
-      "lon": 121.61882,
-      "photo_count": 27,
-      "visit_days": 2,
-      "latest_date": "2026-11-29",
-      "preview": ""
+      "category": "city",
+      "lat": 31.29015,
+      "lon": 121.57951,
+      "photo_count": 26,
+      "visit_days": 1,
+      "latest_date": "2026-12-11",
+      "preview": "/media/outings/outing-2026-12-11-1_68400.jpg"
     },
     {
       "zh": "锦绣文化公园",
@@ -329,18 +341,6 @@
       "visit_days": 6,
       "latest_date": "2026-10-31",
       "preview": "/media/outings/outing-2026-10-31-1_66669.jpg"
-    },
-    {
-      "zh": "民生路滨江",
-      "en": "Minsheng Rd Riverside",
-      "city": "Shanghai",
-      "category": "park",
-      "lat": 31.23576,
-      "lon": 121.54395,
-      "photo_count": 21,
-      "visit_days": 5,
-      "latest_date": "2026-11-29",
-      "preview": "/media/outings/outing-2026-11-21-1_67408.jpg"
     }
   ],
   "monthly_series": [
@@ -450,11 +450,11 @@
     },
     {
       "month": "2026-12",
-      "count": 156
+      "count": 203
     }
   ],
   "analytics": {
-    "unique_days": 262,
+    "unique_days": 263,
     "longest_streak_days": 13,
     "longest_streak_range": "2025-12-22 ~ 2026-01-03",
     "biggest_day": "2026-06-01",
@@ -519,7 +519,7 @@
       },
       {
         "hour": 13,
-        "count": 251
+        "count": 271
       },
       {
         "hour": 14,
@@ -527,7 +527,7 @@
       },
       {
         "hour": 15,
-        "count": 635
+        "count": 647
       },
       {
         "hour": 16,
@@ -539,11 +539,11 @@
       },
       {
         "hour": 18,
-        "count": 270
+        "count": 281
       },
       {
         "hour": 19,
-        "count": 396
+        "count": 400
       },
       {
         "hour": 20,
@@ -581,7 +581,7 @@
       },
       {
         "label": "Fri",
-        "count": 531
+        "count": 578
       },
       {
         "label": "Sat",

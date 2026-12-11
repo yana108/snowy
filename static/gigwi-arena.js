@@ -3,24 +3,24 @@
 
   const SPRITE_URLS = {
     gaze: [
-      ["./media/sprites/gaze_0_0.png?v=3", "./media/sprites/gaze_0_1.png?v=3", "./media/sprites/gaze_0_2.png?v=3"],
-      ["./media/sprites/gaze_1_0.png?v=3", "./media/sprites/gaze_1_1.png?v=3", "./media/sprites/gaze_1_2.png?v=3"],
-      ["./media/sprites/gaze_2_0.png?v=3", "./media/sprites/gaze_2_1.png?v=3", "./media/sprites/gaze_2_2.png?v=3"],
+      ["./media/sprites/gaze_0_0.png?v=5", "./media/sprites/gaze_0_1.png?v=5", "./media/sprites/gaze_0_2.png?v=5"],
+      ["./media/sprites/gaze_1_0.png?v=5", "./media/sprites/gaze_1_1.png?v=5", "./media/sprites/gaze_1_2.png?v=5"],
+      ["./media/sprites/gaze_2_0.png?v=5", "./media/sprites/gaze_2_1.png?v=5", "./media/sprites/gaze_2_2.png?v=5"],
     ],
-    excited: "./media/sprites/expr_puppy.png?v=3",
+    excited: "./media/sprites/expr_puppy.png?v=5",
     // Real iCloud album Snowy expressions (silky fur-edge cutouts!)
     expr: {
-      wink: "./media/sprites/expr_wink.png?v=4",
-      laugh: "./media/sprites/expr_laugh.png?v=4",
-      tilt: "./media/sprites/expr_tilt.png?v=4",
-      sideeye: "./media/sprites/expr_sideeye.png?v=4",
-      bedhead: "./media/sprites/expr_bedhead.png?v=4",
-      sleepy: "./media/sprites/expr_sleepy.png?v=4",
-      puppy: "./media/sprites/expr_puppy.png?v=4",
-      ski: "./media/sprites/expr_ski.png?v=4",
+      wink: "./media/sprites/expr_wink.png?v=5",
+      laugh: "./media/sprites/expr_laugh.png?v=5",
+      tilt: "./media/sprites/expr_tilt.png?v=5",
+      sideeye: "./media/sprites/expr_sideeye.png?v=5",
+      bedhead: "./media/sprites/expr_bedhead.png?v=5",
+      sleepy: "./media/sprites/expr_sleepy.png?v=5",
+      puppy: "./media/sprites/expr_puppy.png?v=5",
+      ski: "./media/sprites/expr_ski.png?v=5",
     },
-    petBliss: "./media/sprites/pet_bliss.png?v=4",
-    petSquish: "./media/sprites/pet_squish.png?v=4",
+    petBliss: "./media/sprites/pet_bliss.png?v=5",
+    petSquish: "./media/sprites/pet_squish.png?v=5",
     // Full-body razor-clean transparent action cutouts (NO circle background!)
     bodyRun: "./media/sprites/body_run.png?v=3",
     bodyLeapFrisbee: "./media/sprites/body_leap_frisbee.png?v=3",
@@ -171,6 +171,16 @@
   function loadImg(url) {
     const img = new Image();
     img.decoding = "async";
+    let retries = 0;
+    img.onerror = () => {
+      if (retries < 2) {
+        retries += 1;
+        setTimeout(() => {
+          const sep = url.includes("?") ? "&" : "?";
+          img.src = `${url}${sep}r=${retries}`;
+        }, retries * 750);
+      }
+    };
     img.src = url;
     return img;
   }
@@ -586,7 +596,10 @@
           ringsCaughtTotal: this.ringsCaughtTotal,
         });
       }
-      if (this.proj.heldBy === "pointer" && !this.pointer.overInteractive) {
+      const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
+      const nearDogForGrab = holdingStates.includes(this.state) && dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y) < 195;
+      const showCustomCursor = !this.pointer.overInteractive && this.pointer.insideStage && (this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR");
+      if (showCustomCursor) {
         this.stageEl.classList.add("cursor-gigwi");
       } else {
         this.stageEl.classList.remove("cursor-gigwi");
@@ -596,6 +609,9 @@
 
     toStagePt(e) {
       const rect = this.canvas.getBoundingClientRect();
+      if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY) || rect.width <= 0 || rect.height <= 0) {
+        return { x: this.pointer.x, y: this.pointer.y, inside: false };
+      }
       return {
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
@@ -629,7 +645,9 @@
         this.pointer.trail.push({ x: pt.x, y: pt.y, t: now });
         if (this.pointer.trail.length > 10) this.pointer.trail.shift();
 
-        if (this.proj.heldBy === "pointer" && !this.pointer.overInteractive && pt.inside) {
+        const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
+        const nearDogForGrab = holdingStates.includes(this.state) && dist(pt.x, pt.y, this.dog.x, this.dog.y) < 195;
+        if ((this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR") && !this.pointer.overInteractive && pt.inside) {
           this.stageEl.classList.add("cursor-gigwi");
         } else {
           this.stageEl.classList.remove("cursor-gigwi");
@@ -648,11 +666,11 @@
 
         const dDog = dist(pt.x, pt.y, this.dog.x, this.dog.y);
 
-        if (this.state === "KEEP_AWAY" || this.state === "TROTTING_BACK") {
-          if (dDog < 135) {
+        if (["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"].includes(this.state)) {
+          if (dDog < 200) {
             this.startTugOfWar();
           } else {
-            this.setSpeech("Want it back? Come get it!", 1.5);
+            this.setSpeech("Click & hold on me to tug it back!", 1.7);
           }
           return;
         }
@@ -740,10 +758,10 @@
           this.dog.cheekGrabbed = false;
           this.releaseThrow(pt);
         } else if (this.state === "TUG_OF_WAR") {
-          if (this.dog.tugProgress > 0.5) {
+          if (this.dog.tugProgress >= 0.45) {
             this.finishTugGiveToy();
           } else {
-            this.setSpeech("Nope! Pull harder than that!", 1.6);
+            this.setSpeech("Grab & hold to tug it loose!", 1.6);
             this.setState("KEEP_AWAY");
           }
         }
@@ -883,7 +901,8 @@
         this.dog.y = this.groundY - 96;
       }
       this.dog.facing = vx >= 0 ? 1 : -1;
-      this.dog.dodgesLeft = 2;
+      this.dog.dodgesLeft = 1;
+      this.dog.tugProgress = 0;
       this.dog.ignoreTimer = 0;
       this.dog.squishX = 1.12;
       this.dog.squishY = 0.88;
@@ -972,8 +991,12 @@
     }
 
     startTugOfWar() {
-      this.dog.tugProgress = 0.08;
+      this.dog.tugProgress = clamp(Math.max((this.dog.tugProgress || 0) + 0.36, 0.36), 0, 1);
       this.audio.squeak(0.92);
+      if (this.dog.tugProgress >= 1) {
+        this.finishTugGiveToy();
+        return;
+      }
       this.setSpeech("Grrr—tug of war! Not letting go!", 2.0);
       this.setState("TUG_OF_WAR");
     }
@@ -1323,8 +1346,8 @@
         const airDrag = isFrisbee ? Math.pow(0.68, dt) : 1;
         this.proj.vx *= airDrag;
         this.proj.vy += gravity * dt;
-        // Aerodynamic glide lift for frisbee while moving fast horizontally
-        if (isFrisbee && Math.abs(this.proj.vx) > 180) {
+        // Aerodynamic glide lift for frisbee while moving fast horizontally (capped below ceiling!)
+        if (isFrisbee && Math.abs(this.proj.vx) > 180 && this.proj.y > 115) {
           this.proj.vy -= 140 * dt;
         }
         this.proj.x += this.proj.vx * dt;
@@ -1377,7 +1400,7 @@
         const dogGroundY = this.groundY - 94;
         // Leap into the air if toy is hovering above Snowy!
         const onGround = this.dog.y >= dogGroundY - 3;
-        if (onGround && Math.abs(dx) < 135 && this.proj.y < dogGroundY - 40 && this.proj.y > dogGroundY - 220) {
+        if (onGround && Math.abs(dx) < 145 && this.proj.y < dogGroundY - 30 && this.proj.y > dogGroundY - 260) {
           this.dog.vy = -560;
           this.spawnDust(this.dog.x, this.groundY);
         }
@@ -1395,7 +1418,8 @@
         // Check catch!
         const mouthX = this.dog.x + this.dog.facing * 42;
         const mouthY = this.dog.y - 24;
-        if (dist(mouthX, mouthY, this.proj.x, this.proj.y) < 76 && this.stateTime > 0.14) {
+        const catchDist = isFrisbee ? 92 : 78;
+        if (dist(mouthX, mouthY, this.proj.x, this.proj.y) < catchDist && this.stateTime > 0.14) {
           const isAir = this.proj.bounces === 0 && this.proj.y < dogGroundY - 35;
           this.proj.heldBy = "snowy";
           this.proj.vx = 0;
@@ -1455,21 +1479,22 @@
         this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 7, 0, 1));
         this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 115, this.W - 115);
         this.dog.facing = this.pointer.x >= this.dog.x ? 1 : -1;
+        this.dog.tugProgress = Math.max(0, (this.dog.tugProgress || 0) - dt * 0.18);
 
         const dPtr = dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y);
-        if (this.pointer.insideStage && dPtr < 125 && this.dog.dodgesLeft > 0 && this.dog.dodgeCooldown <= 0) {
+        if (this.pointer.insideStage && dPtr < 95 && !this.pointer.down && this.dog.dodgesLeft > 0 && this.dog.dodgeCooldown <= 0) {
           this.dog.dodgesLeft -= 1;
           this.dog.dodgeCooldown = 0.88;
           let fleeDir = this.dog.x >= this.pointer.x ? 1 : -1;
           if (this.dog.x < 220) fleeDir = 1;
           if (this.dog.x > this.W - 220) fleeDir = -1;
-          this.dog.vx = fleeDir * 520;
-          this.dog.y = dogGroundY - 22;
+          this.dog.vx = fleeDir * 340;
+          this.dog.y = dogGroundY - 20;
           this.dog.squishX = 1.14;
           this.dog.squishY = 0.87;
           this.audio.squeak(1.22);
           this.spawnDust(this.dog.x, this.groundY);
-          const taunts = ["Too slow! Catch me!", "Nope, mine! Hold me for tug of war!", "Hehe, can't grab it!"];
+          const taunts = ["Too slow! Catch me!", "Nope, mine! Hold me for tug of war!", "Grab & hold to tug it back!"];
           this.setSpeech(taunts[Math.floor(Math.random() * taunts.length)], 1.6);
         }
 
@@ -1488,7 +1513,7 @@
         const pullDx = this.pointer.x - this.dog.x;
         const pullDy = this.pointer.y - this.dog.y;
         const pullDist = Math.hypot(pullDx, pullDy);
-        const pullRate = 0.72 + clamp(pullDist / 220, 0, 0.9);
+        const pullRate = 0.95 + clamp(pullDist / 180, 0, 1.1);
         this.dog.tugProgress = clamp(this.dog.tugProgress + dt * pullRate, 0, 1);
         this.screenShake = 3.2;
 
@@ -1706,6 +1731,18 @@
       this.dog.warpDx += this.dog.warpVx * dt;
       this.dog.warpDy += this.dog.warpVy * dt;
 
+      // Guard all spring/kinematic scalars so NaN or frame spikes can NEVER hide Snowy!
+      if (!Number.isFinite(this.dog.x)) this.dog.x = this.homeX;
+      if (!Number.isFinite(this.dog.y)) this.dog.y = this.homeY;
+      this.dog.stretchX = Number.isFinite(this.dog.stretchX) ? clamp(this.dog.stretchX, -70, 70) : 0;
+      this.dog.stretchY = Number.isFinite(this.dog.stretchY) ? clamp(this.dog.stretchY, -70, 70) : 0;
+      if (!Number.isFinite(this.dog.stretchVx)) this.dog.stretchVx = 0;
+      if (!Number.isFinite(this.dog.stretchVy)) this.dog.stretchVy = 0;
+      this.dog.warpDx = Number.isFinite(this.dog.warpDx) ? clamp(this.dog.warpDx, -110, 110) : 0;
+      this.dog.warpDy = Number.isFinite(this.dog.warpDy) ? clamp(this.dog.warpDy, -110, 110) : 0;
+      if (!Number.isFinite(this.dog.warpVx)) this.dog.warpVx = 0;
+      if (!Number.isFinite(this.dog.warpVy)) this.dog.warpVy = 0;
+
       const wantTilt =
         this.state === "TUG_OF_WAR"
           ? Math.sin(this.time * 34) * 0.1
@@ -1892,9 +1929,22 @@
       ctx.restore();
     }
 
+    resolveReadyPortrait(preferredImg) {
+      const ready = (im) => im && im.complete && im.naturalWidth > 0;
+      if (ready(preferredImg)) return preferredImg;
+      if (ready(this.dog.lastPortraitImg)) return this.dog.lastPortraitImg;
+      if (ready(this.imgs.gaze?.[1]?.[1])) return this.imgs.gaze[1][1];
+      for (const row of this.imgs.gaze || []) {
+        for (const cell of row || []) {
+          if (ready(cell)) return cell;
+        }
+      }
+      return null;
+    }
+
     drawWarpedPortrait(ctx, img, size, grabU, grabV, warpDx, warpDy, yOffset = 0) {
       const pullMag = Math.hypot(warpDx, warpDy);
-      if (pullMag < 0.8) {
+      if (!Number.isFinite(warpDx) || !Number.isFinite(warpDy) || pullMag < 0.8) {
         ctx.drawImage(img, -size / 2, -size / 2 + yOffset, size, size);
         return;
       }
@@ -1960,16 +2010,17 @@
           if (d.petSquishTimer > 0 && this.imgs.petSquish.complete && this.imgs.petSquish.naturalWidth > 0) {
             img = this.imgs.petSquish;
             activeMood = "petSquish";
-            petYOffset = this.circleR * 2.26 * 0.032; // exact pixel registration with gaze_1_1!
+            petYOffset = this.circleR * 2.26 * 0.02; // exact pixel registration with gaze_1_1!
           } else if ((d.petBlissTimer > 0 || d.cheekGrabbed) && this.imgs.petBliss.complete && this.imgs.petBliss.naturalWidth > 0) {
             img = this.imgs.petBliss;
             activeMood = "petBliss";
-            petYOffset = this.circleR * 2.26 * 0.032;
+            petYOffset = this.circleR * 2.26 * 0.02;
           }
         } else if (this.state === "TOY_BROKEN") {
           img = this.imgs.gaze[2][1];
         }
-        if (!img || !img.complete || img.naturalWidth === 0) return;
+        img = this.resolveReadyPortrait(img);
+        if (!img) return;
 
         d.lastPortraitImg = img;
 
@@ -2439,6 +2490,21 @@
         return;
       }
 
+      // Draw open/pinching hand right on cursor when grabbing frisbee/ball back in KEEP_AWAY or TUG_OF_WAR!
+      const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
+      const nearDogForGrab = holdingStates.includes(this.state) && dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y) < 195;
+      if (this.pointer.insideStage && !this.pointer.overInteractive && (this.state === "TUG_OF_WAR" || nearDogForGrab)) {
+        ctx.save();
+        ctx.translate(this.pointer.x, this.pointer.y);
+        if (this.state === "TUG_OF_WAR") {
+          ctx.translate(18, 2);
+          this.drawPettingHand(ctx, "pinch");
+        } else {
+          this.drawPettingHand(ctx, "open");
+        }
+        ctx.restore();
+      }
+
       // Cursor or primary airborne toy (Ball / Frisbee / Ring stack / Petting Hand cursor)
       if (this.proj.heldBy === "snowy" || this.proj.heldBy === "broken") return;
       if (this.proj.heldBy === "pointer" && this.pointer.overInteractive) return;
@@ -2607,7 +2673,8 @@
     }
 
     loop(now) {
-      const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
+      const rawDt = (now - this.lastFrame) / 1000;
+      const dt = Number.isFinite(rawDt) ? clamp(rawDt, 0.001, 0.033) : 0.016;
       this.lastFrame = now;
       this.update(dt);
       this.render();

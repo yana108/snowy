@@ -6,6 +6,7 @@ and optionally commit & push updates to GitHub.
 
 import argparse
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -16,9 +17,74 @@ STATIC_DATA_DIR = BASE_DIR / "static" / "data"
 SITE_DATA_PATH = STATIC_DATA_DIR / "site_data.json"
 NOJEKYLL_PATH = BASE_DIR / "static" / ".nojekyll"
 
+HOME_LAT = 31.2442
+HOME_LON = 121.5365
+HOME_RADIUS_KM = 0.60
+
+
+def _haversine_km(lat1, lon1, lat2, lon2):
+    if None in (lat1, lon1, lat2, lon2):
+        return 9999.0
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+def _is_home_obj(obj):
+    if not isinstance(obj, dict):
+        return False
+    cat = (obj.get("category") or "").lower()
+    zh = obj.get("zh_place") or obj.get("zh") or ""
+    en = obj.get("en_place") or obj.get("en") or ""
+    if cat == "home" or "家" in zh or en.strip().lower() == "home" or "home" in en.strip().lower():
+        return True
+    lat, lon = obj.get("lat"), obj.get("lon")
+    if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
+        return _haversine_km(lat, lon, HOME_LAT, HOME_LON) <= HOME_RADIUS_KM
+    return False
+
+
+def sanitize_home_privacy(payload):
+    """Strip exact home GPS coordinates across stats, daily_feed, and outings."""
+    stats = payload.get("stats") or {}
+    for sp in stats.get("territory_spots", []):
+        if _is_home_obj(sp):
+            sp["zh"] = "Home"
+            sp["en"] = "Home"
+            sp["lat"] = None
+            sp["lon"] = None
+
+    feed = payload.get("daily_feed") or {}
+    for entry in feed.get("entries", []):
+        entry["locations_visited"] = [
+            loc for loc in entry.get("locations_visited", []) if not _is_home_obj(loc)
+        ]
+        if _is_home_obj(entry) or not entry.get("is_outing"):
+            entry["lat"] = None
+            entry["lon"] = None
+            entry["has_gps"] = False
+        for p in entry.get("photos", []):
+            if _is_home_obj(p):
+                p["zh_place"] = "Home"
+                p["lat"] = None
+                p["lon"] = None
+                p["has_gps"] = False
+
+    for o in payload.get("outings", []):
+        if _is_home_obj(o):
+            o["zh_place"] = "Home"
+            o["en_place"] = "Home"
+            o["lat"] = None
+            o["lon"] = None
+
+    return payload
+
 
 def export_static_snapshot():
-    payload = server.build_payload()
+    payload = sanitize_home_privacy(server.build_payload())
     STATIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
     tmp = SITE_DATA_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

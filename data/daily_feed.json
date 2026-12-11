@@ -44,13 +44,6 @@
           "lat": 31.24674,
           "lon": 121.51356,
           "category": "park"
-        },
-        {
-          "zh": "上海浦东滨江 · 家",
-          "en": "Shanghai Home · Pudong",
-          "lat": 31.2463,
-          "lon": 121.53214,
-          "category": "home"
         }
       ],
       "raw_photo_count": 10,
@@ -76,10 +69,10 @@
           "pk": 68282,
           "src": "/media/daily/daily_2026-12-05_68282.jpg",
           "time": "16:44",
-          "zh_place": "上海浦东滨江 · 家",
-          "lat": 31.2463,
-          "lon": 121.53214,
-          "has_gps": true,
+          "zh_place": "Home",
+          "lat": null,
+          "lon": null,
+          "has_gps": false,
           "fav": false,
           "has_yana": false,
           "aesthetic": 0.5
@@ -88,10 +81,10 @@
           "pk": 68278,
           "src": "/media/daily/daily_2026-12-05_68278.jpg",
           "time": "16:48",
-          "zh_place": "上海浦东滨江 · 家",
-          "lat": 31.2463,
-          "lon": 121.53214,
-          "has_gps": true,
+          "zh_place": "Home",
+          "lat": null,
+          "lon": null,
+          "has_gps": false,
           "fav": false,
           "has_yana": false,
           "aesthetic": 0.486
@@ -99,7 +92,7 @@
       ],
       "published_at": "2026-12-11 16:13",
       "source_mode": "backfill",
-      "ai_caption": "Afternoon stroll through autumn leaves along Binjiang Avenue, then back home smiling by the front door before melting into a giant white floor rug."
+      "ai_caption": "Binjiang Avenue afternoon walk & cozy evening back home."
     }
   ]
 }

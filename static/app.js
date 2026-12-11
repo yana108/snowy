@@ -244,12 +244,15 @@
           </div>
           <div class="outing-photos count-${Math.min(photos.length, 4)}">
             ${photos
-              .map(
-                (p) => `
-              <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(e.date + " " + p.time + " · " + placeTitle + (p.has_gps ? ` (${p.lat}, ${p.lon})` : ""))}">
-                <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(e.date + " " + placeTitle)}" loading="lazy" />
-              </button>`
-              )
+              .map((p) => {
+                const isHomePic = p.zh_place && (p.zh_place === "Home" || p.zh_place.includes("家"));
+                const picLabel = isHomePic ? "Home" : placeTitle;
+                const gpsPart = !isHomePic && p.has_gps && p.lat != null && p.lon != null ? ` (${p.lat}, ${p.lon})` : "";
+                return `
+              <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(e.date + " " + p.time + " · " + picLabel + gpsPart)}">
+                <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(e.date + " " + picLabel)}" loading="lazy" />
+              </button>`;
+              })
               .join("")}
           </div>
           <div class="curation-note">
@@ -503,7 +506,7 @@
                     <option value="Social Butterfly" ${o.mood === "Social Butterfly" ? "selected" : ""}>Social Butterfly</option>
                     <option value="No Take Only Throw" ${o.mood === "No Take Only Throw" ? "selected" : ""}>No Take Only Throw</option>
                     <option value="Ring Master" ${o.mood === "Ring Master" ? "selected" : ""}>Ring Master</option>
-                    <option value="Good Flight Boy" ${o.mood === "Good Flight Boy" ? "selected" : ""}>Good Flight Boy</option>
+                    <option value="Travel Boy" ${o.mood === "Travel Boy" || o.mood === "Good Flight Boy" ? "selected" : ""}>Travel Boy</option>
                   </select>
                   <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
                     <input type="checkbox" class="story-ball-check" ${o.gigwi_broken ? "checked" : ""} />
@@ -538,7 +541,7 @@
       { x: 118, y: 102, lx: 118, ly: 126, label: "LA · HOME BASE" },
       { x: 324, y: 84, lx: 324, ly: 110, label: "SHANGHAI · TURF" },
       { x: 406, y: 46, lx: 406, ly: 28, label: "SUZHOU" },
-      { x: 466, y: 116, lx: 460, ly: 138, label: "BANGKOK · 8A" },
+      { x: 466, y: 116, lx: 460, ly: 138, label: "BANGKOK" },
     ];
     $("#route-svg").innerHTML = `
       <defs>
@@ -577,8 +580,17 @@
       )
       .join("");
 
+    // Never expose private Home GPS coordinates on the public turf radar map!
     const spots = (state.data.stats.territory_spots || []).filter(
-      (s) => s.city === "Shanghai" && s.lat >= 31.14 && s.lat <= 31.36 && s.lon >= 121.38 && s.lon <= 121.68
+      (s) =>
+        s.category !== "home" &&
+        s.city === "Shanghai" &&
+        s.lat != null &&
+        s.lon != null &&
+        s.lat >= 31.14 &&
+        s.lat <= 31.36 &&
+        s.lon >= 121.38 &&
+        s.lon <= 121.68
     );
     if (!spots.length) return;
 

@@ -34,15 +34,15 @@ YANA_PERSON_PK = 65
 # Filter out 2 pre-2024 false face-cluster matches
 MIN_DATE_TS = (datetime.datetime(2024, 1, 1, tzinfo=datetime.timezone.utc) - COREDATA_EPOCH).total_seconds()
 
-# Home centroid (Pudong Riverside) for separating "At Home" vs "Outings"
+# Home centroid (for separating "At Home" vs "Outings"; GPS coordinates omitted on public output)
 HOME_LAT = 31.2442
 HOME_LON = 121.5365
-HOME_RADIUS_KM = 0.55
+HOME_RADIUS_KM = 0.60
 
 PLACE_DISPLAY_MAP = {
-    "Emerald Riverside": ("浦东滨江 · 家附近", "Pudong Riverside · Home Base", "home"),
-    "Emerald Riverside Phase 1": ("浦东滨江 · 家附近", "Pudong Riverside · Home Base", "home"),
-    "Emerald Riverside Phase 2": ("浦东滨江 · 家附近", "Pudong Riverside · Home Base", "home"),
+    "Emerald Riverside": ("家", "Home", "home"),
+    "Emerald Riverside Phase 1": ("家", "Home", "home"),
+    "Emerald Riverside Phase 2": ("家", "Home", "home"),
     "Senlan Greenland": ("森兰绿地", "Senlan Greenland", "park"),
     "Shanghai Binjiang Sliding Plate Park": ("滨江滑板公园", "Binjiang Skate Park", "park"),
     "Huamu Shiguangli": ("花木时光里", "Huamu Shiguangli", "city"),
@@ -115,7 +115,7 @@ def clean_place_info(rev_strs, lat, lon, moment_title):
     # Check Bangkok / Thailand coordinates first
     if lat and lon and 13.0 <= lat <= 14.5 and 100.0 <= lon <= 101.2:
         if rev_strs and "Suvarnabhumi" in rev_strs[0]:
-            return ("曼谷素万那普机场 · 商务舱出行", "Bangkok Airport · Business Class", "Bangkok", "travel")
+            return ("曼谷素万那普机场", "Suvarnabhumi Airport · Bangkok", "Bangkok", "travel")
         return ("曼谷 · Phloen Chit / Nai Lert", "Bangkok · Phloen Chit", "Bangkok", "travel")
 
     # Check Suzhou
@@ -130,7 +130,7 @@ def clean_place_info(rev_strs, lat, lon, moment_title):
 
     # Check Home radius
     if haversine_km(lat, lon, HOME_LAT, HOME_LON) <= HOME_RADIUS_KM:
-        return ("上海浦东滨江 · 家", "Shanghai Home · Pudong", "Shanghai", "home")
+        return ("Home", "Home", "Shanghai", "home")
 
     # Known mapped places
     for s in rev_strs:
@@ -483,17 +483,17 @@ def sync():
     day_scores.sort(key=lambda x: (x[0], x[1]), reverse=True)
     selected_selfies = sorted(day_scores[:36], key=lambda x: x[2]["ts"], reverse=True)
 
-    # 3. Export special Highlight photos (iconic portraits + GiGwi ball + flight)
+    # 3. Export special Highlight photos (self-evident visuals, minimal captions)
     pk_lookup = {r["pk"]: r for r in photo_records}
     special_highlights = [
-        ("snowy_sunset_run.jpg", 67327, "Sunset park sprint", "Sunset Park Sprint"),
-        ("snowy_lotus_grin.jpg", 54680, "Summer lotus grin", "Summer Lotus Grin"),
-        ("snowy_laptop_ceo.jpg", 54733, "Paw on the keyboard", "Snowy the Keyboard CEO"),
-        ("snowy_bkk_flight.jpg", 44780, "Seat 8A/9A to Bangkok", "Business Class to Bangkok"),
-        ("snowy_gigwi_ball.jpg", 2740, "Ball secured, zero regrets", "Holding His Favorite Ball"),
-        ("snowy_suzhou_sprint.jpg", 2714, "Autumn lawn ball dash", "Suzhou Autumn Ball Dash"),
-        ("snowy_lawn_selfie.jpg", 51075, "Sunny lawn selfie", "Lawn Selfie with Yana"),
-        ("snowy_blue_frisbee.jpg", 64441, "Backup sky-blue frisbee", "Sky-Blue Frisbee Backup"),
+        ("snowy_sunset_run.jpg", 67327, "Sunset Run", "Sunset Run"),
+        ("snowy_lotus_grin.jpg", 54680, "Summer Walk", "Summer Walk"),
+        ("snowy_laptop_ceo.jpg", 54733, "Work From Home", "Work From Home"),
+        ("snowy_bkk_flight.jpg", 44780, "Bangkok Trip", "Bangkok Trip"),
+        ("snowy_gigwi_ball.jpg", 2740, "Suzhou Lawn", "Suzhou Lawn"),
+        ("snowy_suzhou_sprint.jpg", 2714, "Suzhou Autumn", "Suzhou Autumn"),
+        ("snowy_lawn_selfie.jpg", 51075, "Senlan Greenland", "Senlan Greenland"),
+        ("snowy_blue_frisbee.jpg", 64441, "Senlan Afternoon", "Senlan Afternoon"),
     ]
 
     export_jobs = []
@@ -566,13 +566,14 @@ def sync():
             if o["zh_place"] == ps["zh"] and o["photos"]:
                 preview_src = o["photos"][0]["src"]
                 break
+        is_home = ps["category"] == "home"
         territory_spots.append({
-            "zh": ps["zh"],
-            "en": ps["en"],
+            "zh": "Home" if is_home else ps["zh"],
+            "en": "Home" if is_home else ps["en"],
             "city": ps["city"],
             "category": ps["category"],
-            "lat": round(ps["lat_sum"] / ps["count"], 5),
-            "lon": round(ps["lon_sum"] / ps["count"], 5),
+            "lat": None if is_home else round(ps["lat_sum"] / ps["count"], 5),
+            "lon": None if is_home else round(ps["lon_sum"] / ps["count"], 5),
             "photo_count": ps["count"],
             "visit_days": len(ps["dates"]),
             "latest_date": max(ps["dates"]),
@@ -689,11 +690,11 @@ def sync():
                 "id": "bangkok",
                 "city_zh": "Bangkok",
                 "city_en": "Bangkok",
-                "role": "JET-SETTER · SEAT 8A / 9A",
-                "note": "Flew business class for Lunar New Year & Nov 2026 adventures in Phloen Chit.",
+                "role": "WINTER & FALL TRIPS",
+                "note": "Feb & Nov 2026 getaways around Phloen Chit.",
                 "lat": 13.7563,
                 "lon": 100.5018,
-                "badge": "BUSINESS CLASS",
+                "badge": "BANGKOK",
             },
         ],
         "territory_spots": territory_spots[:22],

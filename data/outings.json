@@ -1,10 +1,98 @@
 [
   {
+    "id": "outing-2026-12-11-1",
+    "date": "2026-12-11",
+    "time_range": "13:21",
+    "zh_place": "Shanghai & Qingningsi",
+    "en_place": "Shanghai & Qingningsi",
+    "city": "Shanghai",
+    "category": "city",
+    "lat": 31.26774,
+    "lon": 121.56567,
+    "photo_count": 13,
+    "has_favorite": false,
+    "has_selfie": true,
+    "photos": [
+      {
+        "pk": 68400,
+        "src": "/media/outings/outing-2026-12-11-1_68400.jpg",
+        "time": "13:21",
+        "fav": false,
+        "has_yana": true
+      },
+      {
+        "pk": 68404,
+        "src": "/media/outings/outing-2026-12-11-1_68404.jpg",
+        "time": "13:21",
+        "fav": false,
+        "has_yana": true
+      },
+      {
+        "pk": 68391,
+        "src": "/media/outings/outing-2026-12-11-1_68391.jpg",
+        "time": "13:21",
+        "fav": false,
+        "has_yana": true
+      },
+      {
+        "pk": 68388,
+        "src": "/media/outings/outing-2026-12-11-1_68388.jpg",
+        "time": "13:21",
+        "fav": false,
+        "has_yana": true
+      }
+    ]
+  },
+  {
+    "id": "outing-2026-12-11-2",
+    "date": "2026-12-11",
+    "time_range": "13:30–15:51",
+    "zh_place": "Shanghai & Qingningsi",
+    "en_place": "Shanghai & Qingningsi",
+    "city": "Shanghai",
+    "category": "city",
+    "lat": 31.31257,
+    "lon": 121.59335,
+    "photo_count": 13,
+    "has_favorite": false,
+    "has_selfie": false,
+    "photos": [
+      {
+        "pk": 68440,
+        "src": "/media/outings/outing-2026-12-11-2_68440.jpg",
+        "time": "15:51",
+        "fav": false,
+        "has_yana": false
+      },
+      {
+        "pk": 68435,
+        "src": "/media/outings/outing-2026-12-11-2_68435.jpg",
+        "time": "15:31",
+        "fav": false,
+        "has_yana": false
+      },
+      {
+        "pk": 68423,
+        "src": "/media/outings/outing-2026-12-11-2_68423.jpg",
+        "time": "15:09",
+        "fav": false,
+        "has_yana": false
+      },
+      {
+        "pk": 68386,
+        "src": "/media/outings/outing-2026-12-11-2_68386.jpg",
+        "time": "13:30",
+        "fav": false,
+        "has_yana": false
+      }
+    ]
+  },
+  {
     "id": "outing-2026-12-05-1",
     "date": "2026-12-05",
     "time_range": "14:42–14:45",
-    "zh_place": "滨江大道",
-    "en_place": "Binjiang Avenue",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
     "category": "park",
     "lat": 31.24677,
@@ -47,8 +135,8 @@
     "id": "outing-2026-12-04-1",
     "date": "2026-12-04",
     "time_range": "14:09",
-    "zh_place": "杨高南路周边",
-    "en_place": "South Yanggao Rd",
+    "zh_place": "上海外出散步",
+    "en_place": "Shanghai Outing",
     "city": "Shanghai",
     "category": "city",
     "lat": 31.21736,
@@ -91,8 +179,8 @@
     "id": "outing-2026-12-03-1",
     "date": "2026-12-03",
     "time_range": "14:14–14:38",
-    "zh_place": "昌邑路滨江",
-    "en_place": "Changyi Rd Riverside",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
     "category": "park",
     "lat": 31.25335,
@@ -223,8 +311,8 @@
     "id": "outing-2026-11-24-1",
     "date": "2026-11-24",
     "time_range": "15:28–16:12",
-    "zh_place": "丁香路 · 花木",
-    "en_place": "Dingxiang Rd · Huamu",
+    "zh_place": "上海外出散步",
+    "en_place": "Shanghai Outing",
     "city": "Shanghai",
     "category": "city",
     "lat": 31.21962,
@@ -311,8 +399,8 @@
     "id": "outing-2026-11-22-1",
     "date": "2026-11-22",
     "time_range": "15:46–16:59",
-    "zh_place": "浦东滨江江畔",
-    "en_place": "Pudong Waterfront",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
     "category": "park",
     "lat": 31.25128,
@@ -355,8 +443,8 @@
     "id": "outing-2026-11-21-1",
     "date": "2026-11-21",
     "time_range": "14:49–14:50",
-    "zh_place": "民生路滨江",
-    "en_place": "Minsheng Rd Riverside",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
     "category": "park",
     "lat": 31.23818,
@@ -531,10 +619,10 @@
     "id": "outing-2026-10-14-1",
     "date": "2026-10-14",
     "time_range": "14:24–15:07",
-    "zh_place": "滨江大道",
-    "en_place": "Binjiang Avenue",
+    "zh_place": "上海外出散步",
+    "en_place": "Shanghai Outing",
     "city": "Shanghai",
-    "category": "park",
+    "category": "city",
     "lat": 31.24378,
     "lon": 121.50481,
     "photo_count": 11,
@@ -839,8 +927,8 @@
     "id": "outing-2026-09-27-1",
     "date": "2026-09-27",
     "time_range": "14:02–14:36",
-    "zh_place": "杨高南路周边",
-    "en_place": "South Yanggao Rd",
+    "zh_place": "上海外出散步",
+    "en_place": "Shanghai Outing",
     "city": "Shanghai",
     "category": "city",
     "lat": 31.21537,
@@ -883,8 +971,8 @@
     "id": "outing-2026-09-27-2",
     "date": "2026-09-27",
     "time_range": "19:27–20:03",
-    "zh_place": "滨江大道",
-    "en_place": "Binjiang Avenue",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
     "category": "park",
     "lat": 31.25136,
@@ -2608,10 +2696,10 @@
     "id": "outing-2026-03-26-1",
     "date": "2026-03-26",
     "time_range": "15:29",
-    "zh_place": "Luoshan Road",
-    "en_place": "Luoshan Road",
+    "zh_place": "浦东滨江绿道",
+    "en_place": "Pudong Riverside Trail",
     "city": "Shanghai",
-    "category": "city",
+    "category": "park",
     "lat": 31.25066,
     "lon": 121.55085,
     "photo_count": 4,
@@ -2652,8 +2740,8 @@
     "id": "outing-2026-03-26-2",
     "date": "2026-03-26",
     "time_range": "15:50–16:47",
-    "zh_place": "Changdao Road",
-    "en_place": "Changdao Road",
+    "zh_place": "上海外出散步",
+    "en_place": "Shanghai Outing",
     "city": "Shanghai",
     "category": "city",
     "lat": 31.2641,
@@ -2731,80 +2819,6 @@
         "pk": 48372,
         "src": "/media/outings/outing-2026-03-22-2_48372.jpg",
         "time": "10:59",
-        "fav": false,
-        "has_yana": false
-      }
-    ]
-  },
-  {
-    "id": "outing-2026-03-19-1",
-    "date": "2026-03-19",
-    "time_range": "16:46–16:47",
-    "zh_place": "洋泾滨江",
-    "en_place": "Yangjing Riverside",
-    "city": "Shanghai",
-    "category": "park",
-    "lat": 31.24056,
-    "lon": 121.54178,
-    "photo_count": 3,
-    "has_favorite": false,
-    "has_selfie": true,
-    "photos": [
-      {
-        "pk": 48172,
-        "src": "/media/outings/outing-2026-03-19-1_48172.jpg",
-        "time": "16:47",
-        "fav": false,
-        "has_yana": true
-      },
-      {
-        "pk": 48164,
-        "src": "/media/outings/outing-2026-03-19-1_48164.jpg",
-        "time": "16:47",
-        "fav": false,
-        "has_yana": true
-      },
-      {
-        "pk": 48170,
-        "src": "/media/outings/outing-2026-03-19-1_48170.jpg",
-        "time": "16:46",
-        "fav": false,
-        "has_yana": true
-      }
-    ]
-  },
-  {
-    "id": "outing-2026-03-19-2",
-    "date": "2026-03-19",
-    "time_range": "17:39",
-    "zh_place": "世纪公园",
-    "en_place": "Century Park",
-    "city": "Shanghai",
-    "category": "park",
-    "lat": 31.21885,
-    "lon": 121.55945,
-    "photo_count": 3,
-    "has_favorite": false,
-    "has_selfie": false,
-    "photos": [
-      {
-        "pk": 48169,
-        "src": "/media/outings/outing-2026-03-19-2_48169.jpg",
-        "time": "17:39",
-        "fav": false,
-        "has_yana": false
-      },
-      {
-        "pk": 48179,
-        "src": "/media/outings/outing-2026-03-19-2_48179.jpg",
-        "time": "17:39",
-        "fav": false,
-        "has_yana": false
-      },
-      {
-        "pk": 48174,
-        "src": "/media/outings/outing-2026-03-19-2_48174.jpg",
-        "time": "17:39",
         "fav": false,
         "has_yana": false
       }

@@ -305,11 +305,16 @@ def curate_day_photos(day: str, items: list, max_picks: int = 6):
     zh_place, en_place, city, category = place_counter.most_common(1)[0][0]
     is_outing = bool(away_items)
 
-    # Collect unique GPS locations visited that day
+    # Collect unique GPS locations visited that day (never expose Home GPS!)
     gps_places = []
     seen_pl = set()
     for x in sorted(items, key=lambda r: r["ts"]):
-        if x["has_gps"] and x["zh_place"] not in seen_pl:
+        is_home_item = (
+            x["category"] == "home"
+            or "家" in (x.get("zh_place") or "")
+            or sync_snowy.haversine_km(x.get("lat"), x.get("lon"), sync_snowy.HOME_LAT, sync_snowy.HOME_LON) <= sync_snowy.HOME_RADIUS_KM
+        )
+        if x["has_gps"] and not is_home_item and x["zh_place"] not in seen_pl:
             seen_pl.add(x["zh_place"])
             gps_places.append({
                 "zh": x["zh_place"],
@@ -319,9 +324,9 @@ def curate_day_photos(day: str, items: list, max_picks: int = 6):
                 "category": x["category"],
             })
 
-    gps_coords = [(x["lat"], x["lon"]) for x in primary_pool if x["has_gps"]]
-    avg_lat = round(sum(p[0] for p in gps_coords) / len(gps_coords), 5) if gps_coords else None
-    avg_lon = round(sum(p[1] for p in gps_coords) / len(gps_coords), 5) if gps_coords else None
+    gps_coords = [(x["lat"], x["lon"]) for x in primary_pool if x["has_gps"] and x["category"] != "home"]
+    avg_lat = round(sum(p[0] for p in gps_coords) / len(gps_coords), 5) if (is_outing and gps_coords) else None
+    avg_lon = round(sum(p[1] for p in gps_coords) / len(gps_coords), 5) if (is_outing and gps_coords) else None
 
     # Export curated photos to static/media/daily/
     photos_out = []
@@ -329,14 +334,19 @@ def curate_day_photos(day: str, items: list, max_picks: int = 6):
         fname = f"daily_{day}_{rec['pk']}.jpg"
         dst = DAILY_MEDIA_DIR / fname
         if sync_snowy.export_jpeg(rec["src"], dst, max_dim=1040):
+            is_home_photo = (
+                rec["category"] == "home"
+                or "家" in (rec.get("zh_place") or "")
+                or sync_snowy.haversine_km(rec.get("lat"), rec.get("lon"), sync_snowy.HOME_LAT, sync_snowy.HOME_LON) <= sync_snowy.HOME_RADIUS_KM
+            )
             photos_out.append({
                 "pk": rec["pk"],
                 "src": f"/media/daily/{fname}",
                 "time": rec["time"],
-                "zh_place": rec["zh_place"],
-                "lat": rec["lat"],
-                "lon": rec["lon"],
-                "has_gps": rec["has_gps"],
+                "zh_place": "Home" if is_home_photo else rec["zh_place"],
+                "lat": None if is_home_photo else rec["lat"],
+                "lon": None if is_home_photo else rec["lon"],
+                "has_gps": False if is_home_photo else rec["has_gps"],
                 "fav": rec["fav"],
                 "has_yana": rec["has_yana"],
                 "aesthetic": rec["aesthetic"],

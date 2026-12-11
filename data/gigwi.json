@@ -1,5 +1,5 @@
 {
-  "total_destroyed": 37,
+  "total_destroyed": 38,
   "current_ball": {
     "name": "Purple & Lime Tennis Ball #13",
     "toy_type": "ball",
@@ -8,6 +8,17 @@
     "started_at": "2026-12-01"
   },
   "graveyard": [
+    {
+      "id": "toy-38-1797004674",
+      "name": "Sky-Blue Frisbee #38",
+      "toy_type": "frisbee",
+      "colorway": "sky-blue",
+      "date": "2026-12-11",
+      "lifespan_days": 0,
+      "cause": "Mid-air catch got a little too enthusiastic.",
+      "source": "arena",
+      "photo": ""
+    },
     {
       "id": "toy-37-1796995303",
       "name": "Mixed Carnival Ring #37",
