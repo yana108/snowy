@@ -594,22 +594,40 @@
     );
     if (!spots.length) return;
 
-    const minLat = 31.15, maxLat = 31.345;
-    const minLon = 121.41, maxLon = 121.66;
-    const projX = (lon) => 48 + ((lon - minLon) / (maxLon - minLon)) * 504;
-    const projY = (lat) => 324 - ((lat - minLat) / (maxLat - minLat)) * 284;
+    const minLat = 31.145, maxLat = 31.335;
+    const minLon = 121.425, maxLon = 121.645;
+    const projX = (lon) => 44 + ((lon - minLon) / (maxLon - minLon)) * 512;
+    const projY = (lat) => 328 - ((lat - minLat) / (maxLat - minLat)) * 290;
 
     if (!state.selectedSpot) {
       state.selectedSpot = spots.find((s) => s.category !== "home") || spots[0];
     }
 
+    // Accurate WGS-84 Huangpu River path (Xuhui West Bund on west bank, Lujiazui/Biyun/Jinqiao on east bank)
     const riverPts = [
-      [121.45, 31.15], [121.465, 31.185], [121.495, 31.225],
-      [121.505, 31.245], [121.532, 31.262], [121.555, 31.298], [121.525, 31.345],
+      [121.464, 31.145],
+      [121.474, 31.161],
+      [121.476, 31.170],
+      [121.480, 31.186],
+      [121.488, 31.199],
+      [121.503, 31.213],
+      [121.504, 31.225],
+      [121.495, 31.236],
+      [121.504, 31.247],
+      [121.538, 31.260],
+      [121.556, 31.278],
+      [121.564, 31.305],
+      [121.528, 31.335],
     ];
-    const riverD = riverPts
-      .map(([lon, lat], i) => `${i === 0 ? "M" : "L"} ${projX(lon).toFixed(1)} ${projY(lat).toFixed(1)}`)
-      .join(" ");
+    const rXY = riverPts.map(([lon, lat]) => [projX(lon), projY(lat)]);
+    let riverD = `M ${rXY[0][0].toFixed(1)} ${rXY[0][1].toFixed(1)}`;
+    for (let i = 1; i < rXY.length - 1; i++) {
+      const mx = (rXY[i][0] + rXY[i + 1][0]) / 2;
+      const my = (rXY[i][1] + rXY[i + 1][1]) / 2;
+      riverD += ` Q ${rXY[i][0].toFixed(1)} ${rXY[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const lastPt = rXY[rXY.length - 1];
+    riverD += ` L ${lastPt[0].toFixed(1)} ${lastPt[1].toFixed(1)}`;
 
     const maxCnt = Math.max(10, ...spots.filter((s) => s.category !== "home").map((s) => s.photo_count));
     const placedLabels = [];
@@ -625,7 +643,7 @@
       const x = projX(s.lon);
       const y = projY(s.lat);
       const isHome = s.category === "home";
-      const r = isHome ? 14 : Math.max(8, Math.min(20, 7 + Math.sqrt(s.photo_count / maxCnt) * 14));
+      const r = isHome ? 13 : Math.max(7, Math.min(18, 6.5 + Math.sqrt(s.photo_count / maxCnt) * 12));
       const isSel = state.selectedSpot && state.selectedSpot.zh === s.zh;
       const fill = isHome ? "#9A5A32" : s.category === "park" ? "#C7EA2F" : "#5B3CE8";
       return { s, idx, x, y, r, isSel, fill };
@@ -662,9 +680,11 @@
         </pattern>
       </defs>
       <rect width="600" height="360" fill="url(#shgrid)" />
-      <path d="${riverD}" fill="none" stroke="#BDD6DF" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="${riverD}" fill="none" stroke="#93B7C4" stroke-width="1.5" stroke-dasharray="4 4" />
-      <text x="${projX(121.488)}" y="${projY(31.21)}" font-family="JetBrains Mono, monospace" font-size="10" fill="#527885" transform="rotate(-48 ${projX(121.488)} ${projY(31.21)})">HUANGPU RIVER</text>
+      <path d="${riverD}" fill="none" stroke="#BDD6DF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${riverD}" fill="none" stroke="#93B7C4" stroke-width="1.3" stroke-dasharray="4 4" />
+      <text x="${projX(121.494).toFixed(1)}" y="${projY(31.206).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#527885" transform="rotate(-48 ${projX(121.494).toFixed(1)} ${projY(31.206).toFixed(1)})">HUANGPU RIVER</text>
+      <text x="82" y="135" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="rgba(25,22,20,0.28)">PUXI · 浦西</text>
+      <text x="468" y="305" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="rgba(25,22,20,0.28)">PUDONG · 浦东</text>
       <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(25,22,20,0.48)">SHANGHAI · REAL GPS TURF (TAP ANY SPOT)</text>
       ${spotNodes
         .map(
