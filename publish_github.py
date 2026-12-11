@@ -20,6 +20,16 @@ NOJEKYLL_PATH = BASE_DIR / "static" / ".nojekyll"
 HOME_LAT = 31.2442
 HOME_LON = 121.5365
 HOME_RADIUS_KM = 0.60
+EXCLUDED_PKS_PATH = BASE_DIR / "data" / "excluded_pks.json"
+
+
+def load_excluded_pks():
+    if not EXCLUDED_PKS_PATH.exists():
+        return set()
+    try:
+        return {int(x) for x in json.loads(EXCLUDED_PKS_PATH.read_text(encoding="utf-8"))}
+    except Exception:
+        return set()
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
@@ -48,7 +58,8 @@ def _is_home_obj(obj):
 
 
 def sanitize_home_privacy(payload):
-    """Strip exact home GPS coordinates across stats, daily_feed, and outings."""
+    """Strip exact home GPS coordinates and excluded photo PKs across stats, daily_feed, and outings."""
+    excluded = load_excluded_pks()
     stats = payload.get("stats") or {}
     for sp in stats.get("territory_spots", []):
         if _is_home_obj(sp):
@@ -66,6 +77,8 @@ def sanitize_home_privacy(payload):
             entry["lat"] = None
             entry["lon"] = None
             entry["has_gps"] = False
+        if excluded:
+            entry["photos"] = [p for p in entry.get("photos", []) if p.get("pk") not in excluded]
         for p in entry.get("photos", []):
             if _is_home_obj(p):
                 p["zh_place"] = "Home"
@@ -74,6 +87,8 @@ def sanitize_home_privacy(payload):
                 p["has_gps"] = False
 
     for o in payload.get("outings", []):
+        if excluded and o.get("photos"):
+            o["photos"] = [p for p in o["photos"] if p.get("pk") not in excluded]
         if _is_home_obj(o):
             o["zh_place"] = "Home"
             o["en_place"] = "Home"

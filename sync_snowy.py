@@ -75,6 +75,18 @@ PLACE_DISPLAY_MAP = {
 }
 
 
+EXCLUDED_PKS_PATH = BASE_DIR / "data" / "excluded_pks.json"
+
+
+def load_excluded_pks():
+    if not EXCLUDED_PKS_PATH.exists():
+        return set()
+    try:
+        return {int(x) for x in json.loads(EXCLUDED_PKS_PATH.read_text(encoding="utf-8"))}
+    except Exception:
+        return set()
+
+
 def haversine_km(lat1, lon1, lat2, lon2):
     if None in (lat1, lon1, lat2, lon2) or lat1 == -180.0 or lat2 == -180.0:
         return 9999.0
@@ -280,6 +292,8 @@ def sync():
     raw_rows = cur.fetchall()
     conn.close()
 
+    excluded = load_excluded_pks()
+    raw_rows = [r for r in raw_rows if r[0] not in excluded]
     total_photos = 0
     total_videos = 0
     total_favorites = 0

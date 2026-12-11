@@ -148,6 +148,7 @@ def query_all_snowy_photos_with_quality():
     rows = cur.fetchall()
     conn.close()
 
+    excluded = sync_snowy.load_excluded_pks()
     by_day = collections.defaultdict(list)
     for row in rows:
         (
@@ -156,6 +157,8 @@ def query_all_snowy_photos_with_quality():
             mtitle, rev_blob, lens, has_yana
         ) = row
 
+        if pk in excluded:
+            continue
         src = sync_snowy.find_local_image(zdir, zfn, uuid)
         if not src:
             continue

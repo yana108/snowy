@@ -889,7 +889,7 @@
     "category": "park",
     "lat": 31.22515,
     "lon": 121.54727,
-    "photo_count": 5,
+    "photo_count": 3,
     "has_favorite": false,
     "has_selfie": false,
     "photos": [
@@ -904,13 +904,6 @@
         "pk": 65272,
         "src": "/media/outings/outing-2026-09-29-1_65272.jpg",
         "time": "16:38",
-        "fav": false,
-        "has_yana": false
-      },
-      {
-        "pk": 65246,
-        "src": "/media/outings/outing-2026-09-29-1_65246.jpg",
-        "time": "15:42",
         "fav": false,
         "has_yana": false
       },
