@@ -1603,21 +1603,20 @@ a {
 .wrapped-chapters {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 16px;
-  overflow-x: auto;
-  padding-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 5.5px;
+  margin-bottom: 14px;
 }
 
 .w-chap-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1.5px solid var(--line-strong);
   background: var(--paper-soft);
-  font-size: 12.5px;
+  font-size: 11.8px;
   font-weight: 700;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -1655,8 +1654,25 @@ a {
 
 .wrapped-progress {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 6px;
+}
+
+.wrapped-stage[data-wtheme="film"] {
+  background: linear-gradient(180deg, #fffdf8 0%, #f7f1e4 100%);
+}
+.wrapped-stage[data-wtheme="midnight"] {
+  background: linear-gradient(170deg, #faf7ff 0%, #f2eefb 100%);
+}
+.wrapped-stage[data-wtheme="aura"] {
+  background: radial-gradient(circle at 18% 12%, rgba(240, 100, 35, 0.08), transparent 46%),
+              radial-gradient(circle at 86% 24%, rgba(131, 179, 227, 0.12), transparent 48%),
+              var(--paper-soft);
+}
+.wrapped-stage[data-wtheme="holo"] {
+  background: radial-gradient(circle at 15% 15%, rgba(240, 100, 35, 0.10), transparent 45%),
+              radial-gradient(circle at 85% 85%, rgba(199, 234, 47, 0.14), transparent 48%),
+              var(--paper-soft);
 }
 
 .w-seg-btn {
@@ -1695,7 +1711,8 @@ a {
 }
 
 .wrapped-slide-body {
-  min-height: 390px;
+  min-height: 410px;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1927,6 +1944,205 @@ a {
   object-fit: cover;
   border-radius: 9px;
   border: 1px solid var(--line);
+}
+
+/* Chapter 02: 12-Month Contact Sheet Reel & Seasons */
+.w-seasons-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.w-season-pill {
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.w-season-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.w-season-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.w-season-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #f06423;
+}
+
+.w-film-strip {
+  margin-top: 12px;
+  background: #191614;
+  border-radius: 16px;
+  padding: 16px 14px;
+  position: relative;
+  border: 2px solid #191614;
+}
+
+.w-film-strip::before,
+.w-film-strip::after {
+  content: "";
+  display: block;
+  height: 6px;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 253, 248, 0.48) 0 10px, transparent 10px 22px);
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+.w-film-strip::before {
+  margin-bottom: 11px;
+}
+
+.w-film-strip::after {
+  margin-top: 11px;
+}
+
+.w-reel-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.w-reel-frame {
+  background: #fffdf8;
+  border-radius: 9px;
+  padding: 5px 5px 7px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.w-reel-frame:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.w-reel-thumb {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  background: #2b2622;
+}
+
+.w-reel-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.w-reel-cnt {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(25, 22, 20, 0.84);
+  color: #fffdf8;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.w-reel-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #191614;
+}
+
+/* Weekly Rhythm Bars inside Heatmap chapter */
+.w-weekday-strip {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.w-wd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.w-wd-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+.w-wd-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.w-wd-track {
+  width: 100%;
+  height: 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.w-wd-fill {
+  width: 72%;
+  min-height: 4px;
+  border-radius: 5px 5px 2px 2px;
+  background: #d8cfc1;
+  transition: height 0.25s ease;
+}
+
+.w-wd-col.peak .w-wd-fill {
+  background: #f06423;
+}
+
+.w-wd-col.weekend .w-wd-fill {
+  background: #f59f00;
+}
+
+.w-wd-col.peak.weekend .w-wd-fill {
+  background: #f06423;
+}
+
+.w-wd-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.w-wd-col.peak .w-wd-lbl {
+  color: #b43e0d;
 }
 
 /* Chapter 03: 24h Radial Clock + Night Owl / Early Bird */
@@ -2325,35 +2541,227 @@ a {
   border-radius: 999px;
 }
 
-/* Chapter 08: Shareable Perforated Persona Ticket */
-.w-persona-ticket {
+/* Chapter 09: Real Color Aura, Trophy Shelf & Interactive Quiz */
+.w-aura-quiz-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
   margin-top: 12px;
-  background: linear-gradient(135deg, #fffdf8 0%, #f5efe2 100%);
+}
+
+.w-aura-panel,
+.w-quiz-panel {
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.w-aura-hero {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.w-aura-orb {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  box-shadow: 0 10px 24px rgba(25, 22, 20, 0.14), inset 0 0 18px rgba(255, 255, 255, 0.42);
+  filter: saturate(1.55) brightness(1.08);
+  animation: auraBreath 6s ease-in-out infinite;
+}
+
+@keyframes auraBreath {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.04) rotate(8deg); }
+}
+
+.w-swatch-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.w-swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper-soft);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.w-swatch-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+}
+
+.w-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(25, 22, 20, 0.25);
+  flex-shrink: 0;
+}
+
+.w-awards-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.w-award-card {
+  background: var(--paper-soft);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.w-award-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.w-award-ico {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.w-quiz-card {
+  background: var(--paper-soft);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.w-quiz-q {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.w-quiz-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.w-quiz-opt {
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line-strong);
+  background: #fffdf8;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.w-quiz-opt:hover:not(:disabled) {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.w-quiz-opt.correct {
+  background: #2b8a3e;
+  color: #fffdf8;
+  border-color: #191614;
+}
+
+.w-quiz-opt.wrong {
+  background: #ffe3e3;
+  color: #c92a2a;
+  border-color: #c92a2a;
+}
+
+.w-quiz-opt.dimmed {
+  opacity: 0.52;
+}
+
+.w-quiz-reveal {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.38;
+  padding-top: 2px;
+}
+
+.w-quiz-score-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #191614;
+  color: #c9f269;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Chapter 10: 3D-Tilt Holographic Trading Card + 5-Axis RPG Radar */
+.w-collector-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  margin-top: 12px;
+  align-items: stretch;
+}
+
+.w-holo-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fffdf8 0%, #f5ede0 58%, #fbe5d4 100%);
   border: 2px solid var(--ink);
   border-radius: 20px;
-  padding: 20px 24px;
+  padding: 18px 20px;
   display: grid;
-  grid-template-columns: 185px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 18px;
   align-items: center;
-  position: relative;
+  box-shadow: 5px 5px 0 #191614;
+  transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.16s ease-out;
+  will-change: transform;
 }
 
-.w-persona-ticket::before,
-.w-persona-ticket::after {
-  content: "";
+.w-holo-sheen {
   position: absolute;
-  top: 50%;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--paper-soft);
-  border: 2px solid var(--ink);
-  transform: translateY(-50%);
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.34;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 35%), rgba(255, 255, 255, 0.92), rgba(255, 140, 85, 0.38) 32%, rgba(199, 234, 47, 0.32) 56%, transparent 78%);
 }
 
-.w-persona-ticket::before { left: -13px; }
-.w-persona-ticket::after { right: -13px; }
+.w-holo-foil-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #191614, #49392c);
+  color: #c9f269;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
 
 .w-persona-cover {
   width: 100%;
@@ -2363,22 +2771,90 @@ a {
   border: 2px solid var(--ink);
   box-shadow: 4px 4px 0 #f06423;
   cursor: pointer;
+  position: relative;
+  z-index: 1;
 }
 
 .w-persona-badges {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 14px 0;
+  gap: 7px;
+  margin: 12px 0;
 }
 
 .w-pbadge {
-  padding: 8px 11px;
+  padding: 7px 9px;
   border-radius: 10px;
-  background: var(--paper-soft);
+  background: rgba(255, 253, 248, 0.85);
   border: 1.5px solid var(--line-strong);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
+}
+
+.w-rpg-panel {
+  background: #191614;
+  color: #f5f3ec;
+  border-radius: 20px;
+  padding: 16px 18px;
+  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.w-rpg-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.w-rpg-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.w-rpg-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(245, 243, 236, 0.14);
+  overflow: hidden;
+}
+
+.w-rpg-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8c55, #c9f269);
+}
+
+.w-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.w-confetti-dot {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  animation: wConfettiFall 1.55s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+}
+
+@keyframes wConfettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(380px) rotate(360deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-aura-orb, .w-confetti-dot { animation: none !important; }
+  .w-holo-card { transform: none !important; }
 }
 
 /* Full Report ("All Chapters") layout */
@@ -2641,11 +3117,21 @@ a {
   .w-lens-grid,
   .w-gvc-grid,
   .w-scenes-layout,
-  .w-persona-ticket,
+  .w-aura-quiz-layout,
+  .w-collector-layout,
+  .w-holo-card,
   .analytics-grid {
     grid-template-columns: 1fr;
   }
+  .w-reel-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .w-seasons-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .w-twins-grid,
+  .w-awards-shelf,
+  .w-quiz-opts,
   .w-persona-badges {
     grid-template-columns: 1fr;
   }
@@ -2703,5 +3189,16 @@ a {
   }
   .selfie-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .w-reel-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .w-aura-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .w-rpg-row {
+    grid-template-columns: 92px 1fr 28px;
   }
 }

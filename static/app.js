@@ -20,6 +20,9 @@
     wrappedMode: "story",
     wrappedAutoplay: false,
     wrappedTimer: null,
+    wrappedVibeOn: false,
+    wrappedAudioCtx: null,
+    wrappedQuizAnswers: {},
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -913,15 +916,146 @@
   }
 
   const WRAPPED_CHAPTERS = [
-    { id: "takeover", num: "01", label: "Takeover" },
-    { id: "heatmap", num: "02", label: "365-Day Heat" },
-    { id: "clock", num: "03", label: "Night & Dawn" },
-    { id: "lenses", num: "04", label: "Lens DNA" },
-    { id: "turf", num: "05", label: "Turf & Miles" },
-    { id: "gvc", num: "06", label: "Glamour vs Chaos" },
-    { id: "scenes", num: "07", label: "AI Scenes" },
-    { id: "persona", num: "08", label: "Persona Ticket" },
+    { id: "takeover", num: "01", label: "Takeover", theme: "espresso" },
+    { id: "reel", num: "02", label: "12-Month Reel", theme: "film" },
+    { id: "heatmap", num: "03", label: "365-Day Heat", theme: "ember" },
+    { id: "clock", num: "04", label: "Night & Dawn", theme: "midnight" },
+    { id: "lenses", num: "05", label: "Lens DNA", theme: "cyan" },
+    { id: "turf", num: "06", label: "Turf & Miles", theme: "sage" },
+    { id: "gvc", num: "07", label: "Glamour vs Chaos", theme: "flame" },
+    { id: "scenes", num: "08", label: "AI Scenes", theme: "violet" },
+    { id: "aura", num: "09", label: "Aura & Quiz", theme: "aura" },
+    { id: "persona", num: "10", label: "Collector Card", theme: "holo" },
   ];
+
+  function playWrappedChime(kind = "step") {
+    if (!state.wrappedVibeOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!state.wrappedAudioCtx) state.wrappedAudioCtx = new AC();
+      const ctx = state.wrappedAudioCtx;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const seqMap = {
+        step: [523.25, 659.25],
+        correct: [587.33, 783.99, 1046.5],
+        wrong: [329.63, 261.63],
+        finale: [523.25, 659.25, 783.99, 1046.5],
+      };
+      const notes = seqMap[kind] || seqMap.step;
+      const now = ctx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = kind === "wrong" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.065);
+        gain.gain.setValueAtTime(0.001, now + i * 0.065);
+        gain.gain.exponentialRampToValueAtTime(0.055, now + i * 0.065 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.065 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.065);
+        osc.stop(now + i * 0.065 + 0.26);
+      });
+    } catch {}
+  }
+
+  function buildWeekdayBarsHtml(cal) {
+    const counts = cal?.weekday_counts || [0, 0, 0, 0, 0, 0, 0];
+    const labels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+    const maxC = Math.max(1, ...counts);
+    const peakIdx = counts.indexOf(Math.max(...counts));
+    return `
+      <div class="w-weekday-strip">
+        <div class="w-wd-head">
+          <span>WEEKLY RHYTHM · Peak: <strong style="color:#b43e0d;">${escapeHtml(cal?.peak_weekday || "Saturday")}</strong></span>
+          <span>Weekend Share: <strong>${cal?.weekend_pct ?? 0}%</strong></span>
+        </div>
+        <div class="w-wd-bars">
+          ${counts
+            .map((cnt, idx) => {
+              const hPct = Math.max(10, Math.round((cnt / maxC) * 100));
+              const cls = [idx === peakIdx ? "peak" : "", idx >= 5 ? "weekend" : ""].filter(Boolean).join(" ");
+              return `
+                <div class="w-wd-col ${cls}" title="${labels[idx]}: ${cnt.toLocaleString()} snaps">
+                  <div class="w-wd-track"><div class="w-wd-fill" style="height:${hPct}%"></div></div>
+                  <span class="w-wd-lbl">${labels[idx]}</span>
+                </div>`;
+            })
+            .join("")}
+        </div>
+      </div>`;
+  }
+
+  function buildRpgRadarSvg(rpgStats) {
+    const stats = (rpgStats && rpgStats.length === 5)
+      ? rpgStats
+      : [
+          { label: "Monopoly", value: 94 },
+          { label: "Zoomies", value: 90 },
+          { label: "Jet-Setter", value: 92 },
+          { label: "Bond", value: 91 },
+          { label: "Disguise", value: 95 },
+        ];
+    const cx = 120;
+    const cy = 114;
+    const rMax = 72;
+    const shortLabels = ["MONOPOLY", "ZOOMIES", "TRAVEL", "BOND", "DISGUISE"];
+    const rings = [0.4, 0.7, 1.0].map((frac) => {
+      const pts = stats.map((_, i) => {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        return `${(cx + Math.cos(a) * rMax * frac).toFixed(1)},${(cy + Math.sin(a) * rMax * frac).toFixed(1)}`;
+      });
+      return `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(245,243,236,0.16)" stroke-width="1"/>`;
+    });
+    const axes = stats.map((_, i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * rMax).toFixed(1)}" y2="${(cy + Math.sin(a) * rMax).toFixed(1)}" stroke="rgba(245,243,236,0.14)" stroke-width="1"/>`;
+    });
+    const dataPts = stats.map((st, i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      const frac = Math.max(0.25, Math.min(1, (st.value || 80) / 100));
+      return [cx + Math.cos(a) * rMax * frac, cy + Math.sin(a) * rMax * frac];
+    });
+    const polyStr = dataPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+    const dots = dataPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#c9f269" stroke="#191614" stroke-width="1.5"/>`);
+    const labels = stats.map((st, i) => {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      const lx = cx + Math.cos(a) * (rMax + 24);
+      const ly = cy + Math.sin(a) * (rMax + 20);
+      return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#d3c7b8">${shortLabels[i]} ${st.value}</text>`;
+    });
+    const ovr = Math.round(stats.reduce((s, r) => s + (r.value || 85), 0) / stats.length);
+    return `
+      <svg viewBox="0 0 240 225" style="width:100%; max-width:225px; margin:0 auto; display:block;" role="img" aria-label="Snowy 5-axis collector stats radar">
+        ${rings.join("")}${axes.join("")}
+        <polygon points="${polyStr}" fill="rgba(255,140,85,0.34)" stroke="#ff8c55" stroke-width="2.2"/>
+        ${dots.join("")}${labels.join("")}
+        <circle cx="${cx}" cy="${cy}" r="18" fill="#191614" stroke="#c9f269" stroke-width="1.5"/>
+        <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#c9f269">${ovr}</text>
+        <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#d3c7b8">OVR</text>
+      </svg>`;
+  }
+
+  function triggerWrappedConfetti() {
+    if (state.wrappedMode !== "story") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bodyEl = $("#wrapped-stage .wrapped-slide-body");
+    if (!bodyEl) return;
+    const layer = document.createElement("div");
+    layer.className = "w-confetti-layer";
+    const colors = ["#f06423", "#c9f269", "#5b3ce8", "#ffd166", "#ff6b9a"];
+    for (let i = 0; i < 22; i++) {
+      const dot = document.createElement("span");
+      dot.className = "w-confetti-dot";
+      dot.style.left = `${4 + (i * 4.3 + (i % 3) * 2) % 92}%`;
+      dot.style.background = colors[i % colors.length];
+      dot.style.animationDelay = `${(i % 6) * 0.06}s`;
+      layer.appendChild(dot);
+    }
+    bodyEl.appendChild(layer);
+    setTimeout(() => layer.remove(), 1850);
+  }
 
   function buildHeatmapSvg(cal) {
     const daysMap = cal?.days || {};
@@ -1041,9 +1175,10 @@
             </p>
             <div class="w-chip-row">
               <div class="w-dark-chip"><strong>${(t.photos || 0).toLocaleString()}</strong>Still Photos</div>
+              <div class="w-dark-chip"><strong>${escapeHtml(t.storage_gb || 0)} GB</strong>iCloud Rent-Free</div>
+              <div class="w-dark-chip"><strong>${(t.portrait_shots || 0).toLocaleString()}</strong>Portrait Depth</div>
               <div class="w-dark-chip"><strong>${(t.videos || 0).toLocaleString()}</strong>Videos (${escapeHtml(t.video_minutes)}m)</div>
               <div class="w-dark-chip"><strong>${(t.live_photos || 0).toLocaleString()}</strong>Live Photos</div>
-              <div class="w-dark-chip"><strong>${(t.favorites || 0).toLocaleString()}</strong>Hearted ★</div>
               <div class="w-dark-chip"><strong>${(t.yana_co_count || 0).toLocaleString()}</strong>Yana × Snowy</div>
             </div>
           </div>
@@ -1055,19 +1190,61 @@
               <text x="60" y="57" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
               <text x="60" y="73" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#d3c7b8">SNOWY SHARE</text>
             </svg>
-            <div style="font-size:12px; color:rgba(245,243,236,0.7); margin-top:6px;">
-              Longest single clip: <strong>${Math.round(t.longest_video_sec || 0)}s</strong> (${escapeHtml(t.longest_video_date || "")})
+            <div style="font-size:12px; color:rgba(245,243,236,0.72); margin-top:6px;">
+              ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip: <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
             </div>
           </div>
         </div>`;
     }
 
     if (idx === 1) {
+      const covers = cal.monthly_covers || [];
+      const seasons = cal.seasons || [];
+      return `
+        <div>
+          <div class="w-chapter-kicker">02 · 12-MONTH HIGHLIGHT REEL &amp; SEASONS</div>
+          <h3 class="w-slide-title">${covers.length} monthly cover stars across 4 seasons</h3>
+          <p class="w-slide-lead">One standout frame from every active month — tap any Polaroid to flip through the full-resolution contact sheet.</p>
+          <div class="w-seasons-bar">
+            ${seasons
+              .map(
+                (s) => `
+              <div class="w-season-pill">
+                <div class="w-season-top"><span>${s.emoji} ${escapeHtml(s.label)}</span><span style="font-family:var(--font-mono); color:#b43e0d;">${s.pct}%</span></div>
+                <div class="w-season-track"><div class="w-season-fill" style="width:${Math.max(5, s.pct || 0)}%"></div></div>
+                <div style="font-size:11px; color:var(--ink-muted);">${escapeHtml(s.months)} · <strong>${(s.count || 0).toLocaleString()}</strong> snaps</div>
+              </div>`
+              )
+              .join("")}
+          </div>
+          <div class="w-film-strip">
+            <div class="w-reel-grid wrapped-photo-group">
+              ${covers
+                .map(
+                  (m) => `
+                <div class="w-reel-frame" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
+                  <div class="w-reel-thumb">
+                    ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
+                    <span class="w-reel-cnt">${m.count}</span>
+                  </div>
+                  <div class="w-reel-cap">
+                    <span>${escapeHtml(m.short_label)}</span>
+                    <span style="opacity:0.62; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.place || "")}</span>
+                  </div>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    if (idx === 2) {
       const big = cal.biggest_day || {};
       const pm = cal.peak_month || {};
       return `
         <div>
-          <div class="w-chapter-kicker">02 · 365-DAY PRESENCE HEATMAP</div>
+          <div class="w-chapter-kicker">03 · 365-DAY PRESENCE &amp; WEEKLY RHYTHM</div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <h3 class="w-slide-title">On camera for <span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> days · Streak: ${cal.longest_streak || 0} days</h3>
             ${pm.label ? `<span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span>` : ""}
@@ -1088,6 +1265,7 @@
                   <span>More</span>
                 </div>
               </div>
+              ${buildWeekdayBarsHtml(cal)}
             </div>
             <div class="w-polaroid-feature wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}">
               ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
@@ -1098,12 +1276,12 @@
         </div>`;
     }
 
-    if (idx === 2) {
+    if (idx === 3) {
       const night = clk.night_owl;
       const early = clk.early_bird;
       return `
         <div>
-          <div class="w-chapter-kicker">03 · LATE-NIGHT &amp; EARLY-MORNING SECRETS</div>
+          <div class="w-chapter-kicker">04 · LATE-NIGHT &amp; EARLY-MORNING SECRETS</div>
           <h3 class="w-slide-title">Prime zoomies hit at ${escapeHtml(clk.peak_hour_label || "15:00")}, with rare midnight &amp; dawn cameos</h3>
           <div class="w-clock-layout">
             <div class="w-clock-svg-box">
@@ -1134,13 +1312,17 @@
         </div>`;
     }
 
-    if (idx === 3) {
+    if (idx === 4) {
       const lenses = d.lenses || [];
       const badgeMap = { main: "1X MAIN", front: "FRONT", ultrawide: "0.5X WIDE", tele: "TELE" };
+      const depthPct = Math.round(((t.portrait_shots || 0) / Math.max(1, t.photos || 1)) * 100);
       return `
         <div>
-          <div class="w-chapter-kicker">04 · CAMERA LENS DNA (REAL EXIF + SAMPLE FRAMES)</div>
-          <h3 class="w-slide-title">How Yana framed Snowy across ${escapeHtml(yrLabel)}</h3>
+          <div class="w-chapter-kicker">05 · CAMERA LENS DNA (REAL EXIF + SAMPLE FRAMES)</div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <h3 class="w-slide-title">How Yana framed Snowy across ${escapeHtml(yrLabel)}</h3>
+            <span class="w-peak-month-pill">✨ ${(t.portrait_shots || 0).toLocaleString()} Portrait Depth (${depthPct}%)</span>
+          </div>
           <p class="w-slide-lead">Every real camera frame carries its lens tag — tap any viewfinder shot to inspect full-screen.</p>
           <div class="w-lens-grid wrapped-photo-group">
             ${lenses
@@ -1167,14 +1349,14 @@
         </div>`;
     }
 
-    if (idx === 4) {
+    if (idx === 5) {
       const spots = turf.top_spots || [];
       const maxSpot = Math.max(1, ...spots.map((s) => s.photos || 0));
       const farKm = turf.furthest_trip?.km || 0;
       const farCode = (turf.cities || []).includes("Bangkok") ? "BKK" : "AWAY";
       return `
         <div>
-          <div class="w-chapter-kicker">05 · PASSPORT STAMPS &amp; TOP TURF</div>
+          <div class="w-chapter-kicker">06 · PASSPORT STAMPS &amp; TOP TURF</div>
           <h3 class="w-slide-title"><span data-countup="${turf.unique_spots || 0}">${turf.unique_spots || 0}</span> GPS spots unlocked · Furthest trip: <span data-countup="${farKm}">${farKm.toLocaleString()}</span> km away</h3>
           <div class="w-turf-layout">
             <div class="w-passport-panel">
@@ -1216,12 +1398,12 @@
         </div>`;
     }
 
-    if (idx === 5) {
+    if (idx === 6) {
       const glam = gvc.glamour || [];
       const chs = gvc.chaos || [];
       return `
         <div>
-          <div class="w-chapter-kicker">06 · COVER STAR VS. PURE CHAOS</div>
+          <div class="w-chapter-kicker">07 · COVER STAR VS. PURE CHAOS</div>
           <h3 class="w-slide-title">Two wolves inside every Australian Labradoodle</h3>
           <p class="w-slide-lead">Tap any frame to open the full-resolution gallery. Apple AI picked both Snowy's peak magazine frames and his blurriest sprints.</p>
           <div class="w-gvc-grid wrapped-photo-group">
@@ -1259,13 +1441,13 @@
         </div>`;
     }
 
-    if (idx === 6) {
+    if (idx === 7) {
       const tags = sc.tags || [];
       const crisis = sc.ai_identity_crisis || [];
       const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
       return `
         <div>
-          <div class="w-chapter-kicker">07 · APPLE VISION SCENE RECOGNITION</div>
+          <div class="w-chapter-kicker">08 · APPLE VISION SCENE RECOGNITION</div>
           <h3 class="w-slide-title">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Cozy Indoors</h3>
           <div class="w-env-split">
             <div class="w-env-bar">
@@ -1307,27 +1489,149 @@
         </div>`;
     }
 
+    if (idx === 8) {
+      const aura = d.aura || {};
+      const swatches = aura.swatches || [];
+      const awards = d.awards || [];
+      const quiz = d.quiz || [];
+      const c1 = swatches[0]?.hex || "#f06423";
+      const c2 = swatches[1]?.hex || "#c9b39f";
+      const c3 = swatches[2]?.hex || "#6d813c";
+      const c4 = swatches[3]?.hex || "#83b3e3";
+      const orbBg = `radial-gradient(circle at 30% 30%, ${c2}, transparent 60%), radial-gradient(circle at 72% 28%, ${c4}, transparent 58%), radial-gradient(circle at 55% 78%, ${c3}, transparent 62%), linear-gradient(135deg, ${c1}, ${c2})`;
+      let answeredCnt = 0;
+      let rightCnt = 0;
+      quiz.forEach((q, qIdx) => {
+        const key = `${state.wrappedYear}:${qIdx}`;
+        if (state.wrappedQuizAnswers[key] !== undefined) {
+          answeredCnt += 1;
+          if (state.wrappedQuizAnswers[key] === q.correct_idx) rightCnt += 1;
+        }
+      });
+      return `
+        <div>
+          <div class="w-chapter-kicker">09 · SNOWY COLOR AURA, AWARDS &amp; TRIVIA</div>
+          <h3 class="w-slide-title">His ${escapeHtml(yrLabel)} Pixel Palette &amp; Superlatives</h3>
+          <div class="w-aura-quiz-layout">
+            <div class="w-aura-panel">
+              <div class="w-aura-hero">
+                <div class="w-aura-orb" style="background:${orbBg};" aria-label="Snowy real pixel Aura Orb"></div>
+                <div>
+                  <div style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">REAL PIXEL AURA · CLICK ANY HEX TO COPY</div>
+                  <div style="font-size:13px; color:var(--ink-muted); margin-top:2px;">${escapeHtml(aura.tagline || "")}</div>
+                  <div class="w-swatch-list">
+                    ${swatches
+                      .map(
+                        (sw) => `
+                      <button class="w-swatch-chip" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)}">
+                        <span class="w-swatch-dot" style="background:${escapeHtml(sw.hex)};"></span>
+                        <span>${escapeHtml(sw.name)}</span>
+                        <span style="font-family:var(--font-mono); opacity:0.65;">${escapeHtml(sw.hex)}</span>
+                      </button>`
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-top:2px;">🏆 EARNED ${escapeHtml(yrLabel)} TROPHIES</div>
+              <div class="w-awards-shelf">
+                ${awards
+                  .map(
+                    (aw) => `
+                  <div class="w-award-card">
+                    <span class="w-award-ico">${aw.icon}</span>
+                    <div>
+                      <div style="font-size:12px; font-weight:800;">${escapeHtml(aw.title)} · <span style="color:#b43e0d;">${escapeHtml(aw.stat)}</span></div>
+                      <div style="font-size:11px; color:var(--ink-muted);">${escapeHtml(aw.detail)}</div>
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+            <div class="w-quiz-panel">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#b43e0d;">🧠 TEST YANA'S MEMORY</span>
+                <span class="w-quiz-score-pill" id="w-quiz-score">${rightCnt} / ${quiz.length} ${answeredCnt === quiz.length ? (rightCnt === quiz.length ? "· PAW-FECT!" : "· DONE") : "SCORE"}</span>
+              </div>
+              ${quiz
+                .map((q, qIdx) => {
+                  const key = `${state.wrappedYear}:${qIdx}`;
+                  const picked = state.wrappedQuizAnswers[key];
+                  const answered = picked !== undefined;
+                  return `
+                  <div class="w-quiz-card">
+                    <div class="w-quiz-q">${qIdx + 1}. ${escapeHtml(q.q)}</div>
+                    <div class="w-quiz-opts">
+                      ${q.options
+                        .map((opt, oIdx) => {
+                          let cls = "w-quiz-opt";
+                          if (answered) {
+                            if (oIdx === q.correct_idx) cls += " correct";
+                            else if (oIdx === picked) cls += " wrong";
+                            else cls += " dimmed";
+                          }
+                          return `<button class="${cls}" data-qidx="${qIdx}" data-oidx="${oIdx}" type="button" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+                        })
+                        .join("")}
+                    </div>
+                    ${answered ? `<div class="w-quiz-reveal">${picked === q.correct_idx ? "✅ Spot on! " : "🐾 Actually: "}${escapeHtml(q.reveal)}</div>` : ""}
+                  </div>`;
+                })
+                .join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const rpg = d.rpg_stats || [];
+    const ovr = rpg.length ? Math.round(rpg.reduce((s, r) => s + (r.value || 85), 0) / rpg.length) : 94;
     return `
       <div>
-        <div class="w-chapter-kicker">08 · OFFICIAL YEAR-IN-REVIEW KEEPSAKE</div>
-        <h3 class="w-slide-title">Snowy's ${escapeHtml(yrLabel)} Persona Card</h3>
-        <div class="w-persona-ticket">
-          ${
-            per.cover_src
-              ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Cover Star")}"/>`
-              : ""
-          }
-          <div>
-            <div style="font-family:var(--font-mono); font-size:11px; color:#f06423; font-weight:700;">NO. ${escapeHtml(yrLabel.toUpperCase())}-0425-SNOWY · BORN APR 25, 2024 ♂</div>
-            <h4 style="margin:4px 0 8px; font-family:var(--font-display); font-size:clamp(22px, 2.8vw, 30px); line-height:1.12;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
-            <p style="margin:0; font-size:14px; color:var(--ink-muted); line-height:1.5;">${escapeHtml(per.subtitle || "")}</p>
-            <div class="w-persona-badges">
-              ${(per.badges || []).map((b) => `<div class="w-pbadge">${escapeHtml(b)}</div>`).join("")}
+        <div class="w-chapter-kicker">10 · OFFICIAL COLLECTOR CARD &amp; RPG STATS</div>
+        <h3 class="w-slide-title">Snowy's ${escapeHtml(yrLabel)} Holographic Keepsake</h3>
+        <div class="w-collector-layout">
+          <div class="w-holo-card" id="w-holo-card">
+            <span class="w-holo-sheen" aria-hidden="true"></span>
+            ${
+              per.cover_src
+                ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
+                : ""
+            }
+            <div style="position:relative; z-index:1;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+                <span class="w-holo-foil-bar">✦ SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
+                <span style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">#0425-SNOWY</span>
+              </div>
+              <h4 style="margin:2px 0 6px; font-family:var(--font-display); font-size:clamp(21px, 2.5vw, 27px); line-height:1.1;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
+              <p style="margin:0; font-size:13.5px; color:var(--ink-muted); line-height:1.48;">${escapeHtml(per.subtitle || "")}</p>
+              <div class="w-persona-badges">
+                ${(per.badges || []).map((b) => `<div class="w-pbadge">${escapeHtml(b)}</div>`).join("")}
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">⬇ Save Poster (PNG)</button>
+                <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy ${escapeHtml(yrLabel)} Summary</button>
+                <a href="#outings" class="btn btn-sm">Explore Full Journal →</a>
+              </div>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">⬇ Save Poster (PNG)</button>
-              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy ${escapeHtml(yrLabel)} Summary</button>
-              <a href="#outings" class="btn btn-sm">Explore Full Journal →</a>
+          </div>
+          <div class="w-rpg-panel">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">⚡ COLLECTOR RADAR</span>
+              <span style="font-family:var(--font-mono); font-size:10.5px; color:#c9f269;">SSR TIER</span>
+            </div>
+            ${buildRpgRadarSvg(rpg)}
+            <div class="w-rpg-rows">
+              ${rpg
+                .map(
+                  (r) => `
+                <div class="w-rpg-row" title="${escapeHtml(r.raw || "")}">
+                  <span style="font-weight:700;">${escapeHtml(r.label)}</span>
+                  <div class="w-rpg-track"><div class="w-rpg-fill" style="width:${r.value}%"></div></div>
+                  <strong style="font-family:var(--font-mono); color:#c9f269; text-align:right;">${r.value}</strong>
+                </div>`
+                )
+                .join("")}
             </div>
           </div>
         </div>
@@ -1441,41 +1745,61 @@
       } catch {}
     }
 
-    // 4 Stat Cards
+    // 4 Stat Cards + Real Aura Swatch Bar + OVR Rating
+    const rpg = d.rpg_stats || [];
+    const ovr = rpg.length ? Math.round(rpg.reduce((s, r) => s + (r.value || 88), 0) / rpg.length) : 94;
     const boxes = [
-      { k: "CAMERA ROLL SHARE", v: `${t.share_pct || 0}%`, sub: `${(t.snowy_total || 0).toLocaleString()} items` },
-      { k: "VIDEO RUNTIME", v: `${t.video_minutes || 0}m`, sub: `≈ ${t.movies_equiv || 0} movies` },
-      { k: "#1 NAMED TURF", v: per.top_spot || "Pudong Riverside", sub: `${d.turf?.unique_spots || 0} GPS spots` },
+      { k: "CAMERA ROLL SHARE", v: `${t.share_pct || 0}%`, sub: `${(t.snowy_total || 0).toLocaleString()} items · ${t.storage_gb || 0} GB iCloud` },
+      { k: "FILMOGRAPHY + RPG", v: `${t.video_minutes || 0}m · OVR ${ovr}`, sub: `≈ ${t.movies_equiv || 0} movies · ${(t.portrait_shots || 0).toLocaleString()} portrait` },
+      { k: "#1 NAMED TURF", v: per.top_spot || "Pudong Riverside", sub: `${d.turf?.unique_spots || 0} GPS spots · ${d.turf?.furthest_trip?.km || 0} km peak` },
       { k: "AI CONFUSION", v: d.scenes?.ai_identity_crisis?.[0]?.breed || "Bichon", sub: `${d.scenes?.ai_identity_crisis?.[0]?.count || 0}× mistagged` },
     ];
     boxes.forEach((b, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const bx = 78 + col * 472;
-      const by = 970 + row * 165;
+      const by = 955 + row * 155;
       ctx.fillStyle = "#fffdf8";
       ctx.beginPath();
-      ctx.roundRect(bx, by, 452, 145, 20);
+      ctx.roundRect(bx, by, 452, 138, 20);
       ctx.fill();
       ctx.strokeStyle = "#191614";
       ctx.lineWidth = 3;
       ctx.stroke();
 
       ctx.fillStyle = "#f06423";
-      ctx.font = "700 20px 'JetBrains Mono', monospace";
-      ctx.fillText(b.k, bx + 24, by + 40);
+      ctx.font = "700 19px 'JetBrains Mono', monospace";
+      ctx.fillText(b.k, bx + 24, by + 38);
       ctx.fillStyle = "#191614";
-      ctx.font = "700 40px 'Fredoka', sans-serif";
+      ctx.font = "700 37px 'Fredoka', sans-serif";
       const valTxt = String(b.v).length > 18 ? String(b.v).slice(0, 17) + "…" : String(b.v);
-      ctx.fillText(valTxt, bx + 24, by + 92);
+      ctx.fillText(valTxt, bx + 24, by + 88);
       ctx.fillStyle = "#6f655c";
-      ctx.font = "600 21px 'Nunito', sans-serif";
-      ctx.fillText(b.sub, bx + 24, by + 125);
+      ctx.font = "600 20px 'Nunito', sans-serif";
+      ctx.fillText(b.sub, bx + 24, by + 120);
     });
+
+    // Aura Color Swatch Strip along bottom of poster
+    const swatches = d.aura?.swatches || [];
+    if (swatches.length) {
+      ctx.fillStyle = "#191614";
+      ctx.font = "700 18px 'JetBrains Mono', monospace";
+      ctx.fillText("PIXEL AURA PALETTE", 78, 1300);
+      swatches.slice(0, 5).forEach((sw, i) => {
+        const sx = 320 + i * 138;
+        ctx.fillStyle = sw.hex || "#f06423";
+        ctx.beginPath();
+        ctx.roundRect(sx, 1276, 124, 34, 10);
+        ctx.fill();
+        ctx.strokeStyle = "#191614";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+    }
 
     ctx.fillStyle = "#6f655c";
     ctx.font = "700 21px 'JetBrains Mono', monospace";
-    ctx.fillText("yana108.github.io/snowy · READ-ONLY ICLOUD ARCHIVE", 78, 1362);
+    ctx.fillText("yana108.github.io/snowy · READ-ONLY ICLOUD ARCHIVE", 78, 1368);
 
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -1533,8 +1857,9 @@
 
     const idx = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide));
     state.wrappedSlide = idx;
+    const chTheme = WRAPPED_CHAPTERS[idx]?.theme || "espresso";
     stage.innerHTML = `
-      <div class="wrapped-stage">
+      <div class="wrapped-stage" data-wtheme="${escapeHtml(chTheme)}">
         <div class="wrapped-progress" role="tablist" aria-label="Chapter progress">
           ${WRAPPED_CHAPTERS.map(
             (ch, i) => `<button class="w-seg-btn ${i === idx ? `active${state.wrappedAutoplay ? " autoplay" : ""}` : i < idx ? "done" : ""}" data-wslide="${i}" type="button" title="${escapeHtml(ch.num + " " + ch.label)}"></button>`
@@ -1550,6 +1875,12 @@
         </div>
       </div>`;
     animateWrappedCounters();
+    if (idx === WRAPPED_CHAPTERS.length - 1) {
+      triggerWrappedConfetti();
+      playWrappedChime("finale");
+    } else if (state.wrappedAutoplay) {
+      playWrappedChime("step");
+    }
     scheduleWrappedAutoplay();
   }
 
@@ -1812,6 +2143,7 @@
           state.wrappedSlide = e.key === "ArrowLeft"
             ? Math.max(0, state.wrappedSlide - 1)
             : (state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length;
+          playWrappedChime("step");
           renderWrapped();
           return;
         }
@@ -1927,12 +2259,21 @@
       }
     });
 
+    $("#btn-wrapped-vibe")?.addEventListener("click", (e) => {
+      state.wrappedVibeOn = !state.wrappedVibeOn;
+      const btn = e.currentTarget;
+      btn.textContent = state.wrappedVibeOn ? "🎵 Vibe: On" : "🎵 Vibe: Off";
+      btn.setAttribute("aria-pressed", String(state.wrappedVibeOn));
+      if (state.wrappedVibeOn) playWrappedChime("finale");
+    });
+
     $("#wrapped-year-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
       stopWrappedAutoplay();
       state.wrappedYear = btn.dataset.wyear;
       state.wrappedSlide = 0;
+      playWrappedChime("step");
       renderWrapped();
     });
 
@@ -1953,6 +2294,7 @@
       if (!btn) return;
       stopWrappedAutoplay();
       state.wrappedSlide = Number(btn.dataset.wslide);
+      playWrappedChime("step");
       renderWrapped();
     });
 
@@ -1978,23 +2320,76 @@
       }
     });
 
+    $("#wrapped-stage")?.addEventListener("mousemove", (e) => {
+      const card = e.target.closest("#w-holo-card");
+      if (!card) {
+        const flat = $("#w-holo-card");
+        if (flat) {
+          flat.style.setProperty("--rx", "0deg");
+          flat.style.setProperty("--ry", "0deg");
+        }
+        return;
+      }
+      const rect = card.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty("--ry", `${(nx * 11).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${(-ny * 9).toFixed(2)}deg`);
+      card.style.setProperty("--mx", `${((nx + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
+    });
+    $("#wrapped-stage")?.addEventListener("mouseleave", () => {
+      const card = $("#w-holo-card");
+      if (card) {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      }
+    });
+
     $("#wrapped-stage")?.addEventListener("click", (e) => {
+      const copyHexBtn = e.target.closest("[data-copyhex]");
+      if (copyHexBtn) {
+        const hex = copyHexBtn.dataset.copyhex;
+        navigator.clipboard?.writeText(hex).then(
+          () => showToast(`Copied ${hex} swatch 🎨`),
+          () => showToast(`Swatch ${hex} 🎨`)
+        );
+        return;
+      }
+      const quizBtn = e.target.closest(".w-quiz-opt");
+      if (quizBtn && !quizBtn.disabled) {
+        const qIdx = Number(quizBtn.dataset.qidx);
+        const oIdx = Number(quizBtn.dataset.oidx);
+        const key = `${state.wrappedYear}:${qIdx}`;
+        if (state.wrappedQuizAnswers[key] === undefined) {
+          state.wrappedQuizAnswers[key] = oIdx;
+          const d = state.data.wrapped?.years?.[state.wrappedYear];
+          const isRight = d?.quiz?.[qIdx]?.correct_idx === oIdx;
+          playWrappedChime(isRight ? "correct" : "wrong");
+          renderWrapped();
+        }
+        return;
+      }
       const seg = e.target.closest("[data-wslide]");
       if (seg) {
         stopWrappedAutoplay();
         state.wrappedSlide = Number(seg.dataset.wslide);
+        playWrappedChime("step");
         renderWrapped();
         return;
       }
       if (e.target.closest("#btn-w-prev")) {
         stopWrappedAutoplay();
         state.wrappedSlide = Math.max(0, state.wrappedSlide - 1);
+        playWrappedChime("step");
         renderWrapped();
         return;
       }
       if (e.target.closest("#btn-w-next")) {
         stopWrappedAutoplay();
         state.wrappedSlide = state.wrappedSlide === WRAPPED_CHAPTERS.length - 1 ? 0 : state.wrappedSlide + 1;
+        playWrappedChime("step");
         renderWrapped();
         return;
       }

@@ -1,13 +1,15 @@
 {
   "default_year": "2026",
-  "generated_at": "2026-12-12 12:26",
+  "generated_at": "2026-12-13 00:30",
   "years": {
     "2026": {
       "label": "2026 Wrapped",
       "takeover": {
         "snowy_total": 3397,
-        "library_total": 13171,
-        "share_pct": 25.8,
+        "library_total": 13235,
+        "share_pct": 25.7,
+        "storage_gb": 23.8,
+        "portrait_shots": 1921,
         "yoy_growth_pct": 151,
         "yoy_multiplier": 2.5,
         "photos": 2899,
@@ -174,6 +176,149 @@
           "label": "June",
           "count": 831
         },
+        "weekday_counts": [
+          605,
+          434,
+          374,
+          404,
+          344,
+          621,
+          615
+        ],
+        "peak_weekday": "Saturday",
+        "weekend_pct": 36,
+        "seasons": [
+          {
+            "id": "spring",
+            "label": "Spring",
+            "months": "Mar–May",
+            "emoji": "🌸",
+            "count": 695,
+            "pct": 20
+          },
+          {
+            "id": "summer",
+            "label": "Summer",
+            "months": "Jun–Aug",
+            "emoji": "☀️",
+            "count": 1177,
+            "pct": 35
+          },
+          {
+            "id": "autumn",
+            "label": "Autumn",
+            "months": "Sep–Nov",
+            "emoji": "🍂",
+            "count": 948,
+            "pct": 28
+          },
+          {
+            "id": "winter",
+            "label": "Winter",
+            "months": "Dec–Feb",
+            "emoji": "❄️",
+            "count": 577,
+            "pct": 17
+          }
+        ],
+        "monthly_covers": [
+          {
+            "month": "2026-01",
+            "short_label": "JAN",
+            "count": 157,
+            "date": "2026-01-31",
+            "place": "Home",
+            "src": "/media/wrapped/month_2026_2026-01_43700.jpg"
+          },
+          {
+            "month": "2026-02",
+            "short_label": "FEB",
+            "count": 218,
+            "date": "2026-02-15",
+            "place": "Bangkok · Phloen Chit",
+            "src": "/media/wrapped/month_2026_2026-02_44496.jpg"
+          },
+          {
+            "month": "2026-03",
+            "short_label": "MAR",
+            "count": 251,
+            "date": "2026-03-31",
+            "place": "Jinyang",
+            "src": "/media/wrapped/month_2026_2026-03_48881.jpg"
+          },
+          {
+            "month": "2026-04",
+            "short_label": "APR",
+            "count": 248,
+            "date": "2026-04-10",
+            "place": "Home",
+            "src": "/media/wrapped/month_2026_2026-04_49316.jpg"
+          },
+          {
+            "month": "2026-05",
+            "short_label": "MAY",
+            "count": 196,
+            "date": "2026-05-01",
+            "place": "Yuedong Park",
+            "src": "/media/wrapped/month_2026_2026-05_50030.jpg"
+          },
+          {
+            "month": "2026-06",
+            "short_label": "JUN",
+            "count": 831,
+            "date": "2026-06-01",
+            "place": "Jinqiao / Biyun",
+            "src": "/media/wrapped/month_2026_2026-06_51678.jpg"
+          },
+          {
+            "month": "2026-07",
+            "short_label": "JUL",
+            "count": 9,
+            "date": "2026-07-01",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2026_2026-07_53821.jpg"
+          },
+          {
+            "month": "2026-08",
+            "short_label": "AUG",
+            "count": 337,
+            "date": "2026-08-06",
+            "place": "Jinqiao / Biyun",
+            "src": "/media/wrapped/month_2026_2026-08_54686.jpg"
+          },
+          {
+            "month": "2026-09",
+            "short_label": "SEP",
+            "count": 351,
+            "date": "2026-09-20",
+            "place": "Dong'an Greenway",
+            "src": "/media/wrapped/month_2026_2026-09_64825.jpg"
+          },
+          {
+            "month": "2026-10",
+            "short_label": "OCT",
+            "count": 321,
+            "date": "2026-10-09",
+            "place": "Home",
+            "src": "/media/wrapped/month_2026_2026-10_65963.jpg"
+          },
+          {
+            "month": "2026-11",
+            "short_label": "NOV",
+            "count": 276,
+            "date": "2026-11-21",
+            "place": "East Pudong · Jinqiao",
+            "src": "/media/wrapped/month_2026_2026-11_67327.jpg"
+          },
+          {
+            "month": "2026-12",
+            "short_label": "DEC",
+            "count": 202,
+            "date": "2026-12-03",
+            "place": "Pudong Riverside Trail",
+            "src": "/media/wrapped/month_2026_2026-12_68095.jpg"
+          }
+        ],
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
@@ -484,13 +629,137 @@
           }
         ]
       },
+      "aura": {
+        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Marshmallow Cloud",
+        "swatches": [
+          {
+            "hex": "#826B55",
+            "name": "Honeyed Caramel",
+            "pct": 35
+          },
+          {
+            "hex": "#C7B9AF",
+            "name": "Marshmallow Cloud",
+            "pct": 20
+          },
+          {
+            "hex": "#55513A",
+            "name": "Sunlit Meadow",
+            "pct": 18
+          },
+          {
+            "hex": "#9F9588",
+            "name": "Oatmeal Fluff",
+            "pct": 15
+          },
+          {
+            "hex": "#E3E3E4",
+            "name": "Warm Biscuit",
+            "pct": 13
+          }
+        ]
+      },
+      "awards": [
+        {
+          "icon": "☁️",
+          "title": "iCloud Rent-Free Landlord",
+          "stat": "23.8 GB",
+          "detail": "Original iCloud footage & stills starring Snowy"
+        },
+        {
+          "icon": "📸",
+          "title": "Saturday Paparazzi King",
+          "stat": "36% Weekend",
+          "detail": "Highest shoot volume hits on Saturdays"
+        },
+        {
+          "icon": "✈️",
+          "title": "Sky Miles VIP",
+          "stat": "2,888 km",
+          "detail": "Farthest pin: Bangkok · Phloen Chit across 2 cities"
+        },
+        {
+          "icon": "🫶",
+          "title": "Yana's #1 Co-Star",
+          "stat": "432 frames",
+          "detail": "Real human × Labradoodle twin appearances"
+        },
+        {
+          "icon": "🎞️",
+          "title": "Live Motion Machine",
+          "stat": "72% Live",
+          "detail": "2,430 Live Photos · 178m total video"
+        }
+      ],
+      "rpg_stats": [
+        {
+          "label": "Camera Monopoly",
+          "value": 96,
+          "raw": "25.7% share"
+        },
+        {
+          "label": "Zoomie Speed",
+          "value": 91,
+          "raw": "178m video"
+        },
+        {
+          "label": "Jet-Setter",
+          "value": 93,
+          "raw": "102 GPS spots"
+        },
+        {
+          "label": "Co-Star Bond",
+          "value": 91,
+          "raw": "432 w/ Yana"
+        },
+        {
+          "label": "Fluff Disguise",
+          "value": 97,
+          "raw": "321× Bichon"
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What slice of Yana's 2026 iCloud library belongs to Snowy?",
+          "options": [
+            "14.3%",
+            "25.7%",
+            "39.9%",
+            "53.3%"
+          ],
+          "correct_idx": 1,
+          "reveal": "25.7% (3,397 photos & videos, taking up 23.8 GB of iCloud)!"
+        },
+        {
+          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2026?",
+          "options": [
+            "Morkie",
+            "Havanese",
+            "Bichon",
+            "Schnoodle"
+          ],
+          "correct_idx": 2,
+          "reveal": "Bichon! Apple AI tagged our Australian Labradoodle as a Bichon 321 times."
+        },
+        {
+          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
+          "options": [
+            "Bangkok · Phloen Chit",
+            "Pudong Riverside Trail",
+            "East Pudong · Jinqiao",
+            "Jinqiao / Biyun"
+          ],
+          "correct_idx": 1,
+          "reveal": "Pudong Riverside Trail took #1 with 168 photos across 11 visit days!"
+        }
+      ],
       "persona": {
         "title": "Main-Character Fluffy Nomad",
-        "subtitle": "Claimed 25.8% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
+        "subtitle": "Claimed 25.7% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
         "top_spot": "Pudong Riverside Trail",
         "cover_src": "/media/wrapped/glamour_2026_1_51592.jpg",
         "badges": [
-          "📸 25.8% Camera Roll Share",
+          "📸 25.7% Camera Roll Share",
           "🎬 178 min Filmography",
           "🌿 #1 Turf: Pudong Riverside Trail",
           "🕵️ Mistaken for Bichon"
@@ -503,6 +772,8 @@
         "snowy_total": 1354,
         "library_total": 11184,
         "share_pct": 12.1,
+        "storage_gb": 6.6,
+        "portrait_shots": 742,
         "yoy_growth_pct": 791,
         "yoy_multiplier": 8.9,
         "photos": 1169,
@@ -623,6 +894,141 @@
           "label": "December",
           "count": 414
         },
+        "weekday_counts": [
+          49,
+          104,
+          102,
+          204,
+          229,
+          337,
+          329
+        ],
+        "peak_weekday": "Saturday",
+        "weekend_pct": 49,
+        "seasons": [
+          {
+            "id": "spring",
+            "label": "Spring",
+            "months": "Mar–May",
+            "emoji": "🌸",
+            "count": 40,
+            "pct": 3
+          },
+          {
+            "id": "summer",
+            "label": "Summer",
+            "months": "Jun–Aug",
+            "emoji": "☀️",
+            "count": 21,
+            "pct": 2
+          },
+          {
+            "id": "autumn",
+            "label": "Autumn",
+            "months": "Sep–Nov",
+            "emoji": "🍂",
+            "count": 828,
+            "pct": 61
+          },
+          {
+            "id": "winter",
+            "label": "Winter",
+            "months": "Dec–Feb",
+            "emoji": "❄️",
+            "count": 465,
+            "pct": 34
+          }
+        ],
+        "monthly_covers": [
+          {
+            "month": "2025-01",
+            "short_label": "JAN",
+            "count": 47,
+            "date": "2025-01-01",
+            "place": "Zhangjiabang Road",
+            "src": "/media/wrapped/month_2025_2025-01_12323.jpg"
+          },
+          {
+            "month": "2025-02",
+            "short_label": "FEB",
+            "count": 4,
+            "date": "2025-02-17",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2025_2025-02_10959.jpg"
+          },
+          {
+            "month": "2025-03",
+            "short_label": "MAR",
+            "count": 14,
+            "date": "2025-03-13",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2025_2025-03_10337.jpg"
+          },
+          {
+            "month": "2025-04",
+            "short_label": "APR",
+            "count": 4,
+            "date": "2025-04-14",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2025_2025-04_9900.jpg"
+          },
+          {
+            "month": "2025-05",
+            "short_label": "MAY",
+            "count": 22,
+            "date": "2025-05-24",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-05_8121.jpg"
+          },
+          {
+            "month": "2025-06",
+            "short_label": "JUN",
+            "count": 15,
+            "date": "2025-06-08",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-06_7785.jpg"
+          },
+          {
+            "month": "2025-08",
+            "short_label": "AUG",
+            "count": 6,
+            "date": "2025-08-06",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-08_6728.jpg"
+          },
+          {
+            "month": "2025-09",
+            "short_label": "SEP",
+            "count": 131,
+            "date": "2025-09-27",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-09_5856.jpg"
+          },
+          {
+            "month": "2025-10",
+            "short_label": "OCT",
+            "count": 368,
+            "date": "2025-10-09",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-10_5365.jpg"
+          },
+          {
+            "month": "2025-11",
+            "short_label": "NOV",
+            "count": 329,
+            "date": "2025-11-02",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-11_4716.jpg"
+          },
+          {
+            "month": "2025-12",
+            "short_label": "DEC",
+            "count": 414,
+            "date": "2025-12-28",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2025_2025-12_2259.jpg"
+          }
+        ],
         "biggest_day": {
           "date": "2025-12-06",
           "count": 74,
@@ -929,6 +1335,130 @@
           }
         ]
       },
+      "aura": {
+        "tagline": "Sampled directly from Snowy's favorite pixels: Riverside Meadow + Honeyed Caramel",
+        "swatches": [
+          {
+            "hex": "#6D813C",
+            "name": "Riverside Meadow",
+            "pct": 35
+          },
+          {
+            "hex": "#9F7D54",
+            "name": "Honeyed Caramel",
+            "pct": 28
+          },
+          {
+            "hex": "#83B3E3",
+            "name": "West Bund Dusk",
+            "pct": 15
+          },
+          {
+            "hex": "#821E28",
+            "name": "Caramel Biscuit",
+            "pct": 11
+          },
+          {
+            "hex": "#CB9936",
+            "name": "Golden Hour Walk",
+            "pct": 10
+          }
+        ]
+      },
+      "awards": [
+        {
+          "icon": "☁️",
+          "title": "iCloud Rent-Free Landlord",
+          "stat": "6.6 GB",
+          "detail": "Original iCloud footage & stills starring Snowy"
+        },
+        {
+          "icon": "📸",
+          "title": "Saturday Paparazzi King",
+          "stat": "49% Weekend",
+          "detail": "Highest shoot volume hits on Saturdays"
+        },
+        {
+          "icon": "✈️",
+          "title": "Sky Miles VIP",
+          "stat": "80 km",
+          "detail": "Farthest pin: Kimpton Bamboo Grove · Suzhou across 2 cities"
+        },
+        {
+          "icon": "🫶",
+          "title": "Yana's #1 Co-Star",
+          "stat": "368 frames",
+          "detail": "Real human × Labradoodle twin appearances"
+        },
+        {
+          "icon": "🎞️",
+          "title": "Live Motion Machine",
+          "stat": "72% Live",
+          "detail": "970 Live Photos · 52m total video"
+        }
+      ],
+      "rpg_stats": [
+        {
+          "label": "Camera Monopoly",
+          "value": 82,
+          "raw": "12.1% share"
+        },
+        {
+          "label": "Zoomie Speed",
+          "value": 82,
+          "raw": "52m video"
+        },
+        {
+          "label": "Jet-Setter",
+          "value": 89,
+          "raw": "64 GPS spots"
+        },
+        {
+          "label": "Co-Star Bond",
+          "value": 90,
+          "raw": "368 w/ Yana"
+        },
+        {
+          "label": "Fluff Disguise",
+          "value": 86,
+          "raw": "119× Havanese"
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What slice of Yana's 2025 iCloud library belongs to Snowy?",
+          "options": [
+            "3.5%",
+            "12.1%",
+            "26.3%",
+            "39.7%"
+          ],
+          "correct_idx": 1,
+          "reveal": "12.1% (1,354 photos & videos, taking up 6.6 GB of iCloud)!"
+        },
+        {
+          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2025?",
+          "options": [
+            "Schnoodle",
+            "Bichon",
+            "Havanese",
+            "Morkie"
+          ],
+          "correct_idx": 2,
+          "reveal": "Havanese! Apple AI tagged our Australian Labradoodle as a Havanese 119 times."
+        },
+        {
+          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
+          "options": [
+            "Xuhui",
+            "South Shanghai Coast",
+            "Senlan Greenland",
+            "Yangjing Riverside"
+          ],
+          "correct_idx": 1,
+          "reveal": "South Shanghai Coast took #1 with 47 photos across 1 visit days!"
+        }
+      ],
       "persona": {
         "title": "Riverside Zoomie Rookie",
         "subtitle": "Claimed 12.1% of Yana's 2025 camera roll, clocked 0.9 hrs of video, and convinced Apple AI he was a Havanese 119 times.",
@@ -946,8 +1476,10 @@
       "label": "All-Time (2024–2026)",
       "takeover": {
         "snowy_total": 4903,
-        "library_total": 34754,
+        "library_total": 34818,
         "share_pct": 14.1,
+        "storage_gb": 31.7,
+        "portrait_shots": 2669,
         "yoy_growth_pct": null,
         "yoy_multiplier": null,
         "photos": 4176,
@@ -1130,6 +1662,149 @@
           "label": "June",
           "count": 831
         },
+        "weekday_counts": [
+          661,
+          565,
+          486,
+          639,
+          577,
+          972,
+          1003
+        ],
+        "peak_weekday": "Sunday",
+        "weekend_pct": 40,
+        "seasons": [
+          {
+            "id": "spring",
+            "label": "Spring",
+            "months": "Mar–May",
+            "emoji": "🌸",
+            "count": 735,
+            "pct": 15
+          },
+          {
+            "id": "summer",
+            "label": "Summer",
+            "months": "Jun–Aug",
+            "emoji": "☀️",
+            "count": 1222,
+            "pct": 25
+          },
+          {
+            "id": "autumn",
+            "label": "Autumn",
+            "months": "Sep–Nov",
+            "emoji": "🍂",
+            "count": 1783,
+            "pct": 36
+          },
+          {
+            "id": "winter",
+            "label": "Winter",
+            "months": "Dec–Feb",
+            "emoji": "❄️",
+            "count": 1163,
+            "pct": 24
+          }
+        ],
+        "monthly_covers": [
+          {
+            "month": "2026-01",
+            "short_label": "JAN '26",
+            "count": 157,
+            "date": "2026-01-31",
+            "place": "Home",
+            "src": "/media/wrapped/month_all_2026-01_43700.jpg"
+          },
+          {
+            "month": "2026-02",
+            "short_label": "FEB '26",
+            "count": 218,
+            "date": "2026-02-15",
+            "place": "Bangkok · Phloen Chit",
+            "src": "/media/wrapped/month_all_2026-02_44496.jpg"
+          },
+          {
+            "month": "2026-03",
+            "short_label": "MAR '26",
+            "count": 251,
+            "date": "2026-03-31",
+            "place": "Jinyang",
+            "src": "/media/wrapped/month_all_2026-03_48881.jpg"
+          },
+          {
+            "month": "2026-04",
+            "short_label": "APR '26",
+            "count": 248,
+            "date": "2026-04-10",
+            "place": "Home",
+            "src": "/media/wrapped/month_all_2026-04_49316.jpg"
+          },
+          {
+            "month": "2026-05",
+            "short_label": "MAY '26",
+            "count": 196,
+            "date": "2026-05-01",
+            "place": "Yuedong Park",
+            "src": "/media/wrapped/month_all_2026-05_50030.jpg"
+          },
+          {
+            "month": "2026-06",
+            "short_label": "JUN '26",
+            "count": 831,
+            "date": "2026-06-01",
+            "place": "Jinqiao / Biyun",
+            "src": "/media/wrapped/month_all_2026-06_51678.jpg"
+          },
+          {
+            "month": "2026-07",
+            "short_label": "JUL '26",
+            "count": 9,
+            "date": "2026-07-01",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_all_2026-07_53821.jpg"
+          },
+          {
+            "month": "2026-08",
+            "short_label": "AUG '26",
+            "count": 337,
+            "date": "2026-08-06",
+            "place": "Jinqiao / Biyun",
+            "src": "/media/wrapped/month_all_2026-08_54686.jpg"
+          },
+          {
+            "month": "2026-09",
+            "short_label": "SEP '26",
+            "count": 351,
+            "date": "2026-09-20",
+            "place": "Dong'an Greenway",
+            "src": "/media/wrapped/month_all_2026-09_64825.jpg"
+          },
+          {
+            "month": "2026-10",
+            "short_label": "OCT '26",
+            "count": 321,
+            "date": "2026-10-09",
+            "place": "Home",
+            "src": "/media/wrapped/month_all_2026-10_65963.jpg"
+          },
+          {
+            "month": "2026-11",
+            "short_label": "NOV '26",
+            "count": 276,
+            "date": "2026-11-21",
+            "place": "East Pudong · Jinqiao",
+            "src": "/media/wrapped/month_all_2026-11_67327.jpg"
+          },
+          {
+            "month": "2026-12",
+            "short_label": "DEC '26",
+            "count": 202,
+            "date": "2026-12-03",
+            "place": "Pudong Riverside Trail",
+            "src": "/media/wrapped/month_all_2026-12_68095.jpg"
+          }
+        ],
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
@@ -1503,6 +2178,130 @@
           }
         ]
       },
+      "aura": {
+        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Warm Biscuit",
+        "swatches": [
+          {
+            "hex": "#876A3F",
+            "name": "Honeyed Caramel",
+            "pct": 40
+          },
+          {
+            "hex": "#9A836D",
+            "name": "Warm Biscuit",
+            "pct": 22
+          },
+          {
+            "hex": "#C9B39F",
+            "name": "Golden Hour Walk",
+            "pct": 16
+          },
+          {
+            "hex": "#56513B",
+            "name": "Sunlit Meadow",
+            "pct": 13
+          },
+          {
+            "hex": "#E3E3E4",
+            "name": "Marshmallow Cloud",
+            "pct": 8
+          }
+        ]
+      },
+      "awards": [
+        {
+          "icon": "☁️",
+          "title": "iCloud Rent-Free Landlord",
+          "stat": "31.7 GB",
+          "detail": "Original iCloud footage & stills starring Snowy"
+        },
+        {
+          "icon": "📸",
+          "title": "Sunday Paparazzi King",
+          "stat": "40% Weekend",
+          "detail": "Highest shoot volume hits on Sundays"
+        },
+        {
+          "icon": "✈️",
+          "title": "Sky Miles VIP",
+          "stat": "2,888 km",
+          "detail": "Farthest pin: Bangkok · Phloen Chit across 5 cities"
+        },
+        {
+          "icon": "🫶",
+          "title": "Yana's #1 Co-Star",
+          "stat": "832 frames",
+          "detail": "Real human × Labradoodle twin appearances"
+        },
+        {
+          "icon": "🎞️",
+          "title": "Live Motion Machine",
+          "stat": "71% Live",
+          "detail": "3,487 Live Photos · 243m total video"
+        }
+      ],
+      "rpg_stats": [
+        {
+          "label": "Camera Monopoly",
+          "value": 84,
+          "raw": "14.1% share"
+        },
+        {
+          "label": "Zoomie Speed",
+          "value": 95,
+          "raw": "243m video"
+        },
+        {
+          "label": "Jet-Setter",
+          "value": 99,
+          "raw": "140 GPS spots"
+        },
+        {
+          "label": "Co-Star Bond",
+          "value": 99,
+          "raw": "832 w/ Yana"
+        },
+        {
+          "label": "Fluff Disguise",
+          "value": 99,
+          "raw": "438× Bichon"
+        }
+      ],
+      "quiz": [
+        {
+          "q": "What slice of Yana's 2024–2026 iCloud library belongs to Snowy?",
+          "options": [
+            "3.5%",
+            "14.1%",
+            "28.3%",
+            "41.7%"
+          ],
+          "correct_idx": 1,
+          "reveal": "14.1% (4,903 photos & videos, taking up 31.7 GB of iCloud)!"
+        },
+        {
+          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2024–2026?",
+          "options": [
+            "Morkie",
+            "Havanese",
+            "Bichon",
+            "Schnoodle"
+          ],
+          "correct_idx": 2,
+          "reveal": "Bichon! Apple AI tagged our Australian Labradoodle as a Bichon 438 times."
+        },
+        {
+          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
+          "options": [
+            "Bangkok · Phloen Chit",
+            "Pudong Riverside Trail",
+            "East Pudong · Jinqiao",
+            "Jinqiao / Biyun"
+          ],
+          "correct_idx": 1,
+          "reveal": "Pudong Riverside Trail took #1 with 173 photos across 13 visit days!"
+        }
+      ],
       "persona": {
         "title": "SF → LA ↔ Shanghai Legend",
         "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.0 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
