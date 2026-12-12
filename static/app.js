@@ -124,8 +124,20 @@
     // Prefer natural English place label when available, keeping names crisp
     const en = obj.en_place || obj.en || "";
     const zh = obj.zh_place || obj.zh || "";
+    if (en === "Unlocated Moment" || zh === "未记录定位") return "Cozy Snap";
     if (en && en !== "Field Note · Manual Log" && en !== "Chat Field Note") return en;
     return zh || "Out & About";
+  }
+
+  function jumpToJournalSearch(query) {
+    state.outingFilter = "all";
+    state.outingLimit = 12;
+    state.outingSearch = query;
+    const input = $("#outing-search");
+    if (input) input.value = query;
+    $$("#outing-filters .pill").forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
+    renderOutings();
+    $("#outings")?.scrollIntoView({ behavior: "smooth" });
   }
 
   let toastTimer = null;
@@ -293,29 +305,31 @@
       )
       .join("");
 
-    // Monthly rhythm bar chart
+    // Monthly rhythm bar chart (clickable to jump to month in Journal!)
     const series = stats.monthly_series || [];
     const maxCount = Math.max(1, ...series.map((s) => s.count));
     $("#rhythm-bars").innerHTML = series
       .map((s) => {
         const pct = Math.max(6, Math.round((s.count / maxCount) * 100));
-        return `<div class="rhythm-bar" style="height:${pct}%" title="${escapeHtml(s.month)}: ${s.count} snaps"></div>`;
+        return `<div class="rhythm-bar" data-jump-month="${escapeHtml(s.month)}" style="height:${pct}%" title="${escapeHtml(s.month)}: ${s.count} snaps — Click to view in Journal"></div>`;
       })
       .join("");
     if (series.length) {
       $("#rhythm-axis").innerHTML = `<span>${escapeHtml(series[0].month)}</span><span>${series.length} active months</span><span>${escapeHtml(series[series.length - 1].month)}</span>`;
     }
 
-    // Top 4 away-from-home spots summary
-    const topSpots = (stats.territory_spots || []).filter((s) => s.category !== "home").slice(0, 4);
+    // Top 4 named away-from-home spots summary (clickable to filter Journal)
+    const topSpots = (stats.territory_spots || [])
+      .filter((s) => s.category !== "home" && s.en !== "Shanghai Outing" && s.zh !== "上海外出散步")
+      .slice(0, 4);
     $("#rhythm-top-places").innerHTML = `
-      <div class="section-kicker" style="margin-bottom:2px;">TOP HANGOUT SPOTS</div>
+      <div class="section-kicker" style="margin-bottom:2px;">TOP HANGOUT SPOTS · CLICK TO FILTER</div>
       ${topSpots
         .map(
           (s) => `
-        <div class="rhythm-place-row">
+        <div class="rhythm-place-row clickable" data-jump-place="${escapeHtml(displayPlace(s))}" role="button" tabindex="0">
           <strong>${escapeHtml(displayPlace(s))}</strong>
-          <span>${s.visit_days}d · ${s.photo_count} snaps</span>
+          <span>${s.visit_days}d · ${s.photo_count} snaps →</span>
         </div>`
         )
         .join("")}
@@ -476,9 +490,47 @@
   }
 
   function renderOutings() {
+    const allEntries = getUnifiedJournalEntries();
+    const filterCounts = {
+      all: allEntries.length,
+      daily: allEntries.filter((o) => o.is_daily || o.category === "home").length,
+      park: allEntries.filter((o) => o.category === "park").length,
+      travel: allEntries.filter((o) => o.category === "travel").length,
+      selfie: allEntries.filter((o) => o.has_selfie).length,
+      story: allEntries.filter((o) => Boolean(o.story)).length,
+    };
+    const pillLabels = {
+      all: "All",
+      daily: "🏠 Home & Daily",
+      park: "Parks & Lawns",
+      travel: "Trips",
+      selfie: "With Selfies",
+      story: "With Notes",
+    };
+    $$("#outing-filters .pill").forEach((btn) => {
+      const f = btn.dataset.filter;
+      if (pillLabels[f] != null) {
+        btn.innerHTML = `${pillLabels[f]} <span class="pill-cnt">${filterCounts[f] ?? 0}</span>`;
+      }
+    });
+
     const filtered = getFilteredOutings();
     const visible = filtered.slice(0, state.outingLimit);
     const grid = $("#outings-grid");
+
+    const activeBar = $("#outing-active-filter");
+    const qTrim = state.outingSearch.trim();
+    if (activeBar) {
+      if (qTrim) {
+        activeBar.style.display = "flex";
+        activeBar.innerHTML = `
+          <span>Showing <strong>${filtered.length}</strong> entries matching “<strong>${escapeHtml(qTrim)}</strong>”</span>
+          <button id="btn-clear-search" class="btn btn-sm btn-ghost" type="button">✕ Clear filter</button>
+        `;
+      } else {
+        activeBar.style.display = "none";
+      }
+    }
 
     if (!visible.length) {
       grid.innerHTML = `<div style="grid-column:1/-1; padding:34px; text-align:center; background:var(--paper-soft); border:1.5px dashed var(--line-strong); border-radius:16px; color:var(--ink-muted);">No entries match that filter yet — try switching tags or click "+ Add Story".</div>`;
@@ -508,14 +560,16 @@
         const gpsStr = !isHomeCard && o.lat && o.lon ? ` · ${o.lat.toFixed(3)}°N, ${o.lon.toFixed(3)}°E` : "";
         const placeTitle = isHomeCard ? "Home" : displayPlace(o);
         const photos = o.photos || [];
+        const extraPhotos = o.photo_count && o.photo_count > photos.length ? o.photo_count - photos.length : 0;
         const photosHtml = photos.length
           ? `<div class="outing-photos count-${Math.min(photos.length, 4)}">
               ${photos
-                .map((p) => {
+                .map((p, idx) => {
                   const picPlace = isHomeCard || isHomePhoto(p) ? "Home" : placeTitle;
+                  const moreBadge = extraPhotos > 0 && idx === photos.length - 1 ? `<span class="photo-more-badge">+${extraPhotos}</span>` : "";
                   return `
                 <button class="outing-photo-btn" type="button" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml(o.date + " " + (p.time || "") + " · " + picPlace)}">
-                  <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(picPlace)}" loading="lazy" />
+                  <img src="${escapeHtml(assetUrl(p.src))}" alt="${escapeHtml(picPlace)}" loading="lazy" />${moreBadge}
                 </button>`;
                 })
                 .join("")}
@@ -656,7 +710,7 @@
     const projY = (lat) => 328 - ((lat - minLat) / (maxLat - minLat)) * 290;
 
     if (!state.selectedSpot) {
-      state.selectedSpot = spots.find((s) => s.category !== "home") || spots[0];
+      state.selectedSpot = spots.find((s) => s.category !== "home" && s.en !== "Shanghai Outing" && s.zh !== "上海外出散步") || spots[0];
     }
 
     // Accurate WGS-84 Huangpu River path (Xuhui West Bund on west bank, Lujiazui/Biyun/Jinqiao on east bank)
@@ -746,11 +800,18 @@
         .map(
           (n) => `
           <g class="sh-spot" data-spot-idx="${n.idx}" style="cursor:pointer;">
-            ${n.isSel ? `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(n.r + 6).toFixed(1)}" fill="none" stroke="#191614" stroke-width="2" stroke-dasharray="4 3" />` : ""}
+            ${n.isSel ? `<circle class="sh-spot-pulse" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(n.r + 6).toFixed(1)}" fill="none" stroke="#191614" stroke-width="2" stroke-dasharray="4 3" />` : ""}
             <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${n.fill}" fill-opacity="0.88" stroke="#191614" stroke-width="${n.isSel ? 2.4 : 1.5}" />
           </g>`
         )
         .join("")}
+      <g transform="translate(14, 326)">
+        <rect x="0" y="0" width="212" height="24" rx="12" fill="rgba(251,248,241,0.94)" stroke="rgba(25,22,20,0.2)" />
+        <circle cx="16" cy="12" r="5" fill="#C7EA2F" stroke="#191614" stroke-width="1.3" />
+        <text x="26" y="15.5" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#191614">Park / Lawn</text>
+        <circle cx="118" cy="12" r="5" fill="#5B3CE8" stroke="#191614" stroke-width="1.3" />
+        <text x="128" y="15.5" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#191614">City Walk</text>
+      </g>
       ${labelTags
         .map(
           (t) => `
@@ -795,7 +856,7 @@
       </div>
       ${
         sp.category !== "home"
-          ? `<button class="btn btn-sm" id="btn-filter-spot" type="button">Filter Outings</button>`
+          ? `<button class="btn btn-sm" id="btn-filter-spot" type="button">View in Journal →</button>`
           : ""
       }
     `;
@@ -803,21 +864,34 @@
     const filterBtn = $("#btn-filter-spot");
     if (filterBtn) {
       filterBtn.addEventListener("click", () => {
-        state.outingFilter = "all";
-        state.outingSearch = spLabel;
-        $("#outing-search").value = spLabel;
-        $$("#outing-filters .pill").forEach((p) => p.classList.toggle("active", p.dataset.filter === "all"));
-        renderOutings();
-        $("#outings").scrollIntoView({ behavior: "smooth" });
+        jumpToJournalSearch(spLabel);
       });
     }
   }
 
   function renderSelfies() {
     const all = state.data.selfies || [];
+    const isOutdoorSelfie = (s) => {
+      const zh = s.zh_place || "";
+      const en = s.en_place || "";
+      return !zh.includes("家") && zh !== "Home" && en !== "Home" && zh !== "未记录定位" && en !== "Unlocated Moment";
+    };
+    const counts = {
+      all: all.length,
+      fav: all.filter((s) => s.fav).length,
+      outdoor: all.filter(isOutdoorSelfie).length,
+    };
+    const sLabels = { all: "All Picks", fav: "Favorites ★", outdoor: "Outdoors" };
+    $$("#selfie-filters .pill").forEach((btn) => {
+      const k = btn.dataset.sfilter;
+      if (sLabels[k]) {
+        btn.innerHTML = `${sLabels[k]} <span class="pill-cnt">${counts[k] ?? 0}</span>`;
+      }
+    });
+
     const list = all.filter((s) => {
       if (state.selfieFilter === "fav") return s.fav;
-      if (state.selfieFilter === "outdoor") return !s.zh_place.includes("家") && s.zh_place !== "未记录定位";
+      if (state.selfieFilter === "outdoor") return isOutdoorSelfie(s);
       return true;
     });
 
@@ -1606,6 +1680,26 @@
         return;
       }
 
+      const jumpMonth = e.target.closest("[data-jump-month]");
+      if (jumpMonth) {
+        jumpToJournalSearch(jumpMonth.dataset.jumpMonth || "");
+        return;
+      }
+
+      const jumpPlace = e.target.closest("[data-jump-place]");
+      if (jumpPlace) {
+        jumpToJournalSearch(jumpPlace.dataset.jumpPlace || "");
+        return;
+      }
+
+      if (e.target.closest("#btn-clear-search")) {
+        state.outingSearch = "";
+        const sInput = $("#outing-search");
+        if (sInput) sInput.value = "";
+        renderOutings();
+        return;
+      }
+
       const editBtn = e.target.closest(".btn-edit-story");
       if (editBtn) {
         const card = editBtn.closest(".outing-card");
@@ -1981,9 +2075,47 @@
     });
   }
 
+  function initNavigationPolish() {
+    const sections = ["arena", "archive", "outings", "territory", "selfies", "wrapped"]
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+    const navLinks = $$(".nav-links a[href^='#']");
+
+    if (sections.length && navLinks.length && "IntersectionObserver" in window) {
+      const ratios = new Map();
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const ent of entries) ratios.set(ent.target.id, ent.isIntersecting ? ent.intersectionRatio : 0);
+          let bestId = null;
+          let bestRatio = 0;
+          for (const [id, r] of ratios.entries()) {
+            if (r > bestRatio) {
+              bestRatio = r;
+              bestId = id;
+            }
+          }
+          if (bestId) {
+            navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${bestId}`));
+          }
+        },
+        { threshold: [0.15, 0.35, 0.6], rootMargin: "-70px 0px -35% 0px" }
+      );
+      sections.forEach((sec) => io.observe(sec));
+    }
+
+    const backBtn = $("#btn-back-top");
+    if (backBtn) {
+      const updateBack = () => backBtn.classList.toggle("show", window.scrollY > 560);
+      window.addEventListener("scroll", updateBack, { passive: true });
+      updateBack();
+      backBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    }
+  }
+
   async function boot() {
     initArena();
     bindGlobalEvents();
+    initNavigationPolish();
     try {
       if (IS_LOCAL_HOST) {
         try {
