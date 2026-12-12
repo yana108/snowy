@@ -37,6 +37,12 @@ SCENE_SKIP = {
     "Nose", "Mouth", "Ear", "Snout", "Fur", "Whiskers", "Eye", "Paw",
     "Carnivore", "Terrestrial Animal", "Companion Dog", "Sporting Dog",
     "Toy Dog", "Terrier", "Hound", "Spaniel", "Herding Dog", "Working Dog",
+    "Building", "Shrub", "Plant", "Fence", "Foliage", "Natural Environment",
+    "Door", "Chair", "Outdoor",
+}
+
+GENERIC_SPOT_SKIP = {
+    "Shanghai Outing", "上海外出散步", "上海日常探索", "Out & About", "Home",
 }
 
 # Fun breeds Vision AI confuses Snowy (Australian Labradoodle) for
@@ -112,7 +118,7 @@ def classify_lens(model):
     return "main"
 
 
-def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_asset):
+def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_asset, prev_total=None):
     if not assets:
         return None
 
@@ -157,6 +163,15 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         biggest_label = "Children's Day Shoot! 🎈"
     elif biggest_date.endswith("-04-25"):
         biggest_label = "Snowy's Birthday! 🎂"
+
+    peak_month_key, peak_month_cnt = month_counts.most_common(1)[0]
+    month_names = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    try:
+        pm_num = int(peak_month_key.split("-")[1])
+        peak_month_label = month_names[pm_num]
+    except Exception:
+        peak_month_label = peak_month_key
+    peak_month = {"month": peak_month_key, "label": peak_month_label, "count": peak_month_cnt}
 
     # Calendar heatmap days: for "all", show trailing 365 days ending at max_date
     if period_key == "all":
@@ -212,33 +227,56 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             }
             break
 
-    # Camera Lenses
+    # Camera Lenses + real per-lens sample photo
+    still_assets = [a for a in assets if a["kind"] == 0 and a["lens"]]
     lens_cnt = collections.Counter()
+    by_lens = collections.defaultdict(list)
     for a in assets:
         b = classify_lens(a["lens"])
         if b:
             lens_cnt[b] += 1
+            if a["kind"] == 0:
+                by_lens[b].append(a)
     lens_total = max(1, sum(lens_cnt.values()))
+    used_lens_pks = set()
     lens_meta = [
         ("main", "1x Main Cam", "Daily walk & portrait staple"),
         ("front", "Front Selfie", "Up-close boop & Yana co-star cam"),
         ("ultrawide", "0.5x Ultra-Wide", "Big-snoot comedic perspective"),
         ("tele", "Telephoto Zoom", "Long-range lawn zoomie stalker"),
     ]
-    lenses = [
-        {
+    lenses = []
+    for k, label, tagline in lens_meta:
+        cands = sorted(
+            by_lens[k],
+            key=lambda a: (1 if a["fav"] else 0, a["aes"], a["pk"]),
+            reverse=True,
+        )
+        sample_src = None
+        sample_date = ""
+        for a in cands:
+            if a["pk"] in used_lens_pks:
+                continue
+            src = export_still(a, f"lens_{period_key}_{k}_{a['pk']}.jpg", max_dim=720)
+            if src:
+                used_lens_pks.add(a["pk"])
+                sample_src = src
+                sample_date = a["date"]
+                break
+        lenses.append({
             "id": k,
             "label": label,
             "tagline": tagline,
             "count": lens_cnt[k],
             "pct": round(lens_cnt[k] / lens_total * 100.0, 1),
-        }
-        for k, label, tagline in lens_meta
-    ]
+            "sample_src": sample_src or "",
+            "sample_date": sample_date,
+        })
 
-    # Turf & Travel (strictly excluding Home GPS!)
+    # Turf & Travel (strictly excluding Home GPS and generic catch-all names!)
     spot_days = collections.defaultdict(set)
     spot_photos = collections.Counter()
+    all_spot_keys = set()
     cities_visited = collections.Counter()
     furthest = {"name": "Shanghai", "km": 0}
 
@@ -248,8 +286,10 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             cities_visited[city] += 1
         if cat == "home" or pl == "Home":
             continue
-        spot_days[pl].add(a["date"])
-        spot_photos[pl] += 1
+        all_spot_keys.add(pl)
+        if pl not in GENERIC_SPOT_SKIP:
+            spot_days[pl].add(a["date"])
+            spot_photos[pl] += 1
         if a["lat"] is not None and a["lon"] is not None and a["lat"] != -180.0:
             dkm = sync_snowy.haversine_km(SHANGHAI_CENTER[0], SHANGHAI_CENTER[1], a["lat"], a["lon"])
             if dkm < 20000 and dkm > furthest["km"]:
@@ -269,7 +309,6 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     ]
 
     # Glamour vs Chaos (Top 3 distinct-day best real camera photos vs Top 3 distinct-day wild blur/action shots)
-    still_assets = [a for a in assets if a["kind"] == 0 and a["lens"]]
     glamour_sorted = sorted(
         still_assets,
         key=lambda a: (a["aes"] + (0.14 if a["fav"] else 0.0), a["pk"]),
@@ -301,11 +340,20 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         if night_owl and a["date"] == night_owl["date"] and a["dt"].strftime("%H:%M") == night_owl["time"]:
             night_pk = a["pk"]
             break
+    # Prefer bright genuine motion-blur shots (sharp < 0.08 & aes >= 0.16), fallback to high fail/blur score
     chaos_cands = [
         a for a in still_assets
-        if not a["fav"] and a["date"] not in glamour_dates and a["pk"] != night_pk and (a["fail"] > 0.05 or a["sharp"] < 0.35)
+        if not a["fav"] and a["date"] not in glamour_dates and a["pk"] != night_pk and a["sharp"] < 0.08 and a["aes"] >= 0.16
     ]
-    chaos_cands.sort(key=lambda a: (a["fail"] * 1.4 + (1.0 - a["sharp"]) - a["aes"] * 0.3), reverse=True)
+    chaos_cands.sort(key=lambda a: (a["sharp"], -a["fail"], -a["aes"]))
+    if len(chaos_cands) < 3:
+        seen_pks = {a["pk"] for a in chaos_cands}
+        fallback = [
+            a for a in still_assets
+            if not a["fav"] and a["date"] not in glamour_dates and a["pk"] != night_pk and a["pk"] not in seen_pks and (a["fail"] > 0.05 or a["sharp"] < 0.35)
+        ]
+        fallback.sort(key=lambda a: (a["fail"] * 1.4 + (1.0 - a["sharp"]) - a["aes"] * 0.3), reverse=True)
+        chaos_cands.extend(fallback)
     chaos = []
     chaos_dates = set()
     chaos_captions = [
@@ -375,12 +423,17 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         f"clocked {round(video_min / 60, 1)} hrs of video, and convinced Apple AI he was a {top_breed} {ai_identity[0]['count'] if ai_identity else 0} times."
     )
 
+    yoy_growth_pct = round((total - prev_total) / prev_total * 100) if prev_total and prev_total > 0 else None
+    yoy_multiplier = round(total / prev_total, 1) if prev_total and prev_total > 0 else None
+
     return {
         "label": "All-Time (2024–2026)" if period_key == "all" else f"{period_key} Wrapped",
         "takeover": {
             "snowy_total": total,
             "library_total": lib_total,
             "share_pct": share_pct,
+            "yoy_growth_pct": yoy_growth_pct,
+            "yoy_multiplier": yoy_multiplier,
             "photos": photos_cnt,
             "videos": videos_cnt,
             "video_minutes": video_min,
@@ -396,6 +449,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "days": heatmap_days,
             "active_days": active_days,
             "longest_streak": streak,
+            "peak_month": peak_month,
             "biggest_day": {
                 "date": biggest_date,
                 "count": biggest_cnt,
@@ -415,7 +469,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         "turf": {
             "cities": cities_list,
             "city_count": len(cities_list),
-            "unique_spots": len(spot_photos),
+            "unique_spots": len(all_spot_keys),
             "furthest_trip": furthest,
             "top_spots": top_spots,
         },
@@ -574,9 +628,12 @@ def main():
         pconn.close()
 
     years_payload = {}
+    count_2025 = sum(1 for a in assets if a["year"] == "2025")
+    count_2024 = sum(1 for a in assets if a["year"] == "2024")
+    prev_map = {"2026": count_2025, "2025": count_2024, "all": None}
     for pk_key in ("2026", "2025", "all"):
         subset = assets if pk_key == "all" else [a for a in assets if a["year"] == pk_key]
-        res = compute_period(pk_key, subset, lib_totals[pk_key], yana_pks, scene_map, place_by_asset)
+        res = compute_period(pk_key, subset, lib_totals[pk_key], yana_pks, scene_map, place_by_asset, prev_total=prev_map[pk_key])
         if res:
             years_payload[pk_key] = res
 

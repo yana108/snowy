@@ -1,13 +1,15 @@
 {
   "default_year": "2026",
-  "generated_at": "2026-12-12 02:54",
+  "generated_at": "2026-12-12 12:26",
   "years": {
     "2026": {
       "label": "2026 Wrapped",
       "takeover": {
         "snowy_total": 3397,
-        "library_total": 13169,
+        "library_total": 13171,
         "share_pct": 25.8,
+        "yoy_growth_pct": 151,
+        "yoy_multiplier": 2.5,
         "photos": 2899,
         "videos": 498,
         "video_minutes": 177.8,
@@ -167,6 +169,11 @@
         },
         "active_days": 143,
         "longest_streak": 11,
+        "peak_month": {
+          "month": "2026-06",
+          "label": "June",
+          "count": 831
+        },
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
@@ -272,28 +279,36 @@
           "label": "1x Main Cam",
           "tagline": "Daily walk & portrait staple",
           "count": 2118,
-          "pct": 64.4
+          "pct": 64.4,
+          "sample_src": "/media/wrapped/lens_2026_main_51678.jpg",
+          "sample_date": "2026-06-01"
         },
         {
           "id": "front",
           "label": "Front Selfie",
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 842,
-          "pct": 25.6
+          "pct": 25.6,
+          "sample_src": "/media/wrapped/lens_2026_front_48999.jpg",
+          "sample_date": "2026-04-02"
         },
         {
           "id": "ultrawide",
           "label": "0.5x Ultra-Wide",
           "tagline": "Big-snoot comedic perspective",
           "count": 201,
-          "pct": 6.1
+          "pct": 6.1,
+          "sample_src": "/media/wrapped/lens_2026_ultrawide_1644.jpg",
+          "sample_date": "2026-01-14"
         },
         {
           "id": "tele",
           "label": "Telephoto Zoom",
           "tagline": "Long-range lawn zoomie stalker",
           "count": 128,
-          "pct": 3.9
+          "pct": 3.9,
+          "sample_src": "/media/wrapped/lens_2026_tele_51552.jpg",
+          "sample_date": "2026-06-01"
         }
       ],
       "turf": {
@@ -308,11 +323,6 @@
           "km": 2888
         },
         "top_spots": [
-          {
-            "name": "Shanghai Outing",
-            "days": 67,
-            "photos": 344
-          },
           {
             "name": "Pudong Riverside Trail",
             "days": 11,
@@ -337,6 +347,11 @@
             "name": "Jinyang",
             "days": 10,
             "photos": 82
+          },
+          {
+            "name": "Dong'an Greenway",
+            "days": 10,
+            "photos": 72
           }
         ]
       },
@@ -366,22 +381,22 @@
         ],
         "chaos": [
           {
-            "date": "2026-04-11",
-            "place": "Home",
+            "date": "2026-09-27",
+            "place": "Pudong Riverside Trail",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_2026_1_49345.jpg"
+            "src": "/media/wrapped/chaos_2026_1_65126.jpg"
           },
           {
-            "date": "2026-04-09",
-            "place": "Binjiang Skate Park",
+            "date": "2026-10-02",
+            "place": "Binjiang Avenue",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_2026_2_49272.jpg"
+            "src": "/media/wrapped/chaos_2026_2_65660.jpg"
           },
           {
-            "date": "2026-06-11",
-            "place": "Taipingqiao Park",
+            "date": "2026-04-01",
+            "place": "Home",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_2026_3_52565.jpg"
+            "src": "/media/wrapped/chaos_2026_3_48979.jpg"
           }
         ]
       },
@@ -389,14 +404,6 @@
         "outdoor_pct": 72,
         "indoor_pct": 28,
         "tags": [
-          {
-            "label": "Outdoor",
-            "count": 1224
-          },
-          {
-            "label": "Plant",
-            "count": 737
-          },
           {
             "label": "Grass",
             "count": 712
@@ -410,24 +417,12 @@
             "count": 593
           },
           {
-            "label": "Shrub",
-            "count": 414
-          },
-          {
             "label": "Leash",
             "count": 360
           },
           {
-            "label": "Building",
-            "count": 335
-          },
-          {
             "label": "Cloudy",
             "count": 248
-          },
-          {
-            "label": "Fence",
-            "count": 208
           },
           {
             "label": "Path",
@@ -444,6 +439,26 @@
           {
             "label": "Vehicle",
             "count": 138
+          },
+          {
+            "label": "Toy",
+            "count": 126
+          },
+          {
+            "label": "Pillow",
+            "count": 116
+          },
+          {
+            "label": "Lawn",
+            "count": 115
+          },
+          {
+            "label": "Automobile",
+            "count": 112
+          },
+          {
+            "label": "Skyscraper",
+            "count": 110
           }
         ],
         "ai_identity_crisis": [
@@ -472,12 +487,12 @@
       "persona": {
         "title": "Main-Character Fluffy Nomad",
         "subtitle": "Claimed 25.8% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
-        "top_spot": "Shanghai Outing",
+        "top_spot": "Pudong Riverside Trail",
         "cover_src": "/media/wrapped/glamour_2026_1_51592.jpg",
         "badges": [
           "📸 25.8% Camera Roll Share",
           "🎬 178 min Filmography",
-          "🌿 #1 Turf: Shanghai Outing",
+          "🌿 #1 Turf: Pudong Riverside Trail",
           "🕵️ Mistaken for Bichon"
         ]
       }
@@ -488,6 +503,8 @@
         "snowy_total": 1354,
         "library_total": 11184,
         "share_pct": 12.1,
+        "yoy_growth_pct": 791,
+        "yoy_multiplier": 8.9,
         "photos": 1169,
         "videos": 185,
         "video_minutes": 51.8,
@@ -601,6 +618,11 @@
         },
         "active_days": 97,
         "longest_streak": 10,
+        "peak_month": {
+          "month": "2025-12",
+          "label": "December",
+          "count": 414
+        },
         "biggest_day": {
           "date": "2025-12-06",
           "count": 74,
@@ -702,28 +724,36 @@
           "label": "1x Main Cam",
           "tagline": "Daily walk & portrait staple",
           "count": 796,
-          "pct": 61.3
+          "pct": 61.3,
+          "sample_src": "/media/wrapped/lens_2025_main_5856.jpg",
+          "sample_date": "2025-09-27"
         },
         {
           "id": "front",
           "label": "Front Selfie",
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 402,
-          "pct": 30.9
+          "pct": 30.9,
+          "sample_src": "/media/wrapped/lens_2025_front_8121.jpg",
+          "sample_date": "2025-05-24"
         },
         {
           "id": "ultrawide",
           "label": "0.5x Ultra-Wide",
           "tagline": "Big-snoot comedic perspective",
           "count": 68,
-          "pct": 5.2
+          "pct": 5.2,
+          "sample_src": "/media/wrapped/lens_2025_ultrawide_3161.jpg",
+          "sample_date": "2025-12-06"
         },
         {
           "id": "tele",
           "label": "Telephoto Zoom",
           "tagline": "Long-range lawn zoomie stalker",
           "count": 33,
-          "pct": 2.5
+          "pct": 2.5,
+          "sample_src": "/media/wrapped/lens_2025_tele_2259.jpg",
+          "sample_date": "2025-12-28"
         }
       ],
       "turf": {
@@ -738,11 +768,6 @@
           "km": 80
         },
         "top_spots": [
-          {
-            "name": "Shanghai Outing",
-            "days": 39,
-            "photos": 143
-          },
           {
             "name": "South Shanghai Coast",
             "days": 1,
@@ -767,6 +792,11 @@
             "name": "Gate M West Bund",
             "days": 4,
             "photos": 25
+          },
+          {
+            "name": "Kimpton Bamboo Grove · Suzhou",
+            "days": 2,
+            "photos": 23
           }
         ]
       },
@@ -796,22 +826,22 @@
         ],
         "chaos": [
           {
-            "date": "2025-10-10",
-            "place": "Home",
+            "date": "2025-11-01",
+            "place": "Xuhui",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_2025_1_5209.jpg"
+            "src": "/media/wrapped/chaos_2025_1_4643.jpg"
           },
           {
-            "date": "2025-10-12",
-            "place": "Home",
+            "date": "2025-11-13",
+            "place": "Lujiazui Water Loop",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_2025_2_5190.jpg"
+            "src": "/media/wrapped/chaos_2025_2_3860.jpg"
           },
           {
-            "date": "2025-10-03",
+            "date": "2025-11-17",
             "place": "Home",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_2025_3_5467.jpg"
+            "src": "/media/wrapped/chaos_2025_3_3594.jpg"
           }
         ]
       },
@@ -819,14 +849,6 @@
         "outdoor_pct": 67,
         "indoor_pct": 33,
         "tags": [
-          {
-            "label": "Outdoor",
-            "count": 399
-          },
-          {
-            "label": "Plant",
-            "count": 269
-          },
           {
             "label": "Grass",
             "count": 257
@@ -840,24 +862,12 @@
             "count": 197
           },
           {
-            "label": "Shrub",
-            "count": 153
-          },
-          {
             "label": "Leash",
             "count": 147
           },
           {
             "label": "Path",
             "count": 100
-          },
-          {
-            "label": "Building",
-            "count": 93
-          },
-          {
-            "label": "Fence",
-            "count": 90
           },
           {
             "label": "Pillow",
@@ -874,6 +884,26 @@
           {
             "label": "Lawn",
             "count": 63
+          },
+          {
+            "label": "Sofa",
+            "count": 57
+          },
+          {
+            "label": "Cloudy",
+            "count": 55
+          },
+          {
+            "label": "Toy",
+            "count": 49
+          },
+          {
+            "label": "Road",
+            "count": 49
+          },
+          {
+            "label": "Headgear",
+            "count": 44
           }
         ],
         "ai_identity_crisis": [
@@ -902,12 +932,12 @@
       "persona": {
         "title": "Riverside Zoomie Rookie",
         "subtitle": "Claimed 12.1% of Yana's 2025 camera roll, clocked 0.9 hrs of video, and convinced Apple AI he was a Havanese 119 times.",
-        "top_spot": "Shanghai Outing",
+        "top_spot": "South Shanghai Coast",
         "cover_src": "/media/wrapped/glamour_2025_1_2254.jpg",
         "badges": [
           "📸 12.1% Camera Roll Share",
           "🎬 52 min Filmography",
-          "🌿 #1 Turf: Shanghai Outing",
+          "🌿 #1 Turf: South Shanghai Coast",
           "🕵️ Mistaken for Havanese"
         ]
       }
@@ -916,8 +946,10 @@
       "label": "All-Time (2024–2026)",
       "takeover": {
         "snowy_total": 4903,
-        "library_total": 34752,
+        "library_total": 34754,
         "share_pct": 14.1,
+        "yoy_growth_pct": null,
+        "yoy_multiplier": null,
         "photos": 4176,
         "videos": 727,
         "video_minutes": 243.0,
@@ -1093,6 +1125,11 @@
         },
         "active_days": 263,
         "longest_streak": 13,
+        "peak_month": {
+          "month": "2026-06",
+          "label": "June",
+          "count": 831
+        },
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
@@ -1258,28 +1295,36 @@
           "label": "1x Main Cam",
           "tagline": "Daily walk & portrait staple",
           "count": 3026,
-          "pct": 63.9
+          "pct": 63.9,
+          "sample_src": "/media/wrapped/lens_all_main_5856.jpg",
+          "sample_date": "2025-09-27"
         },
         {
           "id": "front",
           "label": "Front Selfie",
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 1274,
-          "pct": 26.9
+          "pct": 26.9,
+          "sample_src": "/media/wrapped/lens_all_front_48999.jpg",
+          "sample_date": "2026-04-02"
         },
         {
           "id": "ultrawide",
           "label": "0.5x Ultra-Wide",
           "tagline": "Big-snoot comedic perspective",
           "count": 271,
-          "pct": 5.7
+          "pct": 5.7,
+          "sample_src": "/media/wrapped/lens_all_ultrawide_1644.jpg",
+          "sample_date": "2026-01-14"
         },
         {
           "id": "tele",
           "label": "Telephoto Zoom",
           "tagline": "Long-range lawn zoomie stalker",
           "count": 163,
-          "pct": 3.4
+          "pct": 3.4,
+          "sample_src": "/media/wrapped/lens_all_tele_2259.jpg",
+          "sample_date": "2025-12-28"
         }
       ],
       "turf": {
@@ -1297,11 +1342,6 @@
           "km": 2888
         },
         "top_spots": [
-          {
-            "name": "Shanghai Outing",
-            "days": 111,
-            "photos": 509
-          },
           {
             "name": "Pudong Riverside Trail",
             "days": 13,
@@ -1326,6 +1366,11 @@
             "name": "Dong'an Greenway",
             "days": 14,
             "photos": 92
+          },
+          {
+            "name": "Jinyang",
+            "days": 11,
+            "photos": 83
           }
         ]
       },
@@ -1355,22 +1400,22 @@
         ],
         "chaos": [
           {
-            "date": "2025-10-10",
-            "place": "Home",
+            "date": "2026-09-27",
+            "place": "Pudong Riverside Trail",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_all_1_5209.jpg"
+            "src": "/media/wrapped/chaos_all_1_65126.jpg"
           },
           {
-            "date": "2026-04-11",
-            "place": "Home",
+            "date": "2025-11-01",
+            "place": "Xuhui",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_all_2_49345.jpg"
+            "src": "/media/wrapped/chaos_all_2_4643.jpg"
           },
           {
-            "date": "2026-04-09",
-            "place": "Binjiang Skate Park",
+            "date": "2026-10-02",
+            "place": "Binjiang Avenue",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_all_3_49272.jpg"
+            "src": "/media/wrapped/chaos_all_3_65660.jpg"
           }
         ]
       },
@@ -1378,14 +1423,6 @@
         "outdoor_pct": 70,
         "indoor_pct": 30,
         "tags": [
-          {
-            "label": "Outdoor",
-            "count": 1663
-          },
-          {
-            "label": "Plant",
-            "count": 1054
-          },
           {
             "label": "Grass",
             "count": 999
@@ -1399,20 +1436,8 @@
             "count": 808
           },
           {
-            "label": "Shrub",
-            "count": 584
-          },
-          {
             "label": "Leash",
             "count": 516
-          },
-          {
-            "label": "Building",
-            "count": 432
-          },
-          {
-            "label": "Fence",
-            "count": 308
           },
           {
             "label": "Cloudy",
@@ -1433,6 +1458,26 @@
           {
             "label": "Lawn",
             "count": 199
+          },
+          {
+            "label": "Pillow",
+            "count": 198
+          },
+          {
+            "label": "Vehicle",
+            "count": 182
+          },
+          {
+            "label": "Toy",
+            "count": 180
+          },
+          {
+            "label": "Road",
+            "count": 158
+          },
+          {
+            "label": "Skyscraper",
+            "count": 147
           }
         ],
         "ai_identity_crisis": [
@@ -1461,12 +1506,12 @@
       "persona": {
         "title": "SF → LA ↔ Shanghai Legend",
         "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.0 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
-        "top_spot": "Shanghai Outing",
+        "top_spot": "Pudong Riverside Trail",
         "cover_src": "/media/wrapped/glamour_all_1_2254.jpg",
         "badges": [
           "📸 14.1% Camera Roll Share",
           "🎬 243 min Filmography",
-          "🌿 #1 Turf: Shanghai Outing",
+          "🌿 #1 Turf: Pudong Riverside Trail",
           "🕵️ Mistaken for Bichon"
         ]
       }

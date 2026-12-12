@@ -1560,6 +1560,8 @@ a {
   padding: 0;
   background: var(--paper-deep);
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
   transition: background 0.18s ease, transform 0.14s ease;
 }
 
@@ -1570,6 +1572,20 @@ a {
 .w-seg-btn.active {
   background: #f06423;
   transform: scaleY(1.25);
+}
+
+.w-seg-btn.active.autoplay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #191614;
+  transform-origin: left center;
+  animation: wAutoBar 6.5s linear forwards;
+}
+
+@keyframes wAutoBar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .wrapped-slide-body {
@@ -1625,7 +1641,9 @@ a {
 
 /* Chapter 01: Espresso Editorial Takeover */
 .w-takeover-card {
-  background: #191614;
+  background-color: #191614;
+  background-image: radial-gradient(rgba(245, 243, 236, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
   color: #f5f3ec;
   border-radius: 16px;
   padding: 24px 26px;
@@ -1633,6 +1651,22 @@ a {
   grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr);
   gap: 22px;
   align-items: center;
+}
+
+.w-yoy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(169, 227, 75, 0.18);
+  border: 1px solid rgba(169, 227, 75, 0.45);
+  color: #c9f269;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  vertical-align: middle;
 }
 
 .w-takeover-card .w-chapter-kicker {
@@ -1731,6 +1765,38 @@ a {
   border: 1px solid rgba(25, 22, 20, 0.1);
 }
 
+.w-heat-readout {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b43e0d;
+  min-height: 18px;
+}
+
+.w-heat-grid rect {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.w-heat-grid rect:hover {
+  stroke: #191614;
+  stroke-width: 1.4;
+}
+
+.w-peak-month-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(240, 100, 35, 0.11);
+  border: 1px solid rgba(240, 100, 35, 0.35);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #b43e0d;
+}
+
 .w-polaroid-feature {
   background: #fffdf8;
   border: 1.5px solid var(--ink);
@@ -1741,6 +1807,12 @@ a {
   flex-direction: column;
   gap: 7px;
   cursor: pointer;
+  transform: rotate(-1deg);
+  transition: transform 0.16s ease;
+}
+
+.w-polaroid-feature:hover {
+  transform: rotate(0deg) translateY(-2px);
 }
 
 .w-polaroid-feature img {
@@ -1761,11 +1833,25 @@ a {
 }
 
 .w-clock-svg-box {
-  background: var(--paper);
+  background: linear-gradient(155deg, #f3f1fb 0%, var(--paper) 55%, #fef2e8 100%);
   border: 1.5px solid var(--line-strong);
   border-radius: 16px;
   padding: 14px;
   text-align: center;
+}
+
+.w-clock-svg-box path[data-hour] {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.w-clock-readout {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  min-height: 18px;
 }
 
 .w-twins-grid {
@@ -1778,9 +1864,18 @@ a {
   background: var(--paper);
   border: 1.5px solid var(--ink);
   border-radius: 14px;
-  padding: 10px;
+  padding: 11px;
   cursor: pointer;
   transition: transform 0.15s ease;
+}
+
+.w-twin-card.night {
+  background: #1d1a2e;
+  color: #f5f3ec;
+}
+
+.w-twin-card.dawn {
+  background: #fff4ea;
 }
 
 .w-twin-card:hover {
@@ -1796,31 +1891,70 @@ a {
   margin-top: 7px;
 }
 
-/* Chapter 04: Camera Lenses */
-.w-lens-list {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  margin-top: 16px;
+/* Chapter 04: 2x2 Camera Viewfinder Lens DNA */
+.w-lens-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
 }
 
-.w-lens-row {
+.w-lens-card {
   background: var(--paper);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 14px;
-  padding: 11px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
 }
 
-.w-lens-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 6px;
+.w-viewfinder {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+  background: #191614;
+}
+
+.w-viewfinder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.18s ease;
+}
+
+.w-viewfinder:hover img {
+  transform: scale(1.05);
+}
+
+.w-vf-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(25, 22, 20, 0.84);
+  color: #ff8c55;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.w-vf-corners {
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px dashed rgba(255, 253, 248, 0.45);
+  border-radius: 6px;
 }
 
 .w-lens-bar-bg {
-  height: 11px;
+  height: 9px;
   border-radius: 999px;
   background: var(--paper-deep);
   overflow: hidden;
@@ -1833,16 +1967,16 @@ a {
   background: linear-gradient(90deg, #f06423, #f59f00);
 }
 
-/* Chapter 05: Turf & Travel */
+/* Chapter 05: Boarding Pass & Passport Turf */
 .w-turf-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 16px;
   margin-top: 14px;
 }
 
 .w-passport-panel {
-  background: var(--paper);
+  background: #fffdf8;
   border: 1.5px solid var(--ink);
   border-radius: 16px;
   padding: 16px;
@@ -1850,6 +1984,23 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
+}
+
+.w-boarding-route {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #191614;
+  color: #fffdf8;
+  font-family: var(--font-mono);
+}
+
+.w-boarding-arc {
+  flex: 1;
+  height: 22px;
 }
 
 .w-stamp-row {
@@ -1867,6 +2018,11 @@ a {
   font-size: 12px;
   font-weight: 700;
   color: #b43e0d;
+  transform: rotate(-2deg);
+}
+
+.w-passport-stamp:nth-child(even) {
+  transform: rotate(2deg);
 }
 
 .w-turf-ranks {
@@ -1926,8 +2082,28 @@ a {
   transition: transform 0.16s ease;
 }
 
+.w-gvc-col.chaos .w-gvc-shot:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.w-gvc-col.chaos .w-gvc-shot:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+
 .w-gvc-shot:hover img {
-  transform: scale(1.03);
+  transform: scale(1.04);
+}
+
+.w-gvc-badge {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(240, 100, 35, 0.13);
+  color: #b43e0d;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .w-gvc-meta {
@@ -1938,11 +2114,44 @@ a {
 }
 
 /* Chapter 07: Apple Vision AI Scenes + Identity Crisis */
+.w-env-split {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.w-env-bar {
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  display: flex;
+}
+
+.w-env-out {
+  background: #37b24d;
+  height: 100%;
+}
+
+.w-env-in {
+  background: #f59f00;
+  height: 100%;
+}
+
+.w-env-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .w-scenes-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   gap: 16px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .w-tag-cloud {
@@ -1985,25 +2194,60 @@ a {
 
 .w-breed-row {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 4px;
   font-size: 13px;
-  padding: 5px 0;
-  border-bottom: 1px dashed rgba(245, 243, 236, 0.15);
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(245, 243, 236, 0.14);
 }
 
-/* Chapter 08: Shareable Persona Ticket */
+.w-breed-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.w-breed-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(245, 243, 236, 0.12);
+  overflow: hidden;
+}
+
+.w-breed-bar > div {
+  height: 100%;
+  background: #ff8c55;
+  border-radius: 999px;
+}
+
+/* Chapter 08: Shareable Perforated Persona Ticket */
 .w-persona-ticket {
   margin-top: 12px;
   background: linear-gradient(135deg, #fffdf8 0%, #f5efe2 100%);
   border: 2px solid var(--ink);
   border-radius: 20px;
-  padding: 20px 22px;
+  padding: 20px 24px;
   display: grid;
   grid-template-columns: 185px minmax(0, 1fr);
   gap: 20px;
   align-items: center;
   position: relative;
 }
+
+.w-persona-ticket::before,
+.w-persona-ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper-soft);
+  border: 2px solid var(--ink);
+  transform: translateY(-50%);
+}
+
+.w-persona-ticket::before { left: -13px; }
+.w-persona-ticket::after { right: -13px; }
 
 .w-persona-cover {
   width: 100%;
@@ -2241,6 +2485,7 @@ a {
   .w-heat-layout,
   .w-clock-layout,
   .w-turf-layout,
+  .w-lens-grid,
   .w-gvc-grid,
   .w-scenes-layout,
   .w-persona-ticket,
