@@ -1156,44 +1156,72 @@
     const per = d.persona || {};
 
     if (idx === 0) {
-      const r = 46;
+      const r = 42;
       const circ = 2 * Math.PI * r;
       const dash = ((t.share_pct || 0) / 100) * circ;
       const yoyHtml = t.yoy_growth_pct != null
         ? `<span class="w-yoy-pill">📈 ${t.yoy_growth_pct >= 0 ? "+" : ""}${t.yoy_growth_pct}% vs prior year (${t.yoy_multiplier}×)</span>`
         : "";
+      const receiptRows = [
+        ["Still Photos", `${(t.photos || 0).toLocaleString()} shots`],
+        ["iCloud Rent-Free", `${escapeHtml(t.storage_gb || 0)} GB`],
+        ["Portrait Depth", `${(t.portrait_shots || 0).toLocaleString()} shots`],
+        ["Video Footage", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
+        ["Live Photos", `${(t.live_photos || 0).toLocaleString()} clips`],
+        ["Yana × Snowy", `${(t.yana_co_count || 0).toLocaleString()} frames`],
+      ];
       return `
-        <div class="w-takeover-card">
+        <div class="w-zine-cover">
           <div>
-            <div class="w-chapter-kicker">01 · CAMERA ROLL TAKEOVER (${escapeHtml(yrLabel)})</div>
-            <h3 class="w-slide-title" style="color:#fffdf8;">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
-            <div class="w-big-stat"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span>${yoyHtml}</div>
+            <div class="w-chapter-kicker">01 · CAMERA ROLL TAKEOVER · ISSUE ${escapeHtml(yrLabel)}</div>
+            <div class="w-cover-watermark"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span></div>
+            <h3 class="w-slide-title">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
             <p class="w-slide-lead">
               Out of <strong>${(t.library_total || 0).toLocaleString()}</strong> total items in Yana's ${escapeHtml(yrLabel)} iCloud library,
               <strong data-countup="${t.snowy_total || 0}">${(t.snowy_total || 0).toLocaleString()}</strong> starred Snowy — plus
               <strong>${escapeHtml(t.video_minutes)} minutes</strong> of video (≈ ${escapeHtml(t.movies_equiv)} feature films).
             </p>
-            <div class="w-chip-row">
-              <div class="w-dark-chip"><strong>${(t.photos || 0).toLocaleString()}</strong>Still Photos</div>
-              <div class="w-dark-chip"><strong>${escapeHtml(t.storage_gb || 0)} GB</strong>iCloud Rent-Free</div>
-              <div class="w-dark-chip"><strong>${(t.portrait_shots || 0).toLocaleString()}</strong>Portrait Depth</div>
-              <div class="w-dark-chip"><strong>${(t.videos || 0).toLocaleString()}</strong>Videos (${escapeHtml(t.video_minutes)}m)</div>
-              <div class="w-dark-chip"><strong>${(t.live_photos || 0).toLocaleString()}</strong>Live Photos</div>
-              <div class="w-dark-chip"><strong>${(t.yana_co_count || 0).toLocaleString()}</strong>Yana × Snowy</div>
+            <div class="w-cover-donut-row">
+              <svg viewBox="0 0 108 108" style="width:94px; height:94px; flex-shrink:0;" aria-hidden="true">
+                <circle cx="54" cy="54" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="11"/>
+                <circle cx="54" cy="54" r="${r}" fill="none" stroke="#ff8c55" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 54 54)"/>
+                <text x="54" y="51" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
+                <text x="54" y="65" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#d3c7b8">SHARE</text>
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:7px;">
+                ${yoyHtml}
+                <div style="font-size:12.5px; color:rgba(245,243,236,0.78);">
+                  ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="w-donut-wrap">
-            <svg viewBox="0 0 120 120" style="width:180px; height:180px;">
-              <circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="14"/>
-              <circle cx="60" cy="60" r="${r}" fill="none" stroke="#ff8c55" stroke-width="14" stroke-linecap="round"
-                stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/>
-              <text x="60" y="57" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
-              <text x="60" y="73" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#d3c7b8">SNOWY SHARE</text>
-            </svg>
-            <div style="font-size:12px; color:rgba(245,243,236,0.72); margin-top:6px;">
-              ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip: <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
+          <aside class="w-receipt-slip" aria-label="Snowy iCloud itemized audit receipt">
+            <div class="w-rcpt-head">
+              <div style="font-weight:700; font-size:13px; letter-spacing:0.06em;">SNOWY CAM STUDIO</div>
+              <div style="font-size:10px; opacity:0.68;">ICLOUD AUDIT · ${escapeHtml(yrLabel)} EDITION</div>
             </div>
-          </div>
+            ${receiptRows
+              .map(
+                ([lbl, val]) => `
+              <div class="w-rcpt-row">
+                <span>${lbl}</span>
+                <span class="w-rcpt-dots" aria-hidden="true"></span>
+                <strong>${val}</strong>
+              </div>`
+              )
+              .join("")}
+            <div class="w-rcpt-total">
+              <span>TOTAL SNOWY ASSETS</span>
+              <span>${(t.snowy_total || 0).toLocaleString()}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:9.5px; opacity:0.65; margin-top:4px;">
+              <span>HEARTED ITEMS: ★ ${(t.favorites || 0).toLocaleString()}</span>
+              <span>${escapeHtml(yrLabel)} ARCHIVE</span>
+            </div>
+            <div class="w-rcpt-barcode" aria-hidden="true"></div>
+          </aside>
         </div>`;
     }
 
@@ -1203,38 +1231,40 @@
       return `
         <div>
           <div class="w-chapter-kicker">02 · 12-MONTH HIGHLIGHT REEL &amp; SEASONS</div>
-          <h3 class="w-slide-title">${covers.length} monthly cover stars across 4 seasons</h3>
-          <p class="w-slide-lead">One standout frame from every active month — tap any Polaroid to flip through the full-resolution contact sheet.</p>
-          <div class="w-seasons-bar">
-            ${seasons
-              .map(
-                (s) => `
-              <div class="w-season-pill">
-                <div class="w-season-top"><span>${s.emoji} ${escapeHtml(s.label)}</span><span style="font-family:var(--font-mono); color:#b43e0d;">${s.pct}%</span></div>
-                <div class="w-season-track"><div class="w-season-fill" style="width:${Math.max(5, s.pct || 0)}%"></div></div>
-                <div style="font-size:11px; color:var(--ink-muted);">${escapeHtml(s.months)} · <strong>${(s.count || 0).toLocaleString()}</strong> snaps</div>
-              </div>`
-              )
-              .join("")}
-          </div>
-          <div class="w-film-strip">
-            <div class="w-reel-grid wrapped-photo-group">
-              ${covers
+          <h3 class="w-slide-title">${covers.length} monthly Polaroids across 4 seasons</h3>
+          <p class="w-slide-lead">Washi-taped standout frames from every active month — tap any Polaroid to flip through the full-resolution contact sheet.</p>
+          <div class="w-season-ribbon-wrap">
+            <div class="w-season-ribbon-bar" role="img" aria-label="Seasonal breakdown">
+              ${seasons
                 .map(
-                  (m) => `
-                <div class="w-reel-frame" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
-                  <div class="w-reel-thumb">
-                    ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
-                    <span class="w-reel-cnt">${m.count}</span>
-                  </div>
-                  <div class="w-reel-cap">
-                    <span>${escapeHtml(m.short_label)}</span>
-                    <span style="opacity:0.62; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.place || "")}</span>
-                  </div>
-                </div>`
+                  (s) => `<div class="w-season-seg ${escapeHtml(s.id || "spring")}" style="width:${Math.max(4, s.pct || 0)}%" title="${escapeHtml(s.label)}: ${s.pct}% (${s.count} snaps)"></div>`
                 )
                 .join("")}
             </div>
+            <div class="w-season-legend">
+              ${seasons
+                .map(
+                  (s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong style="font-family:var(--font-mono); color:#b43e0d;">${s.pct}%</strong> <span style="opacity:0.65; font-weight:600;">(${(s.count || 0).toLocaleString()})</span></span>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="w-pinboard-grid wrapped-photo-group">
+            ${covers
+              .map(
+                (m) => `
+              <div class="w-pinned-polaroid" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
+                <div class="w-reel-thumb">
+                  ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
+                  <span class="w-reel-cnt">${m.count}</span>
+                </div>
+                <div class="w-reel-cap">
+                  <span>${escapeHtml(m.short_label)}</span>
+                  <span style="opacity:0.62; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.place || "")}</span>
+                </div>
+              </div>`
+              )
+              .join("")}
           </div>
         </div>`;
     }
@@ -1244,14 +1274,16 @@
       const pm = cal.peak_month || {};
       return `
         <div>
-          <div class="w-chapter-kicker">03 · 365-DAY PRESENCE &amp; WEEKLY RHYTHM</div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <h3 class="w-slide-title">On camera for <span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> days · Streak: ${cal.longest_streak || 0} days</h3>
-            ${pm.label ? `<span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span>` : ""}
+          <div style="padding-left:0;">
+            <div class="w-chapter-kicker">03 · FIELD NOTEBOOK · 365-DAY PRESENCE</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <h3 class="w-slide-title">On camera for <span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> days · Streak: ${cal.longest_streak || 0}d</h3>
+              ${pm.label ? `<span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span>` : ""}
+            </div>
+            <p class="w-slide-lead">Peak shoot day was <strong>${escapeHtml(big.date || "")}</strong> (${escapeHtml(big.label || "")}) with <strong>${big.count || 0}</strong> captured moments.</p>
           </div>
-          <p class="w-slide-lead">Peak shoot day was <strong>${escapeHtml(big.date || "")}</strong> (${escapeHtml(big.label || "")}) with <strong>${big.count || 0}</strong> captured moments.</p>
-          <div class="w-heat-layout">
-            <div class="w-heat-box">
+          <div class="w-notebook-spread">
+            <div class="w-notebook-heat">
               <div class="w-heat-grid">${buildHeatmapSvg(cal)}</div>
               <div class="w-heat-legend">
                 <span class="w-heat-readout" id="w-heat-readout">Hover any square to inspect a day · ${escapeHtml(cal.label || "")}</span>
@@ -1267,7 +1299,7 @@
               </div>
               ${buildWeekdayBarsHtml(cal)}
             </div>
-            <div class="w-polaroid-feature wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}">
+            <div class="w-taped-polaroid wrapped-photo-group" ${big.src ? `data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}"` : ""}>
               ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700;">👑 BIGGEST DAY · ${escapeHtml(big.date || "")}</div>
               <strong style="font-size:14px;">${escapeHtml(big.label || "")} (${big.count || 0} snaps)</strong>
@@ -1281,70 +1313,93 @@
       const early = clk.early_bird;
       return `
         <div>
-          <div class="w-chapter-kicker">04 · LATE-NIGHT &amp; EARLY-MORNING SECRETS</div>
-          <h3 class="w-slide-title">Prime zoomies hit at ${escapeHtml(clk.peak_hour_label || "15:00")}, with rare midnight &amp; dawn cameos</h3>
-          <div class="w-clock-layout">
-            <div class="w-clock-svg-box">
+          <div class="w-sky-header">
+            <div class="w-chapter-kicker">04 · LATE-NIGHT TO DAWN · 24H HORIZON</div>
+            <h3 class="w-slide-title">Prime zoomies hit at ${escapeHtml(clk.peak_hour_label || "15:00")}</h3>
+          </div>
+          <div class="w-sky-stage wrapped-photo-group">
+            ${
+              night
+                ? `<div class="w-sky-photo night" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
+                    <div style="font-family:var(--font-mono); font-size:10.5px; color:#b197fc; font-weight:700;">🌙 LATEST NIGHT OWL · ${escapeHtml(night.time)}</div>
+                    <strong style="font-size:13.5px; color:#fffdf8; display:block; margin-top:2px;">${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong>
+                    <img src="${escapeHtml(assetUrl(night.src))}" alt="Late night Snowy" loading="lazy"/>
+                  </div>`
+                : `<div class="w-sky-photo night">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
+            }
+            <div class="w-sky-clock-float">
               ${buildClockSvg(clk)}
-              <div class="w-clock-readout" id="w-clock-readout">Peak: ${escapeHtml(clk.peak_hour_label || "")} · Hover spokes for hourly count</div>
+              <div class="w-clock-readout" id="w-clock-readout">Peak: ${escapeHtml(clk.peak_hour_label || "")} · Hover spokes</div>
             </div>
-            <div class="w-twins-grid wrapped-photo-group">
-              ${
-                night
-                  ? `<div class="w-twin-card night" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
-                      <div style="font-family:var(--font-mono); font-size:11px; color:#b197fc; font-weight:700;">🌙 LATEST NIGHT OWL · ${escapeHtml(night.time)}</div>
-                      <strong style="font-size:14px; color:#fffdf8;">${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong>
-                      <img src="${escapeHtml(assetUrl(night.src))}" alt="Late night Snowy" loading="lazy"/>
-                    </div>`
-                  : `<div class="w-twin-card">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
-              }
-              ${
-                early
-                  ? `<div class="w-twin-card dawn" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
-                      <div style="font-family:var(--font-mono); font-size:11px; color:#d9480f; font-weight:700;">☀️ EARLIEST MORNING · ${escapeHtml(early.time)}</div>
-                      <strong style="font-size:14px;">${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong>
-                      <img src="${escapeHtml(assetUrl(early.src))}" alt="Early morning Snowy" loading="lazy"/>
-                    </div>`
-                  : `<div class="w-twin-card">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
-              }
-            </div>
+            ${
+              early
+                ? `<div class="w-sky-photo dawn" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
+                    <div style="font-family:var(--font-mono); font-size:10.5px; color:#d9480f; font-weight:700;">☀️ EARLIEST MORNING · ${escapeHtml(early.time)}</div>
+                    <strong style="font-size:13.5px; display:block; margin-top:2px;">${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong>
+                    <img src="${escapeHtml(assetUrl(early.src))}" alt="Early morning Snowy" loading="lazy"/>
+                  </div>`
+                : `<div class="w-sky-photo dawn">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
+            }
           </div>
         </div>`;
     }
 
     if (idx === 4) {
-      const lenses = d.lenses || [];
+      const lenses = [...(d.lenses || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
       const badgeMap = { main: "1X MAIN", front: "FRONT", ultrawide: "0.5X WIDE", tele: "TELE" };
       const depthPct = Math.round(((t.portrait_shots || 0) / Math.max(1, t.photos || 1)) * 100);
+      const hero = lenses[0] || {};
+      const others = lenses.slice(1);
       return `
         <div>
-          <div class="w-chapter-kicker">05 · CAMERA LENS DNA (REAL EXIF + SAMPLE FRAMES)</div>
+          <div class="w-chapter-kicker">05 · DARKROOM LENS DNA (REAL EXIF + SAMPLE FRAMES)</div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <h3 class="w-slide-title">How Yana framed Snowy across ${escapeHtml(yrLabel)}</h3>
-            <span class="w-peak-month-pill">✨ ${(t.portrait_shots || 0).toLocaleString()} Portrait Depth (${depthPct}%)</span>
+            <span class="w-peak-month-pill" style="background:rgba(255,140,85,0.16); border-color:rgba(255,140,85,0.45); color:#ffab80;">✨ ${(t.portrait_shots || 0).toLocaleString()} Portrait Depth (${depthPct}%)</span>
           </div>
-          <p class="w-slide-lead">Every real camera frame carries its lens tag — tap any viewfinder shot to inspect full-screen.</p>
-          <div class="w-lens-grid wrapped-photo-group">
-            ${lenses
-              .map(
-                (l) => `
-              <div class="w-lens-card">
-                <div class="w-viewfinder" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
-                  ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" alt="${escapeHtml(l.label)} Snowy sample" loading="lazy"/>` : ""}
-                  <span class="w-vf-badge">${escapeHtml(badgeMap[l.id] || l.id.toUpperCase())}</span>
-                  <span class="w-vf-corners" aria-hidden="true"></span>
-                </div>
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                    <strong style="font-size:15px;">${escapeHtml(l.label)}</strong>
-                    <span style="font-family:var(--font-mono); font-size:13px; font-weight:700; color:#f06423;">${l.pct}%</span>
+          <p class="w-slide-lead">Top glass vs. supporting lenses — tap any rangefinder frame to inspect full-screen.</p>
+          <div class="w-darkroom-layout wrapped-photo-group">
+            ${
+              hero.label
+                ? `<div class="w-hero-finder">
+                    <div class="w-hero-vf-screen" ${hero.sample_src ? `data-lightbox="${escapeHtml(assetUrl(hero.sample_src))}" data-caption="${escapeHtml(hero.label + " sample · " + (hero.sample_date || ""))}"` : ""}>
+                      ${hero.sample_src ? `<img src="${escapeHtml(assetUrl(hero.sample_src))}" alt="${escapeHtml(hero.label)} Snowy sample" loading="lazy"/>` : ""}
+                      <span class="w-vf-badge">#1 · ${escapeHtml(badgeMap[hero.id] || hero.id.toUpperCase())}</span>
+                      <span class="w-vf-corners" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                        <strong style="font-size:18px; color:#fffdf8;">${escapeHtml(hero.label)}</strong>
+                        <span style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:#ff8c55;">${hero.pct}%</span>
+                      </div>
+                      <div style="font-size:12.5px; color:rgba(245,243,236,0.72); margin:3px 0 8px;">${escapeHtml(hero.tagline)} · <strong>${(hero.count || 0).toLocaleString()}</strong> shots</div>
+                      <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent;"><div class="w-lens-bar-fill" style="width:${Math.max(4, hero.pct || 0)}%"></div></div>
+                    </div>
+                  </div>`
+                : ""
+            }
+            <div class="w-optic-stack">
+              ${others
+                .map(
+                  (l) => `
+                <div class="w-optic-strip">
+                  <div class="w-viewfinder" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
+                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" alt="${escapeHtml(l.label)} Snowy sample" loading="lazy"/>` : ""}
+                    <span class="w-vf-badge">${escapeHtml(badgeMap[l.id] || l.id.toUpperCase())}</span>
+                    <span class="w-vf-corners" aria-hidden="true"></span>
                   </div>
-                  <div style="font-size:12px; color:var(--ink-muted); margin:2px 0 8px;">${escapeHtml(l.tagline)} · <strong>${(l.count || 0).toLocaleString()}</strong> shots</div>
-                  <div class="w-lens-bar-bg"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
-                </div>
-              </div>`
-              )
-              .join("")}
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                      <strong style="font-size:14.5px; color:#fffdf8;">${escapeHtml(l.label)}</strong>
+                      <span style="font-family:var(--font-mono); font-size:13px; font-weight:700; color:#ff8c55;">${l.pct}%</span>
+                    </div>
+                    <div style="font-size:12px; color:rgba(245,243,236,0.68); margin:2px 0 7px;">${escapeHtml(l.tagline)} · <strong>${(l.count || 0).toLocaleString()}</strong> shots</div>
+                    <div class="w-lens-bar-bg"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
+                  </div>
+                </div>`
+                )
+                .join("")}
+            </div>
           </div>
         </div>`;
     }
@@ -1356,30 +1411,48 @@
       const farCode = (turf.cities || []).includes("Bangkok") ? "BKK" : "AWAY";
       return `
         <div>
-          <div class="w-chapter-kicker">06 · PASSPORT STAMPS &amp; TOP TURF</div>
+          <div class="w-chapter-kicker">06 · BOARDING PASS &amp; PASSPORT STAMPS</div>
           <h3 class="w-slide-title"><span data-countup="${turf.unique_spots || 0}">${turf.unique_spots || 0}</span> GPS spots unlocked · Furthest trip: <span data-countup="${farKm}">${farKm.toLocaleString()}</span> km away</h3>
           <div class="w-turf-layout">
-            <div class="w-passport-panel">
-              <div class="w-boarding-route">
-                <div><div style="font-size:10px; opacity:0.65;">BASE</div><strong style="font-size:18px;">SHA</strong></div>
-                <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
-                  <path d="M 6 22 Q 80 0 154 22" fill="none" stroke="#ff8c55" stroke-width="2" stroke-dasharray="4 3"/>
-                  <text x="80" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8c55">✈ ${farKm.toLocaleString()} KM</text>
-                </svg>
-                <div style="text-align:right;"><div style="font-size:10px; opacity:0.65;">FARTHEST</div><strong style="font-size:18px;">${farCode}</strong></div>
-              </div>
+            <div class="w-boarding-pass">
               <div>
-                <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted); margin-bottom:8px;">CITIES STAMPED</div>
-                <div class="w-stamp-row">
-                  ${(turf.cities || []).map((c) => `<span class="w-passport-stamp">✈ ${escapeHtml(c)}</span>`).join("")}
+                <div class="w-bp-head">
+                  <span>✈ SNOWY AIRWAYS · BOARDING PASS</span>
+                  <span>SEAT 01A · PAW CLASS</span>
+                </div>
+                <div class="w-bp-body">
+                  <div class="w-boarding-route">
+                    <div><div style="font-size:10px; opacity:0.65;">BASE</div><strong style="font-size:22px;">SHA</strong></div>
+                    <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
+                      <path d="M 6 22 Q 80 0 154 22" fill="none" stroke="#ff8c55" stroke-width="2" stroke-dasharray="4 3"/>
+                      <text x="80" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8c55">✈ ${farKm.toLocaleString()} KM</text>
+                    </svg>
+                    <div style="text-align:right;"><div style="font-size:10px; opacity:0.65;">FARTHEST</div><strong style="font-size:22px;">${farCode}</strong></div>
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; font-family:var(--font-mono); font-size:11px;">
+                    <div><div style="opacity:0.55; font-size:9.5px;">PASSENGER</div><strong>SNOWY / M</strong></div>
+                    <div><div style="opacity:0.55; font-size:9.5px;">SPOTS</div><strong>${turf.unique_spots || 0} PINS</strong></div>
+                    <div><div style="opacity:0.55; font-size:9.5px;">CITIES</div><strong>${(turf.cities || []).length} STAMPED</strong></div>
+                  </div>
+                  <div style="font-size:12px; color:var(--ink-muted);">
+                    Farthest pin: <strong>${escapeHtml(turf.furthest_trip?.name || "")}</strong>. Home coordinates stay strictly private.
+                  </div>
                 </div>
               </div>
-              <div style="font-size:12px; color:var(--ink-muted);">
-                Farthest pin: <strong>${escapeHtml(turf.furthest_trip?.name || "")}</strong>. Home coordinates stay strictly private.
+              <div class="w-bp-tear">
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; font-weight:700; margin-bottom:5px;">
+                  <span>BOARDING STUB · ${escapeHtml(yrLabel)}</span>
+                  <span>DO NOT REMOVE COLLAR</span>
+                </div>
+                <div class="w-rcpt-barcode" style="margin-top:0; height:18px;" aria-hidden="true"></div>
               </div>
             </div>
-            <div class="w-turf-ranks">
-              <div style="font-family:var(--font-mono); font-size:11px; color:var(--ink-muted);">TOP NAMED OUTDOOR SPOTS (EXCL. HOME)</div>
+            <div class="w-visa-page">
+              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700;">CITIES VISITED &amp; IMMIGRATION INK</div>
+              <div class="w-stamp-row">
+                ${(turf.cities || []).map((c) => `<span class="w-passport-stamp">✈ ${escapeHtml(c)}</span>`).join("")}
+              </div>
+              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-top:6px;">TOP NAMED OUTDOOR SPOTS (EXCL. HOME)</div>
               ${spots
                 .map(
                   (sp, i) => `
@@ -1405,10 +1478,10 @@
         <div>
           <div class="w-chapter-kicker">07 · COVER STAR VS. PURE CHAOS</div>
           <h3 class="w-slide-title">Two wolves inside every Australian Labradoodle</h3>
-          <p class="w-slide-lead">Tap any frame to open the full-resolution gallery. Apple AI picked both Snowy's peak magazine frames and his blurriest sprints.</p>
-          <div class="w-gvc-grid wrapped-photo-group">
-            <div class="w-gvc-col">
-              <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#2b8a3e;">✨ COVER STAR TOP 3</div>
+          <p class="w-slide-lead">Studio gallery stillness vs. torn-scrapbook zoomies. Tap any print to inspect full-resolution.</p>
+          <div class="w-editorial-split wrapped-photo-group">
+            <div class="w-vogue-col">
+              <div class="w-vogue-masthead">VOGUE DOODLE · TOP 3</div>
               <div class="w-gvc-photos">
                 ${glam
                   .map(
@@ -1422,8 +1495,8 @@
                   .join("")}
               </div>
             </div>
-            <div class="w-gvc-col chaos">
-              <div style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#f06423;">💨 SHUTTER COULDN'T KEEP UP</div>
+            <div class="w-tabloid-col chaos">
+              <span class="w-tabloid-stamp">💨 SHUTTER COULDN'T KEEP UP</span>
               <div class="w-gvc-photos">
                 ${chs
                   .map(
@@ -1447,7 +1520,7 @@
       const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
       return `
         <div>
-          <div class="w-chapter-kicker">08 · APPLE VISION SCENE RECOGNITION</div>
+          <span class="w-manila-tab">📁 CASE FILE 08 · APPLE VISION AUDIT</span>
           <h3 class="w-slide-title">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Cozy Indoors</h3>
           <div class="w-env-split">
             <div class="w-env-bar">
@@ -1460,18 +1533,18 @@
             </div>
           </div>
           <div class="w-scenes-layout">
-            <div class="w-tag-cloud">
+            <div class="w-sticker-scatter">
               ${tags
                 .map((tg, i) => {
                   const sz = i < 3 ? 16 : i < 7 ? 14 : 12.5;
-                  return `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="font-size:${sz}px;">${escapeHtml(tg.label)} <span style="font-family:var(--font-mono); font-size:11px; opacity:0.7;">${tg.count}</span></span>`;
+                  return `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="font-size:${sz}px;">${escapeHtml(tg.label)} <span style="font-family:var(--font-mono); font-size:11px; opacity:0.75;">${tg.count}</span></span>`;
                 })
                 .join("")}
             </div>
-            <div class="w-crisis-box">
+            <div class="w-evidence-slip">
               <div>
-                <div style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">🕵️ AI IDENTITY CRISIS</div>
-                <strong style="font-size:17px; font-family:var(--font-display); display:block; margin-top:4px;">Breeds Apple Vision thought Snowy was:</strong>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">🕵️ AI IDENTITY CRISIS · EVIDENCE SLIP</div>
+                <strong style="font-size:17px; font-family:var(--font-display); display:block; margin-top:4px;">Breeds Apple Vision mistook Snowy for:</strong>
               </div>
               <div>
                 ${crisis
@@ -1510,48 +1583,47 @@
       });
       return `
         <div>
-          <div class="w-chapter-kicker">09 · SNOWY COLOR AURA, AWARDS &amp; TRIVIA</div>
-          <h3 class="w-slide-title">His ${escapeHtml(yrLabel)} Pixel Palette &amp; Superlatives</h3>
+          <div class="w-chapter-kicker">09 · PANTONE PALETTE, ENAMEL PINS &amp; PUNCH QUIZ</div>
+          <h3 class="w-slide-title">His ${escapeHtml(yrLabel)} Color Aura &amp; Superlatives</h3>
           <div class="w-aura-quiz-layout">
-            <div class="w-aura-panel">
+            <div style="display:flex; flex-direction:column; gap:14px;">
               <div class="w-aura-hero">
                 <div class="w-aura-orb" style="background:${orbBg};" aria-label="Snowy real pixel Aura Orb"></div>
                 <div>
-                  <div style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">REAL PIXEL AURA · CLICK ANY HEX TO COPY</div>
-                  <div style="font-size:13px; color:var(--ink-muted); margin-top:2px;">${escapeHtml(aura.tagline || "")}</div>
-                  <div class="w-swatch-list">
-                    ${swatches
-                      .map(
-                        (sw) => `
-                      <button class="w-swatch-chip" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)}">
-                        <span class="w-swatch-dot" style="background:${escapeHtml(sw.hex)};"></span>
-                        <span>${escapeHtml(sw.name)}</span>
-                        <span style="font-family:var(--font-mono); opacity:0.65;">${escapeHtml(sw.hex)}</span>
-                      </button>`
-                      )
-                      .join("")}
-                  </div>
+                  <div style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">REAL PIXEL AURA · TAP ANY PANTONE CARD TO COPY</div>
+                  <div style="font-size:13.5px; color:var(--ink-muted); margin-top:3px;">${escapeHtml(aura.tagline || "")}</div>
                 </div>
               </div>
-              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-top:2px;">🏆 EARNED ${escapeHtml(yrLabel)} TROPHIES</div>
-              <div class="w-awards-shelf">
-                ${awards
+              <div class="w-pantone-fan">
+                ${swatches
                   .map(
-                    (aw) => `
-                  <div class="w-award-card">
-                    <span class="w-award-ico">${aw.icon}</span>
-                    <div>
-                      <div style="font-size:12px; font-weight:800;">${escapeHtml(aw.title)} · <span style="color:#b43e0d;">${escapeHtml(aw.stat)}</span></div>
-                      <div style="font-size:11px; color:var(--ink-muted);">${escapeHtml(aw.detail)}</div>
-                    </div>
-                  </div>`
+                    (sw) => `
+                  <button class="w-pantone-card" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)}">
+                    <div class="w-pantone-chip" style="background:${escapeHtml(sw.hex)};"></div>
+                    <div style="font-size:10px; font-weight:800; color:#191614; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sw.name)}</div>
+                    <div style="font-family:var(--font-mono); font-size:9px; color:#6f655c;">${escapeHtml(sw.hex)}</div>
+                  </button>`
                   )
                   .join("")}
               </div>
+              <div>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-bottom:7px;">🏆 EARNED ${escapeHtml(yrLabel)} ENAMEL PINS</div>
+                <div class="w-pin-ribbon">
+                  ${awards
+                    .map(
+                      (aw) => `
+                    <div class="w-enamel-pin" title="${escapeHtml(aw.detail)}">
+                      <span>${aw.icon}</span>
+                      <span>${escapeHtml(aw.title)} · <strong style="color:#b43e0d;">${escapeHtml(aw.stat)}</strong></span>
+                    </div>`
+                    )
+                    .join("")}
+                </div>
+              </div>
             </div>
-            <div class="w-quiz-panel">
+            <div class="w-punch-quiz">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <span style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#b43e0d;">🧠 TEST YANA'S MEMORY</span>
+                <span style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#b43e0d;">🧠 PUNCH-CARD TRIVIA</span>
                 <span class="w-quiz-score-pill" id="w-quiz-score">${rightCnt} / ${quiz.length} ${answeredCnt === quiz.length ? (rightCnt === quiz.length ? "· PAW-FECT!" : "· DONE") : "SCORE"}</span>
               </div>
               ${quiz
@@ -1588,9 +1660,9 @@
     const ovr = rpg.length ? Math.round(rpg.reduce((s, r) => s + (r.value || 85), 0) / rpg.length) : 94;
     return `
       <div>
-        <div class="w-chapter-kicker">10 · OFFICIAL COLLECTOR CARD &amp; RPG STATS</div>
+        <div class="w-chapter-kicker">10 · PSA GRADED COLLECTOR SLAB &amp; RPG RADAR</div>
         <h3 class="w-slide-title">Snowy's ${escapeHtml(yrLabel)} Holographic Keepsake</h3>
-        <div class="w-collector-layout">
+        <div class="w-velvet-layout">
           <div class="w-holo-card" id="w-holo-card">
             <span class="w-holo-sheen" aria-hidden="true"></span>
             ${
@@ -1600,11 +1672,11 @@
             }
             <div style="position:relative; z-index:1;">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
-                <span class="w-holo-foil-bar">✦ SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
+                <span class="w-holo-foil-bar">✦ PSA 10 · SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
                 <span style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">#0425-SNOWY</span>
               </div>
-              <h4 style="margin:2px 0 6px; font-family:var(--font-display); font-size:clamp(21px, 2.5vw, 27px); line-height:1.1;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
-              <p style="margin:0; font-size:13.5px; color:var(--ink-muted); line-height:1.48;">${escapeHtml(per.subtitle || "")}</p>
+              <h4 style="margin:2px 0 6px; font-family:var(--font-display); font-size:clamp(21px, 2.5vw, 27px); line-height:1.1; color:#191614;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
+              <p style="margin:0; font-size:13.5px; color:#544b43; line-height:1.48;">${escapeHtml(per.subtitle || "")}</p>
               <div class="w-persona-badges">
                 ${(per.badges || []).map((b) => `<div class="w-pbadge">${escapeHtml(b)}</div>`).join("")}
               </div>
@@ -1615,7 +1687,7 @@
               </div>
             </div>
           </div>
-          <div class="w-rpg-panel">
+          <div class="w-velvet-radar">
             <div style="display:flex; align-items:center; justify-content:space-between;">
               <span style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">⚡ COLLECTOR RADAR</span>
               <span style="font-family:var(--font-mono); font-size:10.5px; color:#c9f269;">SSR TIER</span>
@@ -1849,7 +1921,7 @@
       stopWrappedAutoplay();
       stage.innerHTML = `
         <div class="wrapped-full-grid">
-          ${WRAPPED_CHAPTERS.map((_, i) => `<div class="w-full-block">${renderWrappedChapterHtml(i, d, yrLabel)}</div>`).join("")}
+          ${WRAPPED_CHAPTERS.map((ch, i) => `<div class="w-full-block" data-wtheme="${escapeHtml(ch.theme || "espresso")}">${renderWrappedChapterHtml(i, d, yrLabel)}</div>`).join("")}
         </div>`;
       animateWrappedCounters();
       return;

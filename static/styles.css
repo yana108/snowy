@@ -1641,38 +1641,156 @@ a {
   opacity: 0.72;
 }
 
-.wrapped-stage {
+.wrapped-stage,
+.w-full-block {
+  position: relative;
+  overflow: hidden;
   background: var(--paper-soft);
   border: 2px solid var(--ink);
   border-radius: 22px;
-  padding: 18px 22px 20px;
+  padding: 20px 24px 20px;
   box-shadow: 6px 6px 0 var(--ink);
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
+.w-full-block {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
 .wrapped-progress {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 6px;
+  position: relative;
+  z-index: 2;
 }
 
-.wrapped-stage[data-wtheme="film"] {
-  background: linear-gradient(180deg, #fffdf8 0%, #f7f1e4 100%);
+/* 10 Tactile Physical Spread Themes (shared across Story Deck & All Chapters!) */
+.wrapped-stage[data-wtheme="espresso"],
+.w-full-block[data-wtheme="espresso"] {
+  background-color: #181513;
+  background-image: radial-gradient(rgba(255, 140, 85, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: #f5f3ec;
 }
-.wrapped-stage[data-wtheme="midnight"] {
-  background: linear-gradient(170deg, #faf7ff 0%, #f2eefb 100%);
+
+.wrapped-stage[data-wtheme="film"],
+.w-full-block[data-wtheme="film"] {
+  background-color: #efe7d6;
+  background-image: repeating-linear-gradient(0deg, rgba(25, 22, 20, 0.025) 0 1px, transparent 1px 6px),
+                    repeating-linear-gradient(90deg, rgba(25, 22, 20, 0.025) 0 1px, transparent 1px 6px);
 }
-.wrapped-stage[data-wtheme="aura"] {
-  background: radial-gradient(circle at 18% 12%, rgba(240, 100, 35, 0.08), transparent 46%),
-              radial-gradient(circle at 86% 24%, rgba(131, 179, 227, 0.12), transparent 48%),
-              var(--paper-soft);
+
+.wrapped-stage[data-wtheme="ember"],
+.w-full-block[data-wtheme="ember"] {
+  background-color: #fcfaf4;
+  background-image:
+    linear-gradient(90deg, transparent 54px, rgba(214, 69, 54, 0.24) 54px 55.5px, transparent 55.5px),
+    linear-gradient(rgba(25, 22, 20, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(25, 22, 20, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
 }
-.wrapped-stage[data-wtheme="holo"] {
-  background: radial-gradient(circle at 15% 15%, rgba(240, 100, 35, 0.10), transparent 45%),
-              radial-gradient(circle at 85% 85%, rgba(199, 234, 47, 0.14), transparent 48%),
-              var(--paper-soft);
+
+.wrapped-stage[data-wtheme="midnight"],
+.w-full-block[data-wtheme="midnight"] {
+  background: linear-gradient(108deg, #161328 0%, #2c244f 34%, #8f779f 54%, #f8dec5 76%, #fff6ec 100%);
+}
+
+.wrapped-stage[data-wtheme="cyan"],
+.w-full-block[data-wtheme="cyan"] {
+  background-color: #191716;
+  background-image:
+    radial-gradient(circle at 82% 20%, rgba(255, 140, 85, 0.14), transparent 46%),
+    linear-gradient(rgba(245, 243, 236, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 243, 236, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  color: #f5f3ec;
+}
+
+.wrapped-stage[data-wtheme="sage"],
+.w-full-block[data-wtheme="sage"] {
+  background-color: #f4f1e6;
+  background-image: radial-gradient(rgba(47, 138, 62, 0.08) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}
+
+.wrapped-stage[data-wtheme="flame"],
+.w-full-block[data-wtheme="flame"] {
+  background: linear-gradient(180deg, #fffdf8 0%, #faf5ec 100%);
+}
+
+.wrapped-stage[data-wtheme="violet"],
+.w-full-block[data-wtheme="violet"] {
+  background-color: #f3e9d2;
+  background-image: radial-gradient(rgba(25, 22, 20, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.wrapped-stage[data-wtheme="aura"],
+.w-full-block[data-wtheme="aura"] {
+  background: radial-gradient(circle at 18% 18%, rgba(240, 100, 35, 0.13), transparent 48%),
+              radial-gradient(circle at 84% 26%, rgba(131, 179, 227, 0.16), transparent 50%),
+              radial-gradient(circle at 50% 90%, rgba(199, 234, 47, 0.12), transparent 48%),
+              #fbf8f1;
+}
+
+.wrapped-stage[data-wtheme="holo"],
+.w-full-block[data-wtheme="holo"] {
+  background-color: #141210;
+  background-image:
+    radial-gradient(circle at 30% 42%, rgba(255, 140, 85, 0.18), transparent 46%),
+    radial-gradient(circle at 76% 52%, rgba(199, 234, 47, 0.10), transparent 46%),
+    radial-gradient(rgba(255, 253, 248, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  color: #f5f3ec;
+}
+
+/* Automatic chrome contrast on dark spreads */
+[data-wtheme="espresso"] .w-seg-btn,
+[data-wtheme="cyan"] .w-seg-btn,
+[data-wtheme="holo"] .w-seg-btn {
+  background: rgba(245, 243, 236, 0.16);
+}
+[data-wtheme="espresso"] .w-seg-btn.done,
+[data-wtheme="cyan"] .w-seg-btn.done,
+[data-wtheme="holo"] .w-seg-btn.done {
+  background: rgba(255, 140, 85, 0.52);
+}
+[data-wtheme="espresso"] .w-chapter-kicker,
+[data-wtheme="cyan"] .w-chapter-kicker,
+[data-wtheme="holo"] .w-chapter-kicker {
+  color: #ff8c55;
+}
+[data-wtheme="espresso"] .w-slide-title,
+[data-wtheme="cyan"] .w-slide-title,
+[data-wtheme="holo"] .w-slide-title {
+  color: #fffdf8;
+}
+[data-wtheme="espresso"] .w-slide-lead,
+[data-wtheme="cyan"] .w-slide-lead,
+[data-wtheme="holo"] .w-slide-lead {
+  color: rgba(245, 243, 236, 0.76);
+}
+[data-wtheme="espresso"] .wrapped-slide-nav,
+[data-wtheme="cyan"] .wrapped-slide-nav,
+[data-wtheme="holo"] .wrapped-slide-nav {
+  border-top-color: rgba(245, 243, 236, 0.18);
+  color: rgba(245, 243, 236, 0.85);
+}
+[data-wtheme="espresso"] .wrapped-slide-nav #btn-w-prev,
+[data-wtheme="cyan"] .wrapped-slide-nav #btn-w-prev,
+[data-wtheme="holo"] .wrapped-slide-nav #btn-w-prev {
+  background: rgba(255, 253, 248, 0.12);
+  color: #fffdf8;
+  border-color: rgba(255, 253, 248, 0.35);
+}
+[data-wtheme="midnight"] .wrapped-slide-nav {
+  background: rgba(255, 253, 248, 0.88);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #191614;
 }
 
 .w-seg-btn {
@@ -1762,81 +1880,648 @@ a {
   max-width: 620px;
 }
 
-/* Chapter 01: Espresso Editorial Takeover */
-.w-takeover-card {
-  background-color: #191614;
-  background-image: radial-gradient(rgba(245, 243, 236, 0.08) 1px, transparent 1px);
-  background-size: 18px 18px;
-  color: #f5f3ec;
-  border-radius: 16px;
-  padding: 24px 26px;
+/* ---------- Chapter 01: Editorial Magazine Cover + Serrated Thermal Receipt ---------- */
+.w-zine-cover {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(220px, 0.7fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(250px, 0.85fr);
+  gap: 24px;
   align-items: center;
+  padding: 6px 4px;
+}
+
+.w-cover-watermark {
+  font-family: var(--font-display);
+  font-size: clamp(66px, 9vw, 114px);
+  line-height: 0.92;
+  font-weight: 700;
+  color: #ff8c55;
+  letter-spacing: -0.03em;
+  margin: 10px 0 8px;
 }
 
 .w-yoy-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: 10px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(169, 227, 75, 0.18);
-  border: 1px solid rgba(169, 227, 75, 0.45);
+  background: rgba(201, 242, 105, 0.16);
+  border: 1.5px solid rgba(201, 242, 105, 0.55);
   color: #c9f269;
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
-  vertical-align: middle;
 }
 
-.w-takeover-card .w-chapter-kicker {
-  color: #ff8c55;
+.w-cover-donut-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
 }
 
-.w-takeover-card .w-slide-lead {
-  color: rgba(245, 243, 236, 0.78);
+.w-receipt-slip {
+  position: relative;
+  background: #fdfbf4;
+  color: #191614;
+  padding: 18px 18px 26px;
+  font-family: var(--font-mono);
+  transform: rotate(1.6deg);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  border-top: 4px solid #f06423;
+  transition: transform 0.2s ease;
 }
 
-.w-big-stat {
-  font-family: var(--font-display);
-  font-size: clamp(40px, 5vw, 62px);
-  line-height: 1;
+.w-receipt-slip:hover {
+  transform: rotate(0deg) translateY(-2px);
+}
+
+.w-receipt-slip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 10px;
+  background:
+    linear-gradient(135deg, #fdfbf4 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+    linear-gradient(225deg, #fdfbf4 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+}
+
+.w-rcpt-head {
+  text-align: center;
+  border-bottom: 1.5px dashed rgba(25, 22, 20, 0.28);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.w-rcpt-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11.5px;
+  padding: 4px 0;
+}
+
+.w-rcpt-dots {
+  flex: 1;
+  border-bottom: 1.5px dotted rgba(25, 22, 20, 0.25);
+  height: 4px;
+}
+
+.w-rcpt-total {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px solid #191614;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
   font-weight: 700;
-  color: #ff8c55;
-  margin: 8px 0 6px;
 }
 
-.w-chip-row {
+.w-rcpt-barcode {
+  margin-top: 10px;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #191614 0 2px, transparent 2px 4px, #191614 4px 7px, transparent 7px 9px, #191614 9px 10px, transparent 10px 14px);
+  opacity: 0.85;
+}
+
+/* ---------- Chapter 02: Continuous Season Ribbon + Tactile Pinboard Reel ---------- */
+.w-season-ribbon-wrap {
+  margin-top: 12px;
+  background: rgba(255, 253, 248, 0.82);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.w-season-ribbon-bar {
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  display: flex;
+}
+
+.w-season-seg.spring { background: #ff9eb5; }
+.w-season-seg.summer { background: #f06423; }
+.w-season-seg.autumn { background: #e09f3e; }
+.w-season-seg.winter { background: #74c0fc; }
+
+.w-season-legend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.w-pinboard-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.w-pinned-polaroid {
+  position: relative;
+  background: #fffdf8;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  padding: 6px 6px 8px;
+  box-shadow: 2px 4px 10px rgba(25, 22, 20, 0.14);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transform: rotate(var(--tilt, -1.4deg));
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.w-pinned-polaroid::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 34px;
+  height: 11px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: var(--tape, rgba(240, 100, 35, 0.55));
+  border-radius: 2px;
+  z-index: 2;
+}
+
+.w-pinned-polaroid:nth-child(even) {
+  --tilt: 1.6deg;
+  --tape: rgba(169, 227, 75, 0.72);
+}
+
+.w-pinned-polaroid:nth-child(3n) {
+  --tilt: -0.9deg;
+  --tape: rgba(131, 179, 227, 0.68);
+}
+
+.w-pinned-polaroid:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.04);
+  box-shadow: 4px 8px 18px rgba(25, 22, 20, 0.22);
+  z-index: 4;
+}
+
+/* ---------- Chapter 03: Open Graph-Paper Notebook + Taped Polaroid ---------- */
+.w-notebook-spread {
+  padding-left: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(220px, 0.65fr);
+  gap: 20px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.w-notebook-heat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.w-taped-polaroid {
+  position: relative;
+  background: #fffdf8;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 10px 10px 14px;
+  box-shadow: 4px 6px 0 var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transform: rotate(2.6deg);
+  transition: transform 0.18s ease;
+}
+
+.w-taped-polaroid::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 68px;
+  height: 18px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgba(240, 100, 35, 0.58);
+  border: 1px dashed rgba(25, 22, 20, 0.22);
+}
+
+.w-taped-polaroid:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+.w-taped-polaroid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+}
+
+/* ---------- Chapter 04: Split-Sky Atmospheric Horizon ---------- */
+.w-sky-header {
+  background: rgba(255, 253, 248, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid #191614;
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.w-sky-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.w-sky-clock-float {
+  text-align: center;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1.5px solid #191614;
+  border-radius: 26px;
+  padding: 12px 12px 14px;
+  box-shadow: 0 12px 30px rgba(25, 22, 20, 0.22);
+}
+
+.w-sky-clock-float .w-clock-readout {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(25, 22, 20, 0.16);
+  line-height: 1.3;
+}
+
+.w-sky-photo {
+  background: #fffdf8;
+  border: 1.5px solid #191614;
+  border-radius: 12px;
+  padding: 9px;
+  cursor: pointer;
+  box-shadow: 4px 6px 18px rgba(25, 22, 20, 0.25);
+  transition: transform 0.16s ease;
+}
+
+.w-sky-photo.night {
+  background: rgba(22, 18, 42, 0.9);
+  border-color: rgba(177, 151, 252, 0.55);
+  color: #f5f3ec;
+  transform: rotate(-2deg);
+}
+
+.w-sky-photo.dawn {
+  background: rgba(255, 251, 245, 0.95);
+  transform: rotate(2deg);
+}
+
+.w-sky-photo:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+
+.w-sky-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-top: 6px;
+}
+
+/* ---------- Chapter 05: Matte Darkroom Rangefinder Spread ---------- */
+.w-darkroom-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 18px;
+  margin-top: 12px;
+  align-items: stretch;
+}
+
+.w-hero-finder {
+  position: relative;
+  border: 2px solid rgba(255, 140, 85, 0.65);
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(255, 253, 248, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.w-hero-vf-screen {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 253, 248, 0.3);
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  background: #0d0c0b;
+}
+
+.w-hero-vf-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.w-hero-vf-screen:hover img {
+  transform: scale(1.04);
+}
+
+.w-optic-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.w-optic-strip {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(245, 243, 236, 0.16);
+  background: rgba(245, 243, 236, 0.06);
+}
+
+.w-optic-strip .w-lens-bar-bg {
+  background: rgba(245, 243, 236, 0.14);
+  border-color: transparent;
+}
+
+/* ---------- Chapter 06: Airline Boarding Pass & Rubber-Stamped Visa Page ---------- */
+.w-boarding-pass {
+  background: #fffdf8;
+  border: 2px solid #191614;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: 4px 5px 0 rgba(25, 22, 20, 0.85);
+}
+
+.w-bp-head {
+  background: #f06423;
+  color: #fffdf8;
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  border-bottom: 2px solid #191614;
+}
+
+.w-bp-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.w-bp-tear {
+  border-top: 2px dashed rgba(25, 22, 20, 0.25);
+  padding: 10px 16px 12px;
+  background: #f7f1e3;
+  position: relative;
+}
+
+.w-bp-tear::before,
+.w-bp-tear::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f4f1e6;
+  border: 2px solid #191614;
+}
+
+.w-bp-tear::before { left: -10px; }
+.w-bp-tear::after { right: -10px; }
+
+.w-visa-page {
+  background: repeating-linear-gradient(0deg, rgba(47, 138, 62, 0.04) 0 18px, transparent 18px 36px), #fcf9f0;
+  border: 2px dashed rgba(25, 22, 20, 0.35);
+  border-radius: 18px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Chapter 07: Vogue Editorial Gallery vs. Craft Tabloid ---------- */
+.w-editorial-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 14px;
+}
+
+.w-vogue-col {
+  padding: 4px 6px 4px 0;
+}
+
+.w-tabloid-col {
+  background: #efe5d5;
+  border-left: 3px solid #191614;
+  border-radius: 0 14px 14px 0;
+  padding: 12px 14px 14px 18px;
+}
+
+.w-vogue-masthead {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  border-bottom: 2px solid #191614;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.w-tabloid-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #c92a2a;
+  border: 2px solid #c92a2a;
+  padding: 3px 9px;
+  border-radius: 4px;
+  transform: rotate(-1.5deg);
+  margin-bottom: 10px;
+}
+
+.w-tabloid-col .w-gvc-shot {
+  background: #fffdf8;
+  padding: 5px;
+  border: 1px solid #191614;
+  box-shadow: 2px 3px 8px rgba(25, 22, 20, 0.18);
+}
+
+/* ---------- Chapter 08: Manila Case File & Free-Floating Sticker Cloud ---------- */
+.w-manila-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 8px 8px 0 0;
+  background: #191614;
+  color: #f5f3ec;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.w-sticker-scatter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 2px;
+}
+
+.w-sticker-scatter .w-scene-bubble {
+  box-shadow: 2px 2px 0 #191614;
+  transform: rotate(var(--st, -1deg));
+  transition: transform 0.15s ease;
+}
+
+.w-sticker-scatter .w-scene-bubble:nth-child(even) { --st: 1.6deg; }
+.w-sticker-scatter .w-scene-bubble:nth-child(3n) { --st: -2deg; background: #fff4ea; }
+.w-sticker-scatter .w-scene-bubble:nth-child(4n) { background: #e9f7df; }
+
+.w-sticker-scatter .w-scene-bubble:hover {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.w-evidence-slip {
+  background: #191614;
+  color: #f5f3ec;
+  border-radius: 12px;
+  padding: 16px;
+  border: 2px solid #191614;
+  transform: rotate(1.4deg);
+  box-shadow: 4px 5px 0 rgba(25, 22, 20, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ---------- Chapter 09: Fanned Pantone Swatch Deck + Enamel Pin Ribbon + Punch Quiz ---------- */
+.w-pantone-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 18px 8px 6px;
+  min-height: 158px;
+}
+
+.w-pantone-card {
+  width: 96px;
+  background: #fffdf8;
+  border: 1.5px solid #191614;
+  border-radius: 10px;
+  padding: 5px 5px 7px;
+  box-shadow: 2px 4px 12px rgba(25, 22, 20, 0.15);
+  cursor: pointer;
+  margin-left: -14px;
+  transform-origin: bottom center;
+  transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-y, 0px));
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  text-align: left;
+}
+
+.w-pantone-card:first-child { margin-left: 0; }
+.w-pantone-card:nth-child(1) { --fan-rot: -10deg; --fan-y: 8px; }
+.w-pantone-card:nth-child(2) { --fan-rot: -5deg; --fan-y: 2px; }
+.w-pantone-card:nth-child(3) { --fan-rot: 0deg; --fan-y: 0px; }
+.w-pantone-card:nth-child(4) { --fan-rot: 5deg; --fan-y: 2px; }
+.w-pantone-card:nth-child(5) { --fan-rot: 10deg; --fan-y: 8px; }
+
+.w-pantone-card:hover {
+  transform: rotate(0deg) translateY(-10px) scale(1.08);
+  z-index: 6;
+  box-shadow: 4px 10px 22px rgba(25, 22, 20, 0.26);
+}
+
+.w-pantone-chip {
+  width: 100%;
+  height: 76px;
+  border-radius: 6px;
+  border: 1px solid rgba(25, 22, 20, 0.18);
+}
+
+.w-pin-ribbon {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
 }
 
-.w-dark-chip {
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: rgba(245, 243, 236, 0.09);
-  border: 1px solid rgba(245, 243, 236, 0.16);
-  font-size: 12.5px;
+.w-enamel-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #fffdf8;
+  border: 1.5px solid #191614;
+  box-shadow: 2px 2px 0 #191614;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.w-dark-chip strong {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  color: #fffdf8;
-}
-
-.w-donut-wrap {
+.w-punch-quiz {
   display: flex;
   flex-direction: column;
+  gap: 9px;
+}
+
+.w-punch-quiz .w-quiz-card {
+  border-left: 4px solid #f06423;
+  border-style: solid solid solid solid;
+}
+
+/* ---------- Chapter 10: Velvet Spotlight + Graded PSA 3D Holo Slab ---------- */
+.w-velvet-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px;
+  margin-top: 10px;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+}
+
+.w-velvet-layout .w-holo-card {
+  background: linear-gradient(135deg, #fffdf8 0%, #f5ede0 60%, #fce1cc 100%);
+  color: #191614;
+  border: 3px solid #f5f3ec;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52), 0 0 0 2px #f06423;
+}
+
+.w-velvet-radar {
+  padding: 6px 4px;
+  color: #f5f3ec;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* Chapter 02: 365-Day Heatmap */
@@ -2418,13 +3103,14 @@ a {
 
 .w-gvc-badge {
   display: inline-block;
-  margin-top: 3px;
-  padding: 1px 6px;
-  border-radius: 999px;
+  margin-top: 4px;
+  padding: 3px 7px;
+  border-radius: 7px;
   background: rgba(240, 100, 35, 0.13);
   color: #b43e0d;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
+  line-height: 1.3;
   font-weight: 700;
 }
 
@@ -3110,6 +3796,12 @@ a {
   .hero-header,
   .highlights-layout,
   .map-grid,
+  .w-zine-cover,
+  .w-notebook-spread,
+  .w-sky-stage,
+  .w-darkroom-layout,
+  .w-editorial-split,
+  .w-velvet-layout,
   .w-takeover-card,
   .w-heat-layout,
   .w-clock-layout,
@@ -3123,6 +3815,20 @@ a {
   .analytics-grid {
     grid-template-columns: 1fr;
   }
+  .w-notebook-spread {
+    padding-left: 0;
+  }
+  .w-tabloid-col {
+    border-left: 0;
+    border-top: 3px solid #191614;
+    border-radius: 0 0 14px 14px;
+    padding: 14px 12px;
+  }
+  .wrapped-stage[data-wtheme="midnight"],
+  .w-full-block[data-wtheme="midnight"] {
+    background: linear-gradient(180deg, #1b1633 0%, #7d6891 48%, #fff6ec 100%);
+  }
+  .w-pinboard-grid,
   .w-reel-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -3190,13 +3896,30 @@ a {
   .selfie-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .w-pinboard-grid,
   .w-reel-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .w-pantone-fan {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+    min-height: 0;
+  }
+  .w-pantone-card {
+    width: 82px;
+    margin-left: 0;
+    transform: none !important;
   }
   .w-aura-hero {
     grid-template-columns: 1fr;
     justify-items: center;
     text-align: center;
+  }
+  .w-receipt-slip,
+  .w-evidence-slip {
+    transform: none;
+    padding: 14px 14px 22px;
   }
   .w-rpg-row {
     grid-template-columns: 92px 1fr 28px;
