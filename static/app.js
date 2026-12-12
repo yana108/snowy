@@ -17,6 +17,7 @@
     lightboxIndex: 0,
     wrappedYear: "2026",
     wrappedSlide: 0,
+    wrappedFlipDir: "none",
     wrappedMode: "story",
     wrappedAutoplay: false,
     wrappedTimer: null,
@@ -923,7 +924,7 @@
     { id: "lenses", num: "05", label: "Lens DNA", theme: "cyan" },
     { id: "turf", num: "06", label: "Turf & Miles", theme: "sage" },
     { id: "gvc", num: "07", label: "Glamour vs Chaos", theme: "flame" },
-    { id: "scenes", num: "08", label: "AI Scenes", theme: "violet" },
+    { id: "scenes", num: "08", label: "Habitat & ID", theme: "violet" },
     { id: "aura", num: "09", label: "Aura & Quiz", theme: "aura" },
     { id: "persona", num: "10", label: "Collector Card", theme: "holo" },
   ];
@@ -936,6 +937,28 @@
       if (!state.wrappedAudioCtx) state.wrappedAudioCtx = new AC();
       const ctx = state.wrappedAudioCtx;
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      if (kind === "flip") {
+        const dur = 0.085;
+        const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.42));
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1800;
+        filter.Q.value = 0.8;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        return;
+      }
       const seqMap = {
         step: [523.25, 659.25],
         correct: [587.33, 783.99, 1046.5],
@@ -1255,7 +1278,7 @@
                 (m) => `
               <div class="w-pinned-polaroid" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
                 <div class="w-reel-thumb">
-                  ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
+                  ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
                   <span class="w-reel-cnt">${m.count}</span>
                 </div>
                 <div class="w-reel-cap">
@@ -1300,7 +1323,7 @@
               ${buildWeekdayBarsHtml(cal)}
             </div>
             <div class="w-taped-polaroid wrapped-photo-group" ${big.src ? `data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}"` : ""}>
-              ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
+              ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" style="object-position:${escapeHtml(big.pos || "50% 45%")};" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
               <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700;">👑 BIGGEST DAY · ${escapeHtml(big.date || "")}</div>
               <strong style="font-size:14px;">${escapeHtml(big.label || "")} (${big.count || 0} snaps)</strong>
             </div>
@@ -1323,7 +1346,7 @@
                 ? `<div class="w-sky-photo night" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
                     <div style="font-family:var(--font-mono); font-size:10.5px; color:#b197fc; font-weight:700;">🌙 LATEST NIGHT OWL · ${escapeHtml(night.time)}</div>
                     <strong style="font-size:13.5px; color:#fffdf8; display:block; margin-top:2px;">${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong>
-                    <img src="${escapeHtml(assetUrl(night.src))}" alt="Late night Snowy" loading="lazy"/>
+                    <img src="${escapeHtml(assetUrl(night.src))}" style="object-position:${escapeHtml(night.pos || "50% 45%")};" alt="Late night Snowy" loading="lazy"/>
                   </div>`
                 : `<div class="w-sky-photo night">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
             }
@@ -1336,7 +1359,7 @@
                 ? `<div class="w-sky-photo dawn" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
                     <div style="font-family:var(--font-mono); font-size:10.5px; color:#d9480f; font-weight:700;">☀️ EARLIEST MORNING · ${escapeHtml(early.time)}</div>
                     <strong style="font-size:13.5px; display:block; margin-top:2px;">${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong>
-                    <img src="${escapeHtml(assetUrl(early.src))}" alt="Early morning Snowy" loading="lazy"/>
+                    <img src="${escapeHtml(assetUrl(early.src))}" style="object-position:${escapeHtml(early.pos || "50% 45%")};" alt="Early morning Snowy" loading="lazy"/>
                   </div>`
                 : `<div class="w-sky-photo dawn">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
             }
@@ -1363,7 +1386,7 @@
               hero.label
                 ? `<div class="w-hero-finder">
                     <div class="w-hero-vf-screen" ${hero.sample_src ? `data-lightbox="${escapeHtml(assetUrl(hero.sample_src))}" data-caption="${escapeHtml(hero.label + " sample · " + (hero.sample_date || ""))}"` : ""}>
-                      ${hero.sample_src ? `<img src="${escapeHtml(assetUrl(hero.sample_src))}" alt="${escapeHtml(hero.label)} Snowy sample" loading="lazy"/>` : ""}
+                      ${hero.sample_src ? `<img src="${escapeHtml(assetUrl(hero.sample_src))}" style="object-position:${escapeHtml(hero.pos || "50% 45%")};" alt="${escapeHtml(hero.label)} Snowy sample" loading="lazy"/>` : ""}
                       <span class="w-vf-badge">#1 · ${escapeHtml(badgeMap[hero.id] || hero.id.toUpperCase())}</span>
                       <span class="w-vf-corners" aria-hidden="true"></span>
                     </div>
@@ -1384,7 +1407,7 @@
                   (l) => `
                 <div class="w-optic-strip">
                   <div class="w-viewfinder" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
-                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" alt="${escapeHtml(l.label)} Snowy sample" loading="lazy"/>` : ""}
+                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" style="object-position:${escapeHtml(l.pos || "50% 45%")};" alt="${escapeHtml(l.label)} Snowy sample" loading="lazy"/>` : ""}
                     <span class="w-vf-badge">${escapeHtml(badgeMap[l.id] || l.id.toUpperCase())}</span>
                     <span class="w-vf-corners" aria-hidden="true"></span>
                   </div>
@@ -1487,7 +1510,7 @@
                   .map(
                     (g, k) => `
                   <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(g.src))}" data-caption="${escapeHtml("Cover Star #" + (k + 1) + " · " + g.date + " · " + g.place)}">
-                    <img src="${escapeHtml(assetUrl(g.src))}" alt="Snowy cover star ${k + 1}" loading="lazy"/>
+                    <img src="${escapeHtml(assetUrl(g.src))}" style="object-position:${escapeHtml(g.pos || "50% 45%")};" alt="Snowy cover star ${k + 1}" loading="lazy"/>
                     <div class="w-gvc-meta"><strong>${escapeHtml(g.date)}</strong><br/>${escapeHtml(g.place)}</div>
                     <span class="w-gvc-badge">${g.fav ? "★ Hearted" : `Score ${g.score}`}</span>
                   </div>`
@@ -1502,9 +1525,9 @@
                   .map(
                     (c, k) => `
                   <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(c.src))}" data-caption="${escapeHtml("Chaos #" + (k + 1) + " · " + c.date + " — " + c.caption)}">
-                    <img src="${escapeHtml(assetUrl(c.src))}" alt="Snowy chaos ${k + 1}" loading="lazy"/>
+                    <img src="${escapeHtml(assetUrl(c.src))}" style="object-position:${escapeHtml(c.pos || "50% 45%")};" alt="Snowy chaos ${k + 1}" loading="lazy"/>
                     <div class="w-gvc-meta"><strong>${escapeHtml(c.date)}</strong><br/>${escapeHtml(c.place)}</div>
-                    <span class="w-gvc-badge">${escapeHtml(c.caption.replace(/\s*[\u{1F300}-\u{1FAFF}]+$/u, ""))}</span>
+                    <span class="w-gvc-badge">${escapeHtml(c.caption.replace(/\s*[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}\uFE0F]+$/gu, ""))}</span>
                   </div>`
                   )
                   .join("")}
@@ -1520,8 +1543,9 @@
       const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
       return `
         <div>
-          <span class="w-manila-tab">📁 CASE FILE 08 · APPLE VISION AUDIT</span>
+          <span class="w-manila-tab">📁 CASE FILE 08 · HABITAT &amp; BREED MIX-UPS</span>
           <h3 class="w-slide-title">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Cozy Indoors</h3>
+          <p class="w-slide-lead">Everyday backdrops around Snowy — plus the breeds Apple Photos mistook him for.</p>
           <div class="w-env-split">
             <div class="w-env-bar">
               <div class="w-env-out" style="width:${sc.outdoor_pct || 70}%"></div>
@@ -1667,7 +1691,7 @@
             <span class="w-holo-sheen" aria-hidden="true"></span>
             ${
               per.cover_src
-                ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
+                ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
                 : ""
             }
             <div style="position:relative; z-index:1;">
@@ -1743,13 +1767,28 @@
     }
   }
 
+  function goToWrappedSlide(nextIdx, { silent = false, flip = true } = {}) {
+    const clamped = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, nextIdx));
+    if (flip && clamped !== state.wrappedSlide) {
+      if (clamped === 0 && state.wrappedSlide === WRAPPED_CHAPTERS.length - 1) {
+        state.wrappedFlipDir = "next";
+      } else {
+        state.wrappedFlipDir = clamped > state.wrappedSlide ? "next" : "prev";
+      }
+    } else {
+      state.wrappedFlipDir = "none";
+    }
+    state.wrappedSlide = clamped;
+    if (!silent) playWrappedChime("flip");
+    renderWrapped();
+  }
+
   function scheduleWrappedAutoplay() {
     if (state.wrappedTimer) clearTimeout(state.wrappedTimer);
     if (!state.wrappedAutoplay || state.wrappedMode !== "story") return;
     state.wrappedTimer = setTimeout(() => {
       if (!state.wrappedAutoplay || state.wrappedMode !== "story") return;
-      state.wrappedSlide = (state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length;
-      renderWrapped();
+      goToWrappedSlide((state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length, { silent: false, flip: true });
     }, 6500);
   }
 
@@ -1899,7 +1938,7 @@
     if (titleYr) titleYr.textContent = yrLabel;
     $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
     const modeBtn = $("#btn-wrapped-mode");
-    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "📰 All Chapters" : "📖 Story Deck";
+    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "📰 Unfold All" : "📖 3D Zine";
     const autoBtn = $("#btn-wrapped-autoplay");
     if (autoBtn) {
       autoBtn.style.display = state.wrappedMode === "story" ? "inline-flex" : "none";
@@ -1930,8 +1969,12 @@
     const idx = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide));
     state.wrappedSlide = idx;
     const chTheme = WRAPPED_CHAPTERS[idx]?.theme || "espresso";
-    stage.innerHTML = `
-      <div class="wrapped-stage" data-wtheme="${escapeHtml(chTheme)}">
+    const spreadKind = idx === 0 ? "cover" : idx === WRAPPED_CHAPTERS.length - 1 ? "back" : "spread";
+    const flipDir = state.wrappedFlipDir || "none";
+    const spreadTag = idx === 0 ? "Cover · 01" : idx === WRAPPED_CHAPTERS.length - 1 ? "Back Cover · 10" : `Spread ${String(idx + 1).padStart(2, "0")} / ${WRAPPED_CHAPTERS.length}`;
+    const bookletHtml = `
+      <div class="wrapped-stage" data-wtheme="${escapeHtml(chTheme)}" data-spread-kind="${spreadKind}" data-flip="${escapeHtml(flipDir)}">
+        <div class="w-spine-crease" aria-hidden="true"></div>
         <div class="wrapped-progress" role="tablist" aria-label="Chapter progress">
           ${WRAPPED_CHAPTERS.map(
             (ch, i) => `<button class="w-seg-btn ${i === idx ? `active${state.wrappedAutoplay ? " autoplay" : ""}` : i < idx ? "done" : ""}" data-wslide="${i}" type="button" title="${escapeHtml(ch.num + " " + ch.label)}"></button>`
@@ -1940,12 +1983,37 @@
         <div class="wrapped-slide-body">
           ${renderWrappedChapterHtml(idx, d, yrLabel)}
         </div>
-        <div class="wrapped-slide-nav">
-          <button id="btn-w-prev" class="btn btn-sm" type="button" ${idx === 0 ? "disabled" : ""}>← Prev</button>
-          <span style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); font-weight:700;">${idx + 1} / ${WRAPPED_CHAPTERS.length} · ${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</span>
-          <button id="btn-w-next" class="btn btn-sm btn-primary" type="button">${idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →"}</button>
-        </div>
+        ${idx > 0 ? `<button class="w-page-corner prev" data-wcorner="prev" type="button" title="Turn to previous spread" aria-label="Previous spread">‹</button>` : ""}
+        ${idx < WRAPPED_CHAPTERS.length - 1 ? `<button class="w-page-corner next" data-wcorner="next" type="button" title="Turn to next spread" aria-label="Next spread">›</button>` : ""}
       </div>`;
+
+    const existingDesk = stage.querySelector(".w-zine-desk");
+    const existingStage = existingDesk?.querySelector(".wrapped-stage");
+    const existingScrubber = $("#w-zine-scrubber");
+    if (existingDesk && existingStage && existingScrubber) {
+      existingStage.outerHTML = bookletHtml;
+      const prevBtn = $("#btn-w-prev");
+      const nextBtn = $("#btn-w-next");
+      const metaEl = existingDesk.querySelector(".w-zine-scrubber-meta");
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.textContent = idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →";
+      if (metaEl) metaEl.innerHTML = `<span>${spreadTag}</span> · <strong>${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</strong>`;
+      if (existingScrubber.value !== String(idx)) existingScrubber.value = String(idx);
+    } else {
+      stage.innerHTML = `
+        <div class="w-zine-desk">
+          ${bookletHtml}
+          <div class="w-zine-dock wrapped-slide-nav">
+            <button id="btn-w-prev" class="btn btn-sm" type="button" ${idx === 0 ? "disabled" : ""}>← Prev</button>
+            <div class="w-zine-scrubber-wrap">
+              <div class="w-zine-scrubber-meta"><span>${spreadTag}</span> · <strong>${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</strong></div>
+              <input id="w-zine-scrubber" class="w-zine-scrubber" type="range" min="0" max="${WRAPPED_CHAPTERS.length - 1}" step="1" value="${idx}" aria-label="Scrub zine spreads" />
+            </div>
+            <button id="btn-w-next" class="btn btn-sm btn-primary" type="button">${idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →"}</button>
+          </div>
+        </div>`;
+    }
+    state.wrappedFlipDir = "none";
     animateWrappedCounters();
     if (idx === WRAPPED_CHAPTERS.length - 1) {
       triggerWrappedConfetti();
@@ -2212,11 +2280,10 @@
         if (wRect && wRect.top < window.innerHeight * 0.85 && wRect.bottom > window.innerHeight * 0.15) {
           e.preventDefault();
           stopWrappedAutoplay();
-          state.wrappedSlide = e.key === "ArrowLeft"
+          const nxt = e.key === "ArrowLeft"
             ? Math.max(0, state.wrappedSlide - 1)
             : (state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length;
-          playWrappedChime("step");
-          renderWrapped();
+          goToWrappedSlide(nxt, { silent: false, flip: true });
           return;
         }
       }
@@ -2365,9 +2432,17 @@
       const btn = e.target.closest("[data-wslide]");
       if (!btn) return;
       stopWrappedAutoplay();
-      state.wrappedSlide = Number(btn.dataset.wslide);
-      playWrappedChime("step");
-      renderWrapped();
+      goToWrappedSlide(Number(btn.dataset.wslide), { silent: false, flip: true });
+    });
+
+    $("#wrapped-stage")?.addEventListener("input", (e) => {
+      const rng = e.target.closest("#w-zine-scrubber");
+      if (!rng) return;
+      stopWrappedAutoplay();
+      const targetIdx = Number(rng.value);
+      if (targetIdx !== state.wrappedSlide) {
+        goToWrappedSlide(targetIdx, { silent: true, flip: true });
+      }
     });
 
     $("#wrapped-stage")?.addEventListener("mouseover", (e) => {
@@ -2443,26 +2518,28 @@
         }
         return;
       }
+      const corner = e.target.closest("[data-wcorner]");
+      if (corner) {
+        stopWrappedAutoplay();
+        const dir = corner.dataset.wcorner;
+        goToWrappedSlide(dir === "prev" ? state.wrappedSlide - 1 : state.wrappedSlide + 1, { silent: false, flip: true });
+        return;
+      }
       const seg = e.target.closest("[data-wslide]");
       if (seg) {
         stopWrappedAutoplay();
-        state.wrappedSlide = Number(seg.dataset.wslide);
-        playWrappedChime("step");
-        renderWrapped();
+        goToWrappedSlide(Number(seg.dataset.wslide), { silent: false, flip: true });
         return;
       }
       if (e.target.closest("#btn-w-prev")) {
         stopWrappedAutoplay();
-        state.wrappedSlide = Math.max(0, state.wrappedSlide - 1);
-        playWrappedChime("step");
-        renderWrapped();
+        goToWrappedSlide(Math.max(0, state.wrappedSlide - 1), { silent: false, flip: true });
         return;
       }
       if (e.target.closest("#btn-w-next")) {
         stopWrappedAutoplay();
-        state.wrappedSlide = state.wrappedSlide === WRAPPED_CHAPTERS.length - 1 ? 0 : state.wrappedSlide + 1;
-        playWrappedChime("step");
-        renderWrapped();
+        const nxt = state.wrappedSlide === WRAPPED_CHAPTERS.length - 1 ? 0 : state.wrappedSlide + 1;
+        goToWrappedSlide(nxt, { silent: false, flip: true });
         return;
       }
       if (e.target.closest("#btn-download-wrapped")) {
@@ -2492,10 +2569,10 @@
       wTouchX = null;
       if (Math.abs(dx) > 45) {
         stopWrappedAutoplay();
-        state.wrappedSlide = dx < 0
+        const nxt = dx < 0
           ? Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide + 1)
           : Math.max(0, state.wrappedSlide - 1);
-        renderWrapped();
+        goToWrappedSlide(nxt, { silent: false, flip: true });
       }
     }, { passive: true });
 

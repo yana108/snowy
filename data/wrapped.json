@@ -1,24 +1,24 @@
 {
   "default_year": "2026",
-  "generated_at": "2026-12-13 00:30",
+  "generated_at": "2026-12-13 02:37",
   "years": {
     "2026": {
       "label": "2026 Wrapped",
       "takeover": {
-        "snowy_total": 3397,
+        "snowy_total": 3398,
         "library_total": 13235,
         "share_pct": 25.7,
-        "storage_gb": 23.8,
+        "storage_gb": 23.9,
         "portrait_shots": 1921,
         "yoy_growth_pct": 151,
         "yoy_multiplier": 2.5,
         "photos": 2899,
-        "videos": 498,
-        "video_minutes": 177.8,
+        "videos": 499,
+        "video_minutes": 178.1,
         "movies_equiv": 1.9,
         "live_photos": 2430,
         "favorites": 107,
-        "yana_co_count": 432,
+        "yana_co_count": 434,
         "longest_video_sec": 243.0,
         "longest_video_date": "2026-03-26"
       },
@@ -167,7 +167,7 @@
           "2026-12-04": 9,
           "2026-12-05": 13,
           "2026-12-06": 1,
-          "2026-12-11": 46
+          "2026-12-11": 47
         },
         "active_days": 143,
         "longest_streak": 11,
@@ -181,7 +181,7 @@
           434,
           374,
           404,
-          344,
+          345,
           621,
           615
         ],
@@ -217,7 +217,7 @@
             "label": "Winter",
             "months": "Dec–Feb",
             "emoji": "❄️",
-            "count": 577,
+            "count": 578,
             "pct": 17
           }
         ],
@@ -226,9 +226,10 @@
             "month": "2026-01",
             "short_label": "JAN",
             "count": 157,
-            "date": "2026-01-31",
+            "date": "2026-01-21",
             "place": "Home",
-            "src": "/media/wrapped/month_2026_2026-01_43700.jpg"
+            "src": "/media/wrapped/month_2026_2026-01_43498.jpg",
+            "pos": "32% 66%"
           },
           {
             "month": "2026-02",
@@ -236,23 +237,26 @@
             "count": 218,
             "date": "2026-02-15",
             "place": "Bangkok · Phloen Chit",
-            "src": "/media/wrapped/month_2026_2026-02_44496.jpg"
+            "src": "/media/wrapped/month_2026_2026-02_44496.jpg",
+            "pos": "52% 32%"
           },
           {
             "month": "2026-03",
             "short_label": "MAR",
             "count": 251,
-            "date": "2026-03-31",
-            "place": "Jinyang",
-            "src": "/media/wrapped/month_2026_2026-03_48881.jpg"
+            "date": "2026-03-30",
+            "place": "Home",
+            "src": "/media/wrapped/month_2026_2026-03_48805.jpg",
+            "pos": "47% 50%"
           },
           {
             "month": "2026-04",
             "short_label": "APR",
             "count": 248,
-            "date": "2026-04-10",
+            "date": "2026-04-27",
             "place": "Home",
-            "src": "/media/wrapped/month_2026_2026-04_49316.jpg"
+            "src": "/media/wrapped/month_2026_2026-04_49911.jpg",
+            "pos": "46% 39%"
           },
           {
             "month": "2026-05",
@@ -260,15 +264,17 @@
             "count": 196,
             "date": "2026-05-01",
             "place": "Yuedong Park",
-            "src": "/media/wrapped/month_2026_2026-05_50030.jpg"
+            "src": "/media/wrapped/month_2026_2026-05_50030.jpg",
+            "pos": "47% 55%"
           },
           {
             "month": "2026-06",
             "short_label": "JUN",
             "count": 831,
-            "date": "2026-06-01",
-            "place": "Jinqiao / Biyun",
-            "src": "/media/wrapped/month_2026_2026-06_51678.jpg"
+            "date": "2026-06-02",
+            "place": "Home",
+            "src": "/media/wrapped/month_2026_2026-06_51753.jpg",
+            "pos": "50% 48%"
           },
           {
             "month": "2026-07",
@@ -276,15 +282,17 @@
             "count": 9,
             "date": "2026-07-01",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_2026_2026-07_53821.jpg"
+            "src": "/media/wrapped/month_2026_2026-07_53821.jpg",
+            "pos": "60% 56%"
           },
           {
             "month": "2026-08",
             "short_label": "AUG",
             "count": 337,
-            "date": "2026-08-06",
-            "place": "Jinqiao / Biyun",
-            "src": "/media/wrapped/month_2026_2026-08_54686.jpg"
+            "date": "2026-08-08",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2026_2026-08_54932.jpg",
+            "pos": "54% 38%"
           },
           {
             "month": "2026-09",
@@ -292,7 +300,8 @@
             "count": 351,
             "date": "2026-09-20",
             "place": "Dong'an Greenway",
-            "src": "/media/wrapped/month_2026_2026-09_64825.jpg"
+            "src": "/media/wrapped/month_2026_2026-09_64811.jpg",
+            "pos": "42% 48%"
           },
           {
             "month": "2026-10",
@@ -300,30 +309,34 @@
             "count": 321,
             "date": "2026-10-09",
             "place": "Home",
-            "src": "/media/wrapped/month_2026_2026-10_65963.jpg"
+            "src": "/media/wrapped/month_2026_2026-10_65963.jpg",
+            "pos": "59% 52%"
           },
           {
             "month": "2026-11",
             "short_label": "NOV",
             "count": 276,
-            "date": "2026-11-21",
+            "date": "2026-11-29",
             "place": "East Pudong · Jinqiao",
-            "src": "/media/wrapped/month_2026_2026-11_67327.jpg"
+            "src": "/media/wrapped/month_2026_2026-11_67872.jpg",
+            "pos": "57% 70%"
           },
           {
             "month": "2026-12",
             "short_label": "DEC",
-            "count": 202,
+            "count": 203,
             "date": "2026-12-03",
-            "place": "Pudong Riverside Trail",
-            "src": "/media/wrapped/month_2026_2026-12_68095.jpg"
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_2026_2026-12_68108.jpg",
+            "pos": "31% 27%"
           }
         ],
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
           "label": "Children's Day Shoot! 🎈",
-          "src": "/media/wrapped/biggest_2026_51678.jpg"
+          "src": "/media/wrapped/biggest_2026_51621.jpg",
+          "pos": "58% 40%"
         },
         "monthly": [
           {
@@ -372,7 +385,7 @@
           },
           {
             "month": "2026-12",
-            "count": 202
+            "count": 203
           }
         ]
       },
@@ -392,7 +405,7 @@
           170,
           94,
           156,
-          318,
+          319,
           479,
           456,
           435,
@@ -406,16 +419,18 @@
         "peak_hour": 15,
         "peak_hour_label": "15:00–16:00",
         "night_owl": {
-          "date": "2026-06-11",
-          "time": "01:22",
+          "date": "2026-06-03",
+          "time": "00:32",
           "place": "Home",
-          "src": "/media/wrapped/night_2026_52532.jpg"
+          "src": "/media/wrapped/night_2026_51822.jpg",
+          "pos": "50% 37%"
         },
         "early_bird": {
-          "date": "2026-02-14",
-          "time": "06:26",
-          "place": "Shanghai Pudong International Airport",
-          "src": "/media/wrapped/early_2026_44167.jpg"
+          "date": "2026-06-07",
+          "time": "08:54",
+          "place": "Home",
+          "src": "/media/wrapped/early_2026_52164.jpg",
+          "pos": "51% 63%"
         }
       },
       "lenses": [
@@ -423,10 +438,11 @@
           "id": "main",
           "label": "1x Main Cam",
           "tagline": "Daily walk & portrait staple",
-          "count": 2118,
+          "count": 2119,
           "pct": 64.4,
-          "sample_src": "/media/wrapped/lens_2026_main_51678.jpg",
-          "sample_date": "2026-06-01"
+          "sample_src": "/media/wrapped/lens_2026_main_51755.jpg",
+          "sample_date": "2026-06-02",
+          "pos": "51% 45%"
         },
         {
           "id": "front",
@@ -434,8 +450,9 @@
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 842,
           "pct": 25.6,
-          "sample_src": "/media/wrapped/lens_2026_front_48999.jpg",
-          "sample_date": "2026-04-02"
+          "sample_src": "/media/wrapped/lens_2026_front_52798.jpg",
+          "sample_date": "2026-06-15",
+          "pos": "52% 44%"
         },
         {
           "id": "ultrawide",
@@ -443,8 +460,9 @@
           "tagline": "Big-snoot comedic perspective",
           "count": 201,
           "pct": 6.1,
-          "sample_src": "/media/wrapped/lens_2026_ultrawide_1644.jpg",
-          "sample_date": "2026-01-14"
+          "sample_src": "/media/wrapped/lens_2026_ultrawide_52438.jpg",
+          "sample_date": "2026-06-10",
+          "pos": "45% 47%"
         },
         {
           "id": "tele",
@@ -452,8 +470,9 @@
           "tagline": "Long-range lawn zoomie stalker",
           "count": 128,
           "pct": 3.9,
-          "sample_src": "/media/wrapped/lens_2026_tele_51552.jpg",
-          "sample_date": "2026-06-01"
+          "sample_src": "/media/wrapped/lens_2026_tele_68201.jpg",
+          "sample_date": "2026-12-03",
+          "pos": "44% 36%"
         }
       ],
       "turf": {
@@ -462,31 +481,31 @@
           "Bangkok"
         ],
         "city_count": 2,
-        "unique_spots": 102,
+        "unique_spots": 114,
         "furthest_trip": {
           "name": "Bangkok · Phloen Chit",
           "km": 2888
         },
         "top_spots": [
           {
-            "name": "Pudong Riverside Trail",
-            "days": 11,
-            "photos": 168
-          },
-          {
             "name": "Bangkok · Phloen Chit",
             "days": 7,
             "photos": 138
           },
           {
-            "name": "East Pudong · Jinqiao",
-            "days": 2,
-            "photos": 105
+            "name": "Pudong Riverside Trail",
+            "days": 6,
+            "photos": 108
           },
           {
             "name": "Jinqiao / Biyun",
             "days": 2,
             "photos": 95
+          },
+          {
+            "name": "Binjiang Avenue",
+            "days": 12,
+            "photos": 90
           },
           {
             "name": "Jinyang",
@@ -503,25 +522,28 @@
       "glamour_vs_chaos": {
         "glamour": [
           {
-            "date": "2026-06-01",
-            "place": "Jinqiao / Biyun",
-            "score": 0.86,
-            "fav": false,
-            "src": "/media/wrapped/glamour_2026_1_51592.jpg"
-          },
-          {
             "date": "2026-06-02",
             "place": "Home",
             "score": 0.82,
             "fav": false,
-            "src": "/media/wrapped/glamour_2026_2_51753.jpg"
+            "src": "/media/wrapped/glamour_2026_1_51753.jpg",
+            "pos": "50% 48%"
           },
           {
-            "date": "2026-05-01",
-            "place": "Yuedong Park",
-            "score": 0.68,
-            "fav": true,
-            "src": "/media/wrapped/glamour_2026_3_50030.jpg"
+            "date": "2026-06-10",
+            "place": "Shanghai Outing",
+            "score": 0.79,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2026_2_52522.jpg",
+            "pos": "50% 44%"
+          },
+          {
+            "date": "2026-06-01",
+            "place": "Jinqiao / Biyun",
+            "score": 0.86,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2026_3_51592.jpg",
+            "pos": "64% 58%"
           }
         ],
         "chaos": [
@@ -529,19 +551,22 @@
             "date": "2026-09-27",
             "place": "Pudong Riverside Trail",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_2026_1_65126.jpg"
+            "src": "/media/wrapped/chaos_2026_1_65126.jpg",
+            "pos": "34% 76%"
           },
           {
             "date": "2026-10-02",
             "place": "Binjiang Avenue",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_2026_2_65660.jpg"
+            "src": "/media/wrapped/chaos_2026_2_65660.jpg",
+            "pos": "43% 76%"
           },
           {
             "date": "2026-04-01",
             "place": "Home",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_2026_3_48979.jpg"
+            "src": "/media/wrapped/chaos_2026_3_48979.jpg",
+            "pos": "62% 74%"
           }
         ]
       },
@@ -551,7 +576,7 @@
         "tags": [
           {
             "label": "Grass",
-            "count": 712
+            "count": 713
           },
           {
             "label": "Sky",
@@ -630,32 +655,32 @@
         ]
       },
       "aura": {
-        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Marshmallow Cloud",
+        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Oatmeal Fluff",
         "swatches": [
           {
-            "hex": "#826B55",
+            "hex": "#826B56",
             "name": "Honeyed Caramel",
-            "pct": 35
+            "pct": 32
           },
           {
-            "hex": "#C7B9AF",
-            "name": "Marshmallow Cloud",
-            "pct": 20
+            "hex": "#9E9B99",
+            "name": "Oatmeal Fluff",
+            "pct": 19
           },
           {
-            "hex": "#55513A",
-            "name": "Sunlit Meadow",
+            "hex": "#B5826C",
+            "name": "Caramel Biscuit",
             "pct": 18
           },
           {
-            "hex": "#9F9588",
-            "name": "Oatmeal Fluff",
-            "pct": 15
+            "hex": "#C8B9B0",
+            "name": "Marshmallow Cloud",
+            "pct": 17
           },
           {
-            "hex": "#E3E3E4",
+            "hex": "#E4E3E3",
             "name": "Warm Biscuit",
-            "pct": 13
+            "pct": 14
           }
         ]
       },
@@ -663,7 +688,7 @@
         {
           "icon": "☁️",
           "title": "iCloud Rent-Free Landlord",
-          "stat": "23.8 GB",
+          "stat": "23.9 GB",
           "detail": "Original iCloud footage & stills starring Snowy"
         },
         {
@@ -681,7 +706,7 @@
         {
           "icon": "🫶",
           "title": "Yana's #1 Co-Star",
-          "stat": "432 frames",
+          "stat": "434 frames",
           "detail": "Real human × Labradoodle twin appearances"
         },
         {
@@ -704,13 +729,13 @@
         },
         {
           "label": "Jet-Setter",
-          "value": 93,
-          "raw": "102 GPS spots"
+          "value": 94,
+          "raw": "114 GPS spots"
         },
         {
           "label": "Co-Star Bond",
           "value": 91,
-          "raw": "432 w/ Yana"
+          "raw": "434 w/ Yana"
         },
         {
           "label": "Fluff Disguise",
@@ -728,7 +753,7 @@
             "53.3%"
           ],
           "correct_idx": 1,
-          "reveal": "25.7% (3,397 photos & videos, taking up 23.8 GB of iCloud)!"
+          "reveal": "25.7% (3,398 photos & videos, taking up 23.9 GB of iCloud)!"
         },
         {
           "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2026?",
@@ -744,24 +769,25 @@
         {
           "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
           "options": [
-            "Bangkok · Phloen Chit",
             "Pudong Riverside Trail",
-            "East Pudong · Jinqiao",
-            "Jinqiao / Biyun"
+            "Bangkok · Phloen Chit",
+            "Jinqiao / Biyun",
+            "Binjiang Avenue"
           ],
           "correct_idx": 1,
-          "reveal": "Pudong Riverside Trail took #1 with 168 photos across 11 visit days!"
+          "reveal": "Bangkok · Phloen Chit took #1 with 138 photos across 7 visit days!"
         }
       ],
       "persona": {
         "title": "Main-Character Fluffy Nomad",
         "subtitle": "Claimed 25.7% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
-        "top_spot": "Pudong Riverside Trail",
-        "cover_src": "/media/wrapped/glamour_2026_1_51592.jpg",
+        "top_spot": "Bangkok · Phloen Chit",
+        "cover_src": "/media/wrapped/glamour_2026_1_51753.jpg",
+        "cover_pos": "50% 48%",
         "badges": [
           "📸 25.7% Camera Roll Share",
           "🎬 178 min Filmography",
-          "🌿 #1 Turf: Pudong Riverside Trail",
+          "🌿 #1 Turf: Bangkok · Phloen Chit",
           "🕵️ Mistaken for Bichon"
         ]
       }
@@ -944,9 +970,10 @@
             "month": "2025-01",
             "short_label": "JAN",
             "count": 47,
-            "date": "2025-01-01",
-            "place": "Zhangjiabang Road",
-            "src": "/media/wrapped/month_2025_2025-01_12323.jpg"
+            "date": "2025-01-05",
+            "place": "Home",
+            "src": "/media/wrapped/month_2025_2025-01_12030.jpg",
+            "pos": "73% 40%"
           },
           {
             "month": "2025-02",
@@ -954,7 +981,8 @@
             "count": 4,
             "date": "2025-02-17",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_2025_2025-02_10959.jpg"
+            "src": "/media/wrapped/month_2025_2025-02_10948.jpg",
+            "pos": "71% 41%"
           },
           {
             "month": "2025-03",
@@ -962,7 +990,8 @@
             "count": 14,
             "date": "2025-03-13",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_2025_2025-03_10337.jpg"
+            "src": "/media/wrapped/month_2025_2025-03_10317.jpg",
+            "pos": "41% 28%"
           },
           {
             "month": "2025-04",
@@ -970,7 +999,8 @@
             "count": 4,
             "date": "2025-04-14",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_2025_2025-04_9900.jpg"
+            "src": "/media/wrapped/month_2025_2025-04_9900.jpg",
+            "pos": "56% 46%"
           },
           {
             "month": "2025-05",
@@ -978,15 +1008,17 @@
             "count": 22,
             "date": "2025-05-24",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-05_8121.jpg"
+            "src": "/media/wrapped/month_2025_2025-05_8085.jpg",
+            "pos": "40% 57%"
           },
           {
             "month": "2025-06",
             "short_label": "JUN",
             "count": 15,
-            "date": "2025-06-08",
+            "date": "2025-06-17",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-06_7785.jpg"
+            "src": "/media/wrapped/month_2025_2025-06_7535.jpg",
+            "pos": "36% 59%"
           },
           {
             "month": "2025-08",
@@ -994,7 +1026,8 @@
             "count": 6,
             "date": "2025-08-06",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-08_6728.jpg"
+            "src": "/media/wrapped/month_2025_2025-08_6728.jpg",
+            "pos": "58% 45%"
           },
           {
             "month": "2025-09",
@@ -1002,15 +1035,17 @@
             "count": 131,
             "date": "2025-09-27",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-09_5856.jpg"
+            "src": "/media/wrapped/month_2025_2025-09_5856.jpg",
+            "pos": "47% 48%"
           },
           {
             "month": "2025-10",
             "short_label": "OCT",
             "count": 368,
-            "date": "2025-10-09",
+            "date": "2025-10-02",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-10_5365.jpg"
+            "src": "/media/wrapped/month_2025_2025-10_5649.jpg",
+            "pos": "52% 46%"
           },
           {
             "month": "2025-11",
@@ -1018,22 +1053,25 @@
             "count": 329,
             "date": "2025-11-02",
             "place": "Home",
-            "src": "/media/wrapped/month_2025_2025-11_4716.jpg"
+            "src": "/media/wrapped/month_2025_2025-11_4716.jpg",
+            "pos": "49% 54%"
           },
           {
             "month": "2025-12",
             "short_label": "DEC",
             "count": 414,
-            "date": "2025-12-28",
+            "date": "2025-12-05",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_2025_2025-12_2259.jpg"
+            "src": "/media/wrapped/month_2025_2025-12_3121.jpg",
+            "pos": "52% 36%"
           }
         ],
         "biggest_day": {
           "date": "2025-12-06",
           "count": 74,
           "label": "74 snaps in one day",
-          "src": "/media/wrapped/biggest_2025_3173.jpg"
+          "src": "/media/wrapped/biggest_2025_3152.jpg",
+          "pos": "59% 57%"
         },
         "monthly": [
           {
@@ -1112,16 +1150,18 @@
         "peak_hour": 15,
         "peak_hour_label": "15:00–16:00",
         "night_owl": {
-          "date": "2025-12-28",
-          "time": "01:01",
-          "place": "Home",
-          "src": "/media/wrapped/night_2025_2267.jpg"
+          "date": "2025-12-13",
+          "time": "00:34",
+          "place": "Baijin Yuandi",
+          "src": "/media/wrapped/night_2025_2973.jpg",
+          "pos": "59% 46%"
         },
         "early_bird": {
           "date": "2025-09-05",
           "time": "07:36",
           "place": "Home",
-          "src": "/media/wrapped/early_2025_6390.jpg"
+          "src": "/media/wrapped/early_2025_6390.jpg",
+          "pos": "47% 44%"
         }
       },
       "lenses": [
@@ -1131,8 +1171,9 @@
           "tagline": "Daily walk & portrait staple",
           "count": 796,
           "pct": 61.3,
-          "sample_src": "/media/wrapped/lens_2025_main_5856.jpg",
-          "sample_date": "2025-09-27"
+          "sample_src": "/media/wrapped/lens_2025_main_5792.jpg",
+          "sample_date": "2025-09-27",
+          "pos": "57% 44%"
         },
         {
           "id": "front",
@@ -1140,8 +1181,9 @@
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 402,
           "pct": 30.9,
-          "sample_src": "/media/wrapped/lens_2025_front_8121.jpg",
-          "sample_date": "2025-05-24"
+          "sample_src": "/media/wrapped/lens_2025_front_3349.jpg",
+          "sample_date": "2025-11-30",
+          "pos": "40% 61%"
         },
         {
           "id": "ultrawide",
@@ -1149,8 +1191,9 @@
           "tagline": "Big-snoot comedic perspective",
           "count": 68,
           "pct": 5.2,
-          "sample_src": "/media/wrapped/lens_2025_ultrawide_3161.jpg",
-          "sample_date": "2025-12-06"
+          "sample_src": "/media/wrapped/lens_2025_ultrawide_5784.jpg",
+          "sample_date": "2025-09-27",
+          "pos": "53% 48%"
         },
         {
           "id": "tele",
@@ -1158,8 +1201,9 @@
           "tagline": "Long-range lawn zoomie stalker",
           "count": 33,
           "pct": 2.5,
-          "sample_src": "/media/wrapped/lens_2025_tele_2259.jpg",
-          "sample_date": "2025-12-28"
+          "sample_src": "/media/wrapped/lens_2025_tele_3157.jpg",
+          "sample_date": "2025-12-05",
+          "pos": "46% 36%"
         }
       ],
       "turf": {
@@ -1168,7 +1212,7 @@
           "Suzhou"
         ],
         "city_count": 2,
-        "unique_spots": 64,
+        "unique_spots": 71,
         "furthest_trip": {
           "name": "Kimpton Bamboo Grove · Suzhou",
           "km": 80
@@ -1209,25 +1253,28 @@
       "glamour_vs_chaos": {
         "glamour": [
           {
-            "date": "2025-12-28",
-            "place": "Shanghai Outing",
-            "score": 0.93,
-            "fav": false,
-            "src": "/media/wrapped/glamour_2025_1_2254.jpg"
-          },
-          {
             "date": "2025-09-27",
             "place": "Home",
             "score": 0.78,
             "fav": true,
-            "src": "/media/wrapped/glamour_2025_2_5856.jpg"
+            "src": "/media/wrapped/glamour_2025_1_5856.jpg",
+            "pos": "47% 48%"
           },
           {
-            "date": "2025-11-02",
-            "place": "Home",
-            "score": 0.8,
+            "date": "2025-12-28",
+            "place": "Shanghai Outing",
+            "score": 0.93,
             "fav": false,
-            "src": "/media/wrapped/glamour_2025_3_4716.jpg"
+            "src": "/media/wrapped/glamour_2025_2_2254.jpg",
+            "pos": "35% 46%"
+          },
+          {
+            "date": "2025-12-05",
+            "place": "Shanghai Outing",
+            "score": 0.77,
+            "fav": false,
+            "src": "/media/wrapped/glamour_2025_3_3157.jpg",
+            "pos": "46% 36%"
           }
         ],
         "chaos": [
@@ -1235,19 +1282,22 @@
             "date": "2025-11-01",
             "place": "Xuhui",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_2025_1_4643.jpg"
+            "src": "/media/wrapped/chaos_2025_1_4643.jpg",
+            "pos": "50% 69%"
           },
           {
             "date": "2025-11-13",
             "place": "Lujiazui Water Loop",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_2025_2_3860.jpg"
+            "src": "/media/wrapped/chaos_2025_2_3860.jpg",
+            "pos": "40% 62%"
           },
           {
             "date": "2025-11-17",
             "place": "Home",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_2025_3_3594.jpg"
+            "src": "/media/wrapped/chaos_2025_3_3594.jpg",
+            "pos": "41% 49%"
           }
         ]
       },
@@ -1341,27 +1391,27 @@
           {
             "hex": "#6D813C",
             "name": "Riverside Meadow",
-            "pct": 35
+            "pct": 37
           },
           {
-            "hex": "#9F7D54",
+            "hex": "#9F7E54",
             "name": "Honeyed Caramel",
-            "pct": 28
+            "pct": 34
           },
           {
-            "hex": "#83B3E3",
-            "name": "West Bund Dusk",
-            "pct": 15
-          },
-          {
-            "hex": "#821E28",
-            "name": "Caramel Biscuit",
-            "pct": 11
-          },
-          {
-            "hex": "#CB9936",
+            "hex": "#D0AF83",
             "name": "Golden Hour Walk",
-            "pct": 10
+            "pct": 14
+          },
+          {
+            "hex": "#BA8921",
+            "name": "Warm Biscuit",
+            "pct": 9
+          },
+          {
+            "hex": "#6E4D27",
+            "name": "Warm Cocoa Fur",
+            "pct": 8
           }
         ]
       },
@@ -1410,8 +1460,8 @@
         },
         {
           "label": "Jet-Setter",
-          "value": 89,
-          "raw": "64 GPS spots"
+          "value": 90,
+          "raw": "71 GPS spots"
         },
         {
           "label": "Co-Star Bond",
@@ -1463,7 +1513,8 @@
         "title": "Riverside Zoomie Rookie",
         "subtitle": "Claimed 12.1% of Yana's 2025 camera roll, clocked 0.9 hrs of video, and convinced Apple AI he was a Havanese 119 times.",
         "top_spot": "South Shanghai Coast",
-        "cover_src": "/media/wrapped/glamour_2025_1_2254.jpg",
+        "cover_src": "/media/wrapped/glamour_2025_1_5856.jpg",
+        "cover_pos": "47% 48%",
         "badges": [
           "📸 12.1% Camera Roll Share",
           "🎬 52 min Filmography",
@@ -1475,7 +1526,7 @@
     "all": {
       "label": "All-Time (2024–2026)",
       "takeover": {
-        "snowy_total": 4903,
+        "snowy_total": 4904,
         "library_total": 34818,
         "share_pct": 14.1,
         "storage_gb": 31.7,
@@ -1483,12 +1534,12 @@
         "yoy_growth_pct": null,
         "yoy_multiplier": null,
         "photos": 4176,
-        "videos": 727,
-        "video_minutes": 243.0,
+        "videos": 728,
+        "video_minutes": 243.3,
         "movies_equiv": 2.6,
         "live_photos": 3487,
         "favorites": 135,
-        "yana_co_count": 832,
+        "yana_co_count": 834,
         "longest_video_sec": 243.0,
         "longest_video_date": "2026-03-26"
       },
@@ -1653,7 +1704,7 @@
           "2026-12-04": 9,
           "2026-12-05": 13,
           "2026-12-06": 1,
-          "2026-12-11": 46
+          "2026-12-11": 47
         },
         "active_days": 263,
         "longest_streak": 13,
@@ -1667,7 +1718,7 @@
           565,
           486,
           639,
-          577,
+          578,
           972,
           1003
         ],
@@ -1703,7 +1754,7 @@
             "label": "Winter",
             "months": "Dec–Feb",
             "emoji": "❄️",
-            "count": 1163,
+            "count": 1164,
             "pct": 24
           }
         ],
@@ -1712,9 +1763,10 @@
             "month": "2026-01",
             "short_label": "JAN '26",
             "count": 157,
-            "date": "2026-01-31",
+            "date": "2026-01-21",
             "place": "Home",
-            "src": "/media/wrapped/month_all_2026-01_43700.jpg"
+            "src": "/media/wrapped/month_all_2026-01_43498.jpg",
+            "pos": "32% 66%"
           },
           {
             "month": "2026-02",
@@ -1722,23 +1774,26 @@
             "count": 218,
             "date": "2026-02-15",
             "place": "Bangkok · Phloen Chit",
-            "src": "/media/wrapped/month_all_2026-02_44496.jpg"
+            "src": "/media/wrapped/month_all_2026-02_44496.jpg",
+            "pos": "52% 32%"
           },
           {
             "month": "2026-03",
             "short_label": "MAR '26",
             "count": 251,
-            "date": "2026-03-31",
-            "place": "Jinyang",
-            "src": "/media/wrapped/month_all_2026-03_48881.jpg"
+            "date": "2026-03-30",
+            "place": "Home",
+            "src": "/media/wrapped/month_all_2026-03_48805.jpg",
+            "pos": "47% 50%"
           },
           {
             "month": "2026-04",
             "short_label": "APR '26",
             "count": 248,
-            "date": "2026-04-10",
+            "date": "2026-04-27",
             "place": "Home",
-            "src": "/media/wrapped/month_all_2026-04_49316.jpg"
+            "src": "/media/wrapped/month_all_2026-04_49911.jpg",
+            "pos": "46% 39%"
           },
           {
             "month": "2026-05",
@@ -1746,15 +1801,17 @@
             "count": 196,
             "date": "2026-05-01",
             "place": "Yuedong Park",
-            "src": "/media/wrapped/month_all_2026-05_50030.jpg"
+            "src": "/media/wrapped/month_all_2026-05_50030.jpg",
+            "pos": "47% 55%"
           },
           {
             "month": "2026-06",
             "short_label": "JUN '26",
             "count": 831,
-            "date": "2026-06-01",
-            "place": "Jinqiao / Biyun",
-            "src": "/media/wrapped/month_all_2026-06_51678.jpg"
+            "date": "2026-06-02",
+            "place": "Home",
+            "src": "/media/wrapped/month_all_2026-06_51753.jpg",
+            "pos": "50% 48%"
           },
           {
             "month": "2026-07",
@@ -1762,15 +1819,17 @@
             "count": 9,
             "date": "2026-07-01",
             "place": "Shanghai Outing",
-            "src": "/media/wrapped/month_all_2026-07_53821.jpg"
+            "src": "/media/wrapped/month_all_2026-07_53821.jpg",
+            "pos": "60% 56%"
           },
           {
             "month": "2026-08",
             "short_label": "AUG '26",
             "count": 337,
-            "date": "2026-08-06",
-            "place": "Jinqiao / Biyun",
-            "src": "/media/wrapped/month_all_2026-08_54686.jpg"
+            "date": "2026-08-08",
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_all_2026-08_54932.jpg",
+            "pos": "54% 38%"
           },
           {
             "month": "2026-09",
@@ -1778,7 +1837,8 @@
             "count": 351,
             "date": "2026-09-20",
             "place": "Dong'an Greenway",
-            "src": "/media/wrapped/month_all_2026-09_64825.jpg"
+            "src": "/media/wrapped/month_all_2026-09_64811.jpg",
+            "pos": "42% 48%"
           },
           {
             "month": "2026-10",
@@ -1786,30 +1846,34 @@
             "count": 321,
             "date": "2026-10-09",
             "place": "Home",
-            "src": "/media/wrapped/month_all_2026-10_65963.jpg"
+            "src": "/media/wrapped/month_all_2026-10_65963.jpg",
+            "pos": "59% 52%"
           },
           {
             "month": "2026-11",
             "short_label": "NOV '26",
             "count": 276,
-            "date": "2026-11-21",
+            "date": "2026-11-29",
             "place": "East Pudong · Jinqiao",
-            "src": "/media/wrapped/month_all_2026-11_67327.jpg"
+            "src": "/media/wrapped/month_all_2026-11_67872.jpg",
+            "pos": "57% 70%"
           },
           {
             "month": "2026-12",
             "short_label": "DEC '26",
-            "count": 202,
+            "count": 203,
             "date": "2026-12-03",
-            "place": "Pudong Riverside Trail",
-            "src": "/media/wrapped/month_all_2026-12_68095.jpg"
+            "place": "Shanghai Outing",
+            "src": "/media/wrapped/month_all_2026-12_68108.jpg",
+            "pos": "31% 27%"
           }
         ],
         "biggest_day": {
           "date": "2026-06-01",
           "count": 141,
           "label": "Children's Day Shoot! 🎈",
-          "src": "/media/wrapped/biggest_all_51678.jpg"
+          "src": "/media/wrapped/biggest_all_51621.jpg",
+          "pos": "58% 40%"
         },
         "monthly": [
           {
@@ -1918,7 +1982,7 @@
           },
           {
             "month": "2026-12",
-            "count": 202
+            "count": 203
           }
         ]
       },
@@ -1938,7 +2002,7 @@
           258,
           162,
           271,
-          395,
+          396,
           645,
           649,
           557,
@@ -1952,16 +2016,18 @@
         "peak_hour": 16,
         "peak_hour_label": "16:00–17:00",
         "night_owl": {
-          "date": "2026-06-11",
-          "time": "01:22",
-          "place": "Home",
-          "src": "/media/wrapped/night_all_52532.jpg"
+          "date": "2025-12-13",
+          "time": "00:34",
+          "place": "Baijin Yuandi",
+          "src": "/media/wrapped/night_all_2973.jpg",
+          "pos": "59% 46%"
         },
         "early_bird": {
-          "date": "2026-02-14",
-          "time": "06:26",
-          "place": "Shanghai Pudong International Airport",
-          "src": "/media/wrapped/early_all_44167.jpg"
+          "date": "2025-09-05",
+          "time": "07:36",
+          "place": "Home",
+          "src": "/media/wrapped/early_all_6390.jpg",
+          "pos": "47% 44%"
         }
       },
       "lenses": [
@@ -1969,10 +2035,11 @@
           "id": "main",
           "label": "1x Main Cam",
           "tagline": "Daily walk & portrait staple",
-          "count": 3026,
+          "count": 3027,
           "pct": 63.9,
           "sample_src": "/media/wrapped/lens_all_main_5856.jpg",
-          "sample_date": "2025-09-27"
+          "sample_date": "2025-09-27",
+          "pos": "47% 48%"
         },
         {
           "id": "front",
@@ -1980,8 +2047,9 @@
           "tagline": "Up-close boop & Yana co-star cam",
           "count": 1274,
           "pct": 26.9,
-          "sample_src": "/media/wrapped/lens_all_front_48999.jpg",
-          "sample_date": "2026-04-02"
+          "sample_src": "/media/wrapped/lens_all_front_52798.jpg",
+          "sample_date": "2026-06-15",
+          "pos": "52% 44%"
         },
         {
           "id": "ultrawide",
@@ -1989,8 +2057,9 @@
           "tagline": "Big-snoot comedic perspective",
           "count": 271,
           "pct": 5.7,
-          "sample_src": "/media/wrapped/lens_all_ultrawide_1644.jpg",
-          "sample_date": "2026-01-14"
+          "sample_src": "/media/wrapped/lens_all_ultrawide_52438.jpg",
+          "sample_date": "2026-06-10",
+          "pos": "45% 47%"
         },
         {
           "id": "tele",
@@ -1998,8 +2067,9 @@
           "tagline": "Long-range lawn zoomie stalker",
           "count": 163,
           "pct": 3.4,
-          "sample_src": "/media/wrapped/lens_all_tele_2259.jpg",
-          "sample_date": "2025-12-28"
+          "sample_src": "/media/wrapped/lens_all_tele_3121.jpg",
+          "sample_date": "2025-12-05",
+          "pos": "52% 36%"
         }
       ],
       "turf": {
@@ -2011,26 +2081,21 @@
           "Bangkok"
         ],
         "city_count": 5,
-        "unique_spots": 140,
+        "unique_spots": 159,
         "furthest_trip": {
           "name": "Bangkok · Phloen Chit",
           "km": 2888
         },
         "top_spots": [
           {
-            "name": "Pudong Riverside Trail",
-            "days": 13,
-            "photos": 173
-          },
-          {
             "name": "Bangkok · Phloen Chit",
             "days": 7,
             "photos": 138
           },
           {
-            "name": "East Pudong · Jinqiao",
-            "days": 2,
-            "photos": 105
+            "name": "Pudong Riverside Trail",
+            "days": 6,
+            "photos": 108
           },
           {
             "name": "Jinqiao / Biyun",
@@ -2043,6 +2108,11 @@
             "photos": 92
           },
           {
+            "name": "Binjiang Avenue",
+            "days": 12,
+            "photos": 90
+          },
+          {
             "name": "Jinyang",
             "days": 11,
             "photos": 83
@@ -2052,25 +2122,28 @@
       "glamour_vs_chaos": {
         "glamour": [
           {
-            "date": "2025-12-28",
-            "place": "Shanghai Outing",
-            "score": 0.93,
-            "fav": false,
-            "src": "/media/wrapped/glamour_all_1_2254.jpg"
-          },
-          {
             "date": "2025-09-27",
             "place": "Home",
             "score": 0.78,
             "fav": true,
-            "src": "/media/wrapped/glamour_all_2_5856.jpg"
+            "src": "/media/wrapped/glamour_all_1_5856.jpg",
+            "pos": "47% 48%"
           },
           {
-            "date": "2026-06-01",
-            "place": "Jinqiao / Biyun",
-            "score": 0.86,
+            "date": "2026-06-02",
+            "place": "Home",
+            "score": 0.82,
             "fav": false,
-            "src": "/media/wrapped/glamour_all_3_51592.jpg"
+            "src": "/media/wrapped/glamour_all_2_51753.jpg",
+            "pos": "50% 48%"
+          },
+          {
+            "date": "2025-12-28",
+            "place": "Shanghai Outing",
+            "score": 0.93,
+            "fav": false,
+            "src": "/media/wrapped/glamour_all_3_2254.jpg",
+            "pos": "35% 46%"
           }
         ],
         "chaos": [
@@ -2078,19 +2151,22 @@
             "date": "2026-09-27",
             "place": "Pudong Riverside Trail",
             "caption": "Too fast for iPhone shutter speed 💨",
-            "src": "/media/wrapped/chaos_all_1_65126.jpg"
+            "src": "/media/wrapped/chaos_all_1_65126.jpg",
+            "pos": "34% 76%"
           },
           {
             "date": "2025-11-01",
             "place": "Xuhui",
             "caption": "Zero regret, maximum fur blur 🌀",
-            "src": "/media/wrapped/chaos_all_2_4643.jpg"
+            "src": "/media/wrapped/chaos_all_2_4643.jpg",
+            "pos": "50% 69%"
           },
           {
             "date": "2026-10-02",
             "place": "Binjiang Avenue",
             "caption": "Uncapturable noodle energy ⚡",
-            "src": "/media/wrapped/chaos_all_3_65660.jpg"
+            "src": "/media/wrapped/chaos_all_3_65660.jpg",
+            "pos": "43% 76%"
           }
         ]
       },
@@ -2100,7 +2176,7 @@
         "tags": [
           {
             "label": "Grass",
-            "count": 999
+            "count": 1000
           },
           {
             "label": "Furniture",
@@ -2179,31 +2255,31 @@
         ]
       },
       "aura": {
-        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Warm Biscuit",
+        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Golden Hour Walk",
         "swatches": [
           {
-            "hex": "#876A3F",
+            "hex": "#9F7D54",
             "name": "Honeyed Caramel",
-            "pct": 40
+            "pct": 39
           },
           {
-            "hex": "#9A836D",
-            "name": "Warm Biscuit",
-            "pct": 22
-          },
-          {
-            "hex": "#C9B39F",
+            "hex": "#B29B87",
             "name": "Golden Hour Walk",
-            "pct": 16
+            "pct": 19
           },
           {
-            "hex": "#56513B",
-            "name": "Sunlit Meadow",
-            "pct": 13
+            "hex": "#6B543D",
+            "name": "Warm Cocoa Fur",
+            "pct": 19
           },
           {
-            "hex": "#E3E3E4",
+            "hex": "#C8BAB0",
             "name": "Marshmallow Cloud",
+            "pct": 15
+          },
+          {
+            "hex": "#F8CE9A",
+            "name": "Warm Biscuit",
             "pct": 8
           }
         ]
@@ -2230,7 +2306,7 @@
         {
           "icon": "🫶",
           "title": "Yana's #1 Co-Star",
-          "stat": "832 frames",
+          "stat": "834 frames",
           "detail": "Real human × Labradoodle twin appearances"
         },
         {
@@ -2254,12 +2330,12 @@
         {
           "label": "Jet-Setter",
           "value": 99,
-          "raw": "140 GPS spots"
+          "raw": "159 GPS spots"
         },
         {
           "label": "Co-Star Bond",
           "value": 99,
-          "raw": "832 w/ Yana"
+          "raw": "834 w/ Yana"
         },
         {
           "label": "Fluff Disguise",
@@ -2277,7 +2353,7 @@
             "41.7%"
           ],
           "correct_idx": 1,
-          "reveal": "14.1% (4,903 photos & videos, taking up 31.7 GB of iCloud)!"
+          "reveal": "14.1% (4,904 photos & videos, taking up 31.7 GB of iCloud)!"
         },
         {
           "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2024–2026?",
@@ -2293,24 +2369,25 @@
         {
           "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
           "options": [
-            "Bangkok · Phloen Chit",
             "Pudong Riverside Trail",
-            "East Pudong · Jinqiao",
-            "Jinqiao / Biyun"
+            "Bangkok · Phloen Chit",
+            "Jinqiao / Biyun",
+            "Dong'an Greenway"
           ],
           "correct_idx": 1,
-          "reveal": "Pudong Riverside Trail took #1 with 173 photos across 13 visit days!"
+          "reveal": "Bangkok · Phloen Chit took #1 with 138 photos across 7 visit days!"
         }
       ],
       "persona": {
         "title": "SF → LA ↔ Shanghai Legend",
-        "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.0 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
-        "top_spot": "Pudong Riverside Trail",
-        "cover_src": "/media/wrapped/glamour_all_1_2254.jpg",
+        "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.1 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
+        "top_spot": "Bangkok · Phloen Chit",
+        "cover_src": "/media/wrapped/glamour_all_1_5856.jpg",
+        "cover_pos": "47% 48%",
         "badges": [
           "📸 14.1% Camera Roll Share",
           "🎬 243 min Filmography",
-          "🌿 #1 Turf: Pudong Riverside Trail",
+          "🌿 #1 Turf: Bangkok · Phloen Chit",
           "🕵️ Mistaken for Bichon"
         ]
       }

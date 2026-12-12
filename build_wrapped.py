@@ -261,6 +261,39 @@ def classify_lens(model):
     return "main"
 
 
+def photo_portrait_score(a):
+    sz = a.get("face_sz", 0.0)
+    cx = a.get("face_cx", 0.5)
+    cy = a.get("face_cy", 0.5)
+    face_ok = 1.25 if sz >= 0.16 else (0.45 if sz >= 0.10 else -1.6)
+    frame_ok = 0.25 if (0.25 <= cy <= 0.78 and 0.18 <= cx <= 0.82) else 0.0
+    size_bonus = min(0.32, sz * 0.9) if sz <= 0.52 else 0.18
+    return face_ok + frame_ok + size_bonus + a["aes"] * 1.1 + a["sharp"] * 0.35 + (0.22 if a["fav"] else 0.0)
+
+
+def compute_object_position(a):
+    sz = a.get("face_sz", 0.0)
+    fcx = a.get("face_cx", 0.5)
+    fcy = a.get("face_cy", 0.5)
+    bh = a.get("body_h", 0.0)
+    bcx = a.get("body_cx", 0.5)
+    bcy = a.get("body_cy", 0.5)
+    if sz > 0 and bh > 0:
+        cx = 0.7 * fcx + 0.3 * bcx
+        cy_css = 0.7 * (1.0 - fcy) + 0.3 * (1.0 - bcy)
+    elif sz > 0:
+        cx = fcx
+        cy_css = 1.0 - fcy
+    elif bh > 0:
+        cx = bcx
+        cy_css = 1.0 - bcy
+    else:
+        return "50% 45%"
+    cx_pct = max(18, min(82, round(cx * 100)))
+    cy_pct = max(16, min(82, round(cy_css * 100)))
+    return f"{cx_pct}% {cy_pct}%"
+
+
 def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_asset, prev_total=None):
     if not assets:
         return None
@@ -297,16 +330,20 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     streak = longest_streak(set(day_counts.keys()))
     biggest_date, biggest_cnt = day_counts.most_common(1)[0]
 
-    # Pick cover photo for biggest day (real camera still photo with best aesthetic score)
+    # Pick cover photo for biggest day (prefer clear happy face portrait)
     biggest_cands = [
         a for a in assets
         if a["date"] == biggest_date and a["kind"] == 0 and a["lens"] and a["pk"] in place_by_asset
     ]
-    biggest_cands.sort(key=lambda x: ((1 if x["fav"] else 0), x["aes"]), reverse=True)
+    biggest_cands.sort(key=photo_portrait_score, reverse=True)
     biggest_src = None
+    biggest_pos = "50% 45%"
+    used_hero_pks = set()
     for cand in biggest_cands:
         biggest_src = export_still(cand, f"biggest_{period_key}_{cand['pk']}.jpg", max_dim=880)
         if biggest_src:
+            biggest_pos = compute_object_position(cand)
+            used_hero_pks.add(cand["pk"])
             break
 
     biggest_label = f"{biggest_cnt} snaps in one day"
@@ -361,16 +398,25 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     for m_key in reel_months:
         cands = sorted(
             by_month_stills[m_key],
-            key=lambda a: (1 if a["lens"] else 0, 1 if (a["fn"] or "").lower().endswith((".jpg", ".jpeg", ".heic")) else 0, 1 if a["fav"] else 0, a["aes"], a["pk"]),
+            key=lambda a: (
+                1 if a["lens"] else 0,
+                1 if (a["fn"] or "").lower().endswith((".jpg", ".jpeg", ".heic")) else 0,
+                1 if a["pk"] not in used_hero_pks else 0,
+                photo_portrait_score(a),
+                a["pk"],
+            ),
             reverse=True,
         )
         best_src = None
+        best_pos = "50% 45%"
         best_date = m_key
         best_place = "Home"
         for a in cands:
             src = export_still(a, f"month_{period_key}_{m_key}_{a['pk']}.jpg", max_dim=540)
             if src:
                 best_src = src
+                best_pos = compute_object_position(a)
+                used_hero_pks.add(a["pk"])
                 best_date = a["date"]
                 pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
                 best_place = "Home" if cat == "home" else pl
@@ -388,6 +434,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "date": best_date,
             "place": best_place,
             "src": best_src or "",
+            "pos": best_pos,
         })
 
     # Calendar heatmap days: for "all", show trailing 365 days ending at max_date
@@ -407,14 +454,16 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     peak_hour = max(range(24), key=lambda h: hour_counts[h])
     peak_hour_label = f"{peak_hour:02d}:00–{(peak_hour + 1) % 24:02d}:00"
 
-    # Night Owl (00:00 - 04:59) & Early Bird (05:00 - 09:59) real camera still photos
+    # Night Owl (00:00 - 04:59) & Early Bird (05:00 - 09:59) real camera still photos with clear face
     night_cands = [
         a for a in assets
         if a["kind"] == 0 and a["lens"] and 0 <= a["dt"].hour < 5
     ]
-    night_cands.sort(key=lambda a: (a["dt"].hour * 60 + a["dt"].minute, a["aes"]), reverse=True)
+    night_clear = [a for a in night_cands if a.get("face_sz", 0.0) >= 0.12]
+    night_pool = night_clear if night_clear else night_cands
+    night_pool.sort(key=lambda a: (photo_portrait_score(a), a["dt"].hour * 60 + a["dt"].minute), reverse=True)
     night_owl = None
-    for a in night_cands:
+    for a in night_pool:
         src = export_still(a, f"night_{period_key}_{a['pk']}.jpg", max_dim=880)
         if src:
             pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
@@ -423,6 +472,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
                 "time": a["dt"].strftime("%H:%M"),
                 "place": "Home" if cat == "home" else pl,
                 "src": src,
+                "pos": compute_object_position(a),
             }
             break
 
@@ -430,9 +480,15 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         a for a in assets
         if a["kind"] == 0 and a["lens"] and 5 <= a["dt"].hour < 10
     ]
-    early_cands.sort(key=lambda a: (a["dt"].hour * 60 + a["dt"].minute, -a["aes"]))
+    early_5to8 = [a for a in early_cands if 5 <= a["dt"].hour < 9 and a.get("face_sz", 0.0) >= 0.12]
+    early_clear = [a for a in early_cands if a.get("face_sz", 0.0) >= 0.12]
+    early_pool = early_5to8 if early_5to8 else (early_clear if early_clear else early_cands)
+    early_pool.sort(
+        key=lambda a: photo_portrait_score(a) - (a["dt"].hour * 60 + a["dt"].minute) / 900.0,
+        reverse=True,
+    )
     early_bird = None
-    for a in early_cands:
+    for a in early_pool:
         src = export_still(a, f"early_{period_key}_{a['pk']}.jpg", max_dim=880)
         if src:
             pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
@@ -441,6 +497,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
                 "time": a["dt"].strftime("%H:%M"),
                 "place": "Home" if cat == "home" else pl,
                 "src": src,
+                "pos": compute_object_position(a),
             }
             break
 
@@ -466,19 +523,22 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     for k, label, tagline in lens_meta:
         cands = sorted(
             by_lens[k],
-            key=lambda a: (1 if a["fav"] else 0, a["aes"], a["pk"]),
+            key=lambda a: (1 if a["pk"] not in used_hero_pks else 0, photo_portrait_score(a), a["pk"]),
             reverse=True,
         )
         sample_src = None
         sample_date = ""
+        sample_pos = "50% 45%"
         for a in cands:
             if a["pk"] in used_lens_pks:
                 continue
             src = export_still(a, f"lens_{period_key}_{k}_{a['pk']}.jpg", max_dim=720)
             if src:
                 used_lens_pks.add(a["pk"])
+                used_hero_pks.add(a["pk"])
                 sample_src = src
                 sample_date = a["date"]
+                sample_pos = compute_object_position(a)
                 break
         lenses.append({
             "id": k,
@@ -488,6 +548,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "pct": round(lens_cnt[k] / lens_total * 100.0, 1),
             "sample_src": sample_src or "",
             "sample_date": sample_date,
+            "pos": sample_pos,
         })
 
     # Turf & Travel (strictly excluding Home GPS and generic catch-all names!)
@@ -528,7 +589,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     # Glamour vs Chaos (Top 3 distinct-day best real camera photos vs Top 3 distinct-day wild blur/action shots)
     glamour_sorted = sorted(
         still_assets,
-        key=lambda a: (a["aes"] + (0.14 if a["fav"] else 0.0), a["pk"]),
+        key=lambda a: (1 if a.get("face_sz", 0.0) >= 0.10 else 0, a["aes"] + (0.14 if a["fav"] else 0.0) + min(0.18, a.get("face_sz", 0.0) * 0.4), a["pk"]),
         reverse=True,
     )
     glamour = []
@@ -548,6 +609,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "score": round(a["aes"], 2),
             "fav": bool(a["fav"]),
             "src": src,
+            "pos": compute_object_position(a),
         })
         if len(glamour) >= 3:
             break
@@ -592,6 +654,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "place": "Home" if cat == "home" else pl,
             "caption": chaos_captions[(idx - 1) % len(chaos_captions)],
             "src": src,
+            "pos": compute_object_position(a),
         })
         if len(chaos) >= 3:
             break
@@ -740,6 +803,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
                 "count": biggest_cnt,
                 "label": biggest_label,
                 "src": biggest_src or (glamour[0]["src"] if glamour else ""),
+                "pos": biggest_pos if biggest_src else (glamour[0].get("pos", "50% 45%") if glamour else "50% 45%"),
             },
             "monthly": [{"month": m, "count": month_counts[m]} for m in sorted(month_counts.keys())],
         },
@@ -777,6 +841,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "subtitle": persona_sub,
             "top_spot": top_spot_name,
             "cover_src": glamour[0]["src"] if glamour else (biggest_src or ""),
+            "cover_pos": glamour[0].get("pos", "50% 45%") if glamour else biggest_pos,
             "badges": [
                 f"📸 {share_pct}% Camera Roll Share",
                 f"🎬 {video_min:.0f} min Filmography",
@@ -805,7 +870,7 @@ def main():
 
     # Load all non-trashed Snowy assets >= 2024
     rows = cur.execute("""
-        SELECT DISTINCT
+        SELECT
             a.Z_PK, a.ZUUID, a.ZDATECREATED, a.ZKIND, a.ZKINDSUBTYPE, a.ZDURATION,
             a.ZFAVORITE, a.ZLATITUDE, a.ZLONGITUDE, a.ZDIRECTORY, a.ZFILENAME,
             COALESCE(a.ZOVERALLAESTHETICSCORE, 0.5),
@@ -815,7 +880,10 @@ def main():
             COALESCE(ca.ZFAILURESCORE, 0.0),
             COALESCE(ca.ZSHARPLYFOCUSEDSUBJECTSCORE, 0.5),
             COALESCE(aa.ZORIGINALFILESIZE, 0),
-            COALESCE(a.ZDEPTHTYPE, 0)
+            COALESCE(a.ZDEPTHTYPE, 0),
+            COALESCE(f.ZCENTERX, 0.0), COALESCE(f.ZCENTERY, 0.0), COALESCE(f.ZSIZE, 0.0),
+            COALESCE(f.ZBODYCENTERX, 0.0), COALESCE(f.ZBODYCENTERY, 0.0), COALESCE(f.ZBODYWIDTH, 0.0), COALESCE(f.ZBODYHEIGHT, 0.0),
+            COALESCE(a.ZWIDTH, 0), COALESCE(a.ZHEIGHT, 0)
         FROM ZASSET a
         JOIN ZDETECTEDFACE f ON f.ZASSETFORFACE = a.Z_PK
         LEFT JOIN ZADDITIONALASSETATTRIBUTES aa ON aa.ZASSET = a.Z_PK
@@ -828,6 +896,14 @@ def main():
         ORDER BY a.ZDATECREATED ASC
     """, (sync_snowy.SNOWY_PERSON_PK, sync_snowy.MIN_DATE_TS)).fetchall()
 
+    # Deduplicate by Z_PK keeping largest face/body detection box
+    best_rows_by_pk = {}
+    for row in rows:
+        pk = row[0]
+        rank = (float(row[21] or 0.0), float(row[24] or 0.0) * float(row[25] or 0.0))
+        if pk not in best_rows_by_pk or rank > best_rows_by_pk[pk][0]:
+            best_rows_by_pk[pk] = (rank, row)
+
     # Moment titles
     moments = {
         r[0]: r[1]
@@ -838,10 +914,11 @@ def main():
     assets = []
     place_by_asset = {}
     uuid_set = set()
-    for (
+    for _, (
         pk, zuuid, ts, kind, subtype, dur, fav, lat, lon, zdir, zfn,
-        aes, zmoment, rev_blob, lens, fail, sharp, file_size, depth_type
-    ) in rows:
+        aes, zmoment, rev_blob, lens, fail, sharp, file_size, depth_type,
+        fcx, fcy, fsz, bcx, bcy, bw, bh, img_w, img_h
+    ) in best_rows_by_pk.values():
         if pk in excluded or ts is None:
             continue
         dt = (sync_snowy.COREDATA_EPOCH + datetime.timedelta(seconds=ts)).astimezone(TZ)
@@ -873,6 +950,15 @@ def main():
             "sharp": float(sharp or 0.5),
             "file_size": int(file_size or 0),
             "depth_type": int(depth_type or 0),
+            "face_cx": float(fcx or 0.0),
+            "face_cy": float(fcy or 0.0),
+            "face_sz": float(fsz or 0.0),
+            "body_cx": float(bcx or 0.0),
+            "body_cy": float(bcy or 0.0),
+            "body_w": float(bw or 0.0),
+            "body_h": float(bh or 0.0),
+            "img_w": int(img_w or 0),
+            "img_h": int(img_h or 0),
         })
 
     # Query library totals per year
