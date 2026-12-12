@@ -3,24 +3,24 @@
 
   const SPRITE_URLS = {
     gaze: [
-      ["./media/sprites/gaze_0_0.png?v=6", "./media/sprites/gaze_0_1.png?v=6", "./media/sprites/gaze_0_2.png?v=6"],
-      ["./media/sprites/gaze_1_0.png?v=6", "./media/sprites/gaze_1_1.png?v=6", "./media/sprites/gaze_1_2.png?v=6"],
-      ["./media/sprites/gaze_2_0.png?v=6", "./media/sprites/gaze_2_1.png?v=6", "./media/sprites/gaze_2_2.png?v=6"],
+      ["./media/sprites/gaze_0_0.png?v=7", "./media/sprites/gaze_0_1.png?v=7", "./media/sprites/gaze_0_2.png?v=7"],
+      ["./media/sprites/gaze_1_0.png?v=7", "./media/sprites/gaze_1_1.png?v=7", "./media/sprites/gaze_1_2.png?v=7"],
+      ["./media/sprites/gaze_2_0.png?v=7", "./media/sprites/gaze_2_1.png?v=7", "./media/sprites/gaze_2_2.png?v=7"],
     ],
-    excited: "./media/sprites/expr_puppy.png?v=5",
+    excited: "./media/sprites/expr_puppy.png?v=6",
     // Real iCloud album Snowy expressions (silky fur-edge cutouts!)
     expr: {
-      wink: "./media/sprites/expr_wink.png?v=5",
-      laugh: "./media/sprites/expr_laugh.png?v=5",
-      tilt: "./media/sprites/expr_tilt.png?v=5",
-      sideeye: "./media/sprites/expr_sideeye.png?v=5",
-      bedhead: "./media/sprites/expr_bedhead.png?v=5",
-      sleepy: "./media/sprites/expr_sleepy.png?v=5",
-      puppy: "./media/sprites/expr_puppy.png?v=5",
-      ski: "./media/sprites/expr_ski.png?v=5",
+      wink: "./media/sprites/expr_wink.png?v=6",
+      laugh: "./media/sprites/expr_laugh.png?v=6",
+      tilt: "./media/sprites/expr_tilt.png?v=6",
+      sideeye: "./media/sprites/expr_sideeye.png?v=6",
+      bedhead: "./media/sprites/expr_bedhead.png?v=6",
+      sleepy: "./media/sprites/expr_sleepy.png?v=6",
+      puppy: "./media/sprites/expr_puppy.png?v=6",
+      ski: "./media/sprites/expr_ski.png?v=6",
     },
-    petBliss: "./media/sprites/pet_bliss.png?v=6",
-    petSquish: "./media/sprites/pet_squish.png?v=6",
+    petBliss: "./media/sprites/pet_bliss.png?v=7",
+    petSquish: "./media/sprites/pet_squish.png?v=7",
     // Full-body razor-clean transparent action cutouts (NO circle background!)
     bodyRun: "./media/sprites/body_run.png?v=3",
     bodyLeapFrisbee: "./media/sprites/body_leap_frisbee.png?v=3",
@@ -745,10 +745,10 @@
             if (this.toyMode === "hand" && this.dog.portraitMode) {
               if (dDog < this.circleR * 0.96) {
                 this.stageEl.classList.add("is-dragging");
-                // Compute exact normalized grab point (u, v) on Snowy's fluffy portrait!
-                const size = this.circleR * 2.26;
+                // Compute exact normalized grab point (u, v) on Snowy's portrait inside the circle!
+                const size = this.circleR * 1.98;
                 const topLeftX = this.dog.x - size / 2;
-                const topLeftY = this.dog.y + size * 0.06 - size / 2;
+                const topLeftY = this.dog.y + size * 0.04 - size / 2;
                 const u = clamp((pt.x - topLeftX) / size, 0.16, 0.84);
                 const v = clamp((pt.y - topLeftY) / size, 0.14, 0.84);
                 this.dog.grabU = u;
@@ -1379,11 +1379,11 @@
             const rawDx = this.pointer.x - this.pointer.downX;
             const rawDy = this.pointer.y - this.pointer.downY;
             const pullDist = Math.hypot(rawDx, rawDy);
-            // Generous juicy elastic cheek stretch (up to ~100px localized pull!) with anchored chest
-            targetWarpDx = clamp(rawDx * 0.9, -100, 100);
-            targetWarpDy = clamp(rawDy * 0.78, -76, 76);
-            targetStretchX = clamp(rawDx * 0.06, -10, 10);
-            targetStretchY = clamp(rawDy * 0.05, -8, 8);
+            // Juicy mochi-cheek stretch scaled to stay cleanly contained inside the orange circle
+            targetWarpDx = clamp(rawDx * 0.65, -58, 58);
+            targetWarpDy = clamp(rawDy * 0.58, -46, 46);
+            targetStretchX = clamp(rawDx * 0.04, -8, 8);
+            targetStretchY = clamp(rawDy * 0.04, -7, 7);
             this.dog.handPose = "pinch";
             this.dog.petComfort = clamp(this.dog.petComfort + dt * (24 + pullDist * 0.18), 0, 100);
             if (pullDist > 48) {
@@ -1897,10 +1897,14 @@
       this.syncHud();
     }
 
+    getCircleRadius() {
+      return this.circleR + (this.dog.portraitMode && !this.reducedMotion ? Math.sin(this.time * 2.2) * 2 : 0);
+    }
+
     drawHomeCircle(ctx) {
       // Bold rameerez tangerine circle ONLY sits as the resting portrait backdrop on the right (NEVER follows Snowy when running/catching!)
       ctx.save();
-      const r = this.circleR + (this.dog.portraitMode ? Math.sin(this.time * 2.2) * 2 : 0);
+      const r = this.getCircleRadius();
       if (this.dog.portraitMode) {
         ctx.fillStyle = "rgba(25, 22, 20, 0.08)";
         ctx.beginPath();
@@ -2068,14 +2072,15 @@
 
     getPortraitPoseMetrics() {
       const d = this.dog;
-      const size = this.circleR * 2.26;
+      const isExprMood = Boolean(d.moodLock && this.imgs.expr[d.moodLock]);
+      const size = this.circleR * (isExprMood ? 1.94 : 1.98);
       const isPettingNow = this.toyMode === "hand" && (d.petSquishTimer > 0 || d.petBlissTimer > 0 || d.cheekGrabbed);
-      const breath = this.reducedMotion ? 0 : Math.sin(this.time * (isPettingNow ? 4.4 : 2.7)) * (isPettingNow ? 3.2 : 2.2);
+      const breath = this.reducedMotion ? 0 : Math.sin(this.time * (isPettingNow ? 4.4 : 2.7)) * (isPettingNow ? 2.6 : 1.8);
       const activeMood = d.moodLock || (isPettingNow ? "pet" : null);
-      const parallax = activeMood ? 0.35 : 1.0;
-      const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.45;
-      const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.45;
-      return { size, drawX, drawY };
+      const parallax = activeMood ? 0.25 : 0.72;
+      const drawX = d.x + d.lookNx * 8 * parallax + d.stretchX * 0.35;
+      const drawY = d.y + d.lookNy * 5 * parallax + breath + d.stretchY * 0.35;
+      return { size, drawX, drawY, activeMood, isPettingNow, isExprMood };
     }
 
     getPortraitGrabPoint() {
@@ -2083,7 +2088,7 @@
       const { size, drawX, drawY } = this.getPortraitPoseMetrics();
       return {
         x: drawX - size / 2 + d.grabU * size + d.warpDx,
-        y: drawY + size * 0.06 - size / 2 + d.grabV * size + d.warpDy,
+        y: drawY + size * 0.04 - size / 2 + d.grabV * size + d.warpDy,
       };
     }
 
@@ -2144,21 +2149,17 @@
       // OR actively pets/squishes Snowy in ✋ Pet & Squish mode!
       if (d.portraitMode) {
         let img = this.imgs.gaze[d.gazeRow][d.gazeCol];
-        let activeMood = null;
         let petYOffset = 0;
 
         if (d.moodLock && this.imgs.expr[d.moodLock]) {
           img = this.imgs.expr[d.moodLock];
-          activeMood = d.moodLock;
         } else if (this.toyMode === "hand") {
           if (d.petSquishTimer > 0 && this.imgs.petSquish.complete && this.imgs.petSquish.naturalWidth > 0) {
             img = this.imgs.petSquish;
-            activeMood = "petSquish";
-            petYOffset = this.circleR * 2.26 * 0.02; // exact pixel registration with gaze_1_1!
+            petYOffset = this.circleR * 1.98 * 0.02; // exact pixel registration with gaze_1_1!
           } else if ((d.petBlissTimer > 0 || d.cheekGrabbed) && this.imgs.petBliss.complete && this.imgs.petBliss.naturalWidth > 0) {
             img = this.imgs.petBliss;
-            activeMood = "petBliss";
-            petYOffset = this.circleR * 2.26 * 0.02;
+            petYOffset = this.circleR * 1.98 * 0.02;
           }
         } else if (this.state === "TOY_BROKEN") {
           img = this.imgs.gaze[2][1];
@@ -2168,12 +2169,7 @@
 
         d.lastPortraitImg = img;
 
-        const size = this.circleR * 2.26;
-        const isPettingNow = this.toyMode === "hand" && (activeMood === "petBliss" || activeMood === "petSquish");
-        const breath = this.reducedMotion ? 0 : Math.sin(this.time * (isPettingNow ? 4.4 : 2.7)) * (isPettingNow ? 3.2 : 2.2);
-        const parallax = activeMood ? 0.35 : 1.0;
-        const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.45;
-        const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.45;
+        const { size, drawX, drawY, activeMood, isPettingNow } = this.getPortraitPoseMetrics();
         const stretchMagX = 1 + Math.abs(d.stretchX) * 0.0032;
         const sx = d.squishX * stretchMagX;
         const sy = d.squishY * (1 / Math.sqrt(stretchMagX)) * (1 + Math.abs(d.stretchY) * 0.003);
@@ -2181,46 +2177,25 @@
 
         const pullMag = Math.hypot(d.warpDx, d.warpDy);
         const tiltMult = activeMood && !isPettingNow ? 0.5 : 1.0;
+        const clipR = Math.max(40, this.getCircleRadius() - 0.5);
+
+        // Clip ALL portraits (resting gaze, expressions, and petting stretch) strictly inside the orange circle!
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.homeX, this.homeY, clipR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.translate(drawX, drawY + size * 0.04);
+        ctx.rotate(d.tilt * tiltMult);
+        ctx.transform(1, 0, skewX, 1, 0, 0);
+        ctx.scale(sx, sy);
 
         if (!Number.isFinite(d.warpDx) || !Number.isFinite(d.warpDy) || pullMag < 0.8) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI, false);
-          ctx.lineTo(this.homeX - this.circleR * 1.6, this.homeY);
-          ctx.lineTo(this.homeX - this.circleR * 1.6, this.homeY - this.circleR * 2.2);
-          ctx.lineTo(this.homeX + this.circleR * 1.6, this.homeY - this.circleR * 2.2);
-          ctx.lineTo(this.homeX + this.circleR * 1.6, this.homeY);
-          ctx.closePath();
-          ctx.clip();
-
-          ctx.translate(drawX, drawY + size * 0.06);
-          ctx.rotate(d.tilt * tiltMult);
-          ctx.transform(1, 0, skewX, 1, 0, 0);
-          ctx.scale(sx, sy);
           ctx.drawImage(img, -size / 2, -size / 2 + petYOffset, size, size);
         } else {
           const { N, pts } = this.computeWarpedGrid(img, size, d.grabU, d.grabV, d.warpDx, d.warpDy, petYOffset, 10);
-
-          // Pass 1: Lower chest (rows 7..9, v = 0.70..1.00) clipped strictly inside the orange circle
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          ctx.translate(drawX, drawY + size * 0.06);
-          ctx.rotate(d.tilt * tiltMult);
-          ctx.transform(1, 0, skewX, 1, 0, 0);
-          ctx.scale(sx, sy);
-          this.drawWarpedGridRows(ctx, img, pts, 7, N);
-          ctx.restore();
-
-          // Pass 2: Head, cheeks, snout & both floppy ears (rows 0..6, v = 0..0.70) completely unclipped!
-          ctx.save();
-          ctx.translate(drawX, drawY + size * 0.06);
-          ctx.rotate(d.tilt * tiltMult);
-          ctx.transform(1, 0, skewX, 1, 0, 0);
-          ctx.scale(sx, sy);
-          this.drawWarpedGridRows(ctx, img, pts, 0, 7);
+          this.drawWarpedGridRows(ctx, img, pts, 0, N);
         }
 
         // Soft warm rosy cheek blush glowing gently as Snowy melts in cozy petting bliss!
@@ -2241,7 +2216,7 @@
         ctx.restore();
 
         if (d.speech) {
-          this.drawSpeechBubble(ctx, drawX, drawY - size * 0.45, d.speech);
+          this.drawSpeechBubble(ctx, drawX, this.homeY - clipR - 8, d.speech);
         }
         return;
       }
