@@ -245,8 +245,13 @@
         trail: [],
         waveEnergy: 0,
         lastX: 340,
+        lastY: 260,
+        pullSpeed: 0,
         idleTime: 0,
       };
+      this.playMinX = 115;
+      this.playMaxX = 900;
+      this._suppressClickUntil = 0;
 
       // Primary projectile (used by Ball & Frisbee modes)
       this.proj = {
@@ -518,18 +523,30 @@
         this.homeX = this.W * 0.5;
         this.homeY = this.H - this.circleR - 64;
         this.groundY = this.H - 22;
+        this.playMinX = 105;
+        this.playMaxX = Math.max(210, this.W - 105);
       } else {
         this.circleR = clamp(Math.min(this.W * 0.158, this.H * 0.325), 142, 176);
         this.homeX = this.W * 0.765;
         this.homeY = this.H * 0.435;
         this.groundY = this.H - 22;
+        const copyEl = this.stageEl?.querySelector(".hero-copy");
+        if (copyEl) {
+          const copyRight = copyEl.getBoundingClientRect().right - rect.left;
+          this.playMinX = clamp(copyRight + 75, this.W * 0.48, this.W * 0.64);
+        } else {
+          this.playMinX = this.W * 0.54;
+        }
+        this.playMaxX = Math.max(this.playMinX + 140, this.W - 110);
       }
 
       if (this.dog.portraitMode) {
         this.dog.x = this.homeX;
         this.dog.y = this.homeY;
       } else {
-        this.dog.x = clamp(this.dog.x, 95, this.W - 95);
+        const minX = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE", "TUG_OF_WAR"].includes(this.state) ? this.playMinX : 95;
+        const maxX = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE", "TUG_OF_WAR"].includes(this.state) ? this.playMaxX : this.W - 95;
+        this.dog.x = clamp(this.dog.x, minX, maxX);
         this.dog.y = clamp(this.dog.y, 100, this.groundY - 75);
       }
 
@@ -620,25 +637,46 @@
     }
 
     isOverControl(target) {
+      if (this.pointer.down) return false;
       return !!(
         target &&
         target.closest &&
-        target.closest("button, a, input, select, textarea, .hero-actions, .hero-hud-bar, .toy-controls-wrap, .mood-bar-wrap")
+        target.closest("button, a, input, select, textarea, .hero-hud-bar, .mood-pills, .toy-subbar")
       );
     }
 
     bindEvents() {
       window.addEventListener("resize", () => this.resize());
 
+      const clearDragLock = () => {
+        this.stageEl.classList.remove("is-dragging");
+      };
+
+      // Prevent button click accidental activation right after releasing a ball drag / tug over left controls
+      this.stageEl.addEventListener(
+        "click",
+        (e) => {
+          if (performance.now() < this._suppressClickUntil) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        },
+        true
+      );
+
       window.addEventListener("pointermove", (e) => {
         const pt = this.toStagePt(e);
         const dx = pt.x - this.pointer.lastX;
+        const dy = pt.y - this.pointer.lastY;
+        const stepDist = Math.hypot(dx, dy);
         this.pointer.waveEnergy = clamp(this.pointer.waveEnergy + Math.abs(dx) * 0.012, 0, 1.8);
+        this.pointer.pullSpeed = clamp((this.pointer.pullSpeed || 0) * 0.6 + stepDist * 0.65, 0, 60);
         this.pointer.lastX = pt.x;
+        this.pointer.lastY = pt.y;
         this.pointer.x = pt.x;
         this.pointer.y = pt.y;
         this.pointer.insideStage = pt.inside;
-        this.pointer.overInteractive = this.isOverControl(e.target);
+        this.pointer.overInteractive = this.pointer.down ? false : this.isOverControl(e.target);
         if (Math.abs(dx) > 1.5 || pt.inside) this.pointer.idleTime = 0;
 
         const now = performance.now();
@@ -654,81 +692,102 @@
         }
       });
 
-      this.stageEl.addEventListener("pointerdown", (e) => {
-        if (this.isOverControl(e.target)) return;
-        const pt = this.toStagePt(e);
-        this.pointer.x = pt.x;
-        this.pointer.y = pt.y;
-        this.pointer.down = true;
-        this.pointer.downX = pt.x;
-        this.pointer.downY = pt.y;
-        this.pointer.trail = [{ x: pt.x, y: pt.y, t: performance.now() }];
+      this.stageEl.addEventListener(
+        "pointerdown",
+        (e) => {
+          const pt = this.toStagePt(e);
+          const dDog = dist(pt.x, pt.y, this.dog.x, this.dog.y);
+          const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
+          const grabBeatControl = holdingStates.includes(this.state) && dDog < 160;
 
-        const dDog = dist(pt.x, pt.y, this.dog.x, this.dog.y);
+          if (!grabBeatControl && this.isOverControl(e.target)) return;
 
-        if (["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"].includes(this.state)) {
-          if (dDog < 200) {
-            this.startTugOfWar();
-          } else {
-            this.setSpeech("Click & hold on me to tug it back!", 1.7);
+          if (grabBeatControl) {
+            e.preventDefault();
+            e.stopPropagation();
           }
-          return;
-        }
 
-        if ((this.state === "STALKING" || this.state === "RING_SHOWOFF") && this.proj.heldBy === "pointer") {
-          if (this.toyMode === "hand" && this.dog.portraitMode) {
-            if (dDog < this.circleR * 0.96) {
-              // Compute exact normalized grab point (u, v) on Snowy's fluffy portrait!
-              const size = this.circleR * 2.26;
-              const topLeftX = this.dog.x - size / 2;
-              const topLeftY = this.dog.y + size * 0.06 - size / 2;
-              const u = clamp((pt.x - topLeftX) / size, 0.16, 0.84);
-              const v = clamp((pt.y - topLeftY) / size, 0.14, 0.84);
-              this.dog.grabU = u;
-              this.dog.grabV = v;
-              this.dog.cheekGrabbed = true;
-              this.dog.autoPetTimer = 0;
-              this.dog.handPose = "pinch";
-              // Identify which adorable zone Yana grabbed!
-              if (Math.hypot(u - 0.5, v - 0.5) < 0.095) {
-                this.dog.grabZone = "nose";
-              } else if (v < 0.34) {
-                this.dog.grabZone = "crown";
-              } else if (u < 0.28 || u > 0.72) {
-                this.dog.grabZone = "ear";
-              } else {
-                this.dog.grabZone = "cheek";
-              }
-              this.dog.petComfort = clamp(this.dog.petComfort + 14, 25, 100);
-              this.dog.petBlissTimer = 1.6;
-              this.spawnHearts(pt.x, pt.y - 12, 3);
-              const zoneMsgs = {
-                cheek: ["Mmmm~ squishier! My cheeks are pure mochi!", "Hehe stretch my marshmallow cheeks~", "Soooo comfy... don't let go~"],
-                ear: ["Oooo caramel ear scritches!! Heaven~", "Gentle ear tug — feels so good!"],
-                crown: ["Ahhh right on top of my fluffy head~", "Best head pats ever!!"],
-                nose: ["Boop!! Hehe got my truffle nose!"],
-              };
-              const pool = zoneMsgs[this.dog.grabZone] || zoneMsgs.cheek;
-              this.setSpeech(pool[Math.floor(Math.random() * pool.length)], 2.1);
+          this.pointer.x = pt.x;
+          this.pointer.y = pt.y;
+          this.pointer.lastX = pt.x;
+          this.pointer.lastY = pt.y;
+          this.pointer.pullSpeed = 0;
+          this.pointer.overInteractive = false;
+          this.pointer.down = true;
+          this.pointer.downX = pt.x;
+          this.pointer.downY = pt.y;
+          this.pointer.trail = [{ x: pt.x, y: pt.y, t: performance.now() }];
+
+          if (holdingStates.includes(this.state)) {
+            if (dDog < 205) {
+              this.stageEl.classList.add("is-dragging");
+              this.startTugOfWar();
+            } else {
+              this.setSpeech("Click & hold on me to tug it back!", 1.7);
             }
             return;
           }
-          // In Ball / Frisbee / Ring modes: clicking always aims & throws cleanly (never switches portrait!)
-          this.dog.cheekGrabbed = false;
-          this.setState("AIMING");
-        }
-      });
 
-      window.addEventListener("pointerup", (e) => {
+          if ((this.state === "STALKING" || this.state === "RING_SHOWOFF") && this.proj.heldBy === "pointer") {
+            if (this.toyMode === "hand" && this.dog.portraitMode) {
+              if (dDog < this.circleR * 0.96) {
+                this.stageEl.classList.add("is-dragging");
+                // Compute exact normalized grab point (u, v) on Snowy's fluffy portrait!
+                const size = this.circleR * 2.26;
+                const topLeftX = this.dog.x - size / 2;
+                const topLeftY = this.dog.y + size * 0.06 - size / 2;
+                const u = clamp((pt.x - topLeftX) / size, 0.16, 0.84);
+                const v = clamp((pt.y - topLeftY) / size, 0.14, 0.84);
+                this.dog.grabU = u;
+                this.dog.grabV = v;
+                this.dog.cheekGrabbed = true;
+                this.dog.autoPetTimer = 0;
+                this.dog.handPose = "pinch";
+                if (Math.hypot(u - 0.5, v - 0.5) < 0.095) {
+                  this.dog.grabZone = "nose";
+                } else if (v < 0.34) {
+                  this.dog.grabZone = "crown";
+                } else if (u < 0.28 || u > 0.72) {
+                  this.dog.grabZone = "ear";
+                } else {
+                  this.dog.grabZone = "cheek";
+                }
+                this.dog.petComfort = clamp(this.dog.petComfort + 14, 25, 100);
+                this.dog.petBlissTimer = 1.6;
+                this.spawnHearts(pt.x, pt.y - 12, 3);
+                const zoneMsgs = {
+                  cheek: ["Mmmm~ squishier! My cheeks are pure mochi!", "Hehe stretch my marshmallow cheeks~", "Soooo comfy... don't let go~"],
+                  ear: ["Oooo caramel ear scritches!! Heaven~", "Gentle ear tug — feels so good!"],
+                  crown: ["Ahhh right on top of my fluffy head~", "Best head pats ever!!"],
+                  nose: ["Boop!! Hehe got my truffle nose!"],
+                };
+                const pool = zoneMsgs[this.dog.grabZone] || zoneMsgs.cheek;
+                this.setSpeech(pool[Math.floor(Math.random() * pool.length)], 2.1);
+              }
+              return;
+            }
+            // In Ball / Frisbee / Ring modes: lock stage while aiming & throwing
+            this.dog.cheekGrabbed = false;
+            this.stageEl.classList.add("is-dragging");
+            this.setState("AIMING");
+          }
+        },
+        true
+      );
+
+      const handlePointerEnd = (e) => {
+        clearDragLock();
         if (!this.pointer.down) return;
         const pt = this.toStagePt(e);
         this.pointer.x = pt.x;
         this.pointer.y = pt.y;
         this.pointer.down = false;
+        this.pointer.pullSpeed = 0;
+        const dragDist = dist(pt.x, pt.y, this.pointer.downX, this.pointer.downY);
 
         if (this.toyMode === "hand") {
           if (this.dog.cheekGrabbed) {
-            const dragDist = dist(pt.x, pt.y, this.pointer.downX, this.pointer.downY);
+            if (dragDist > 8) this._suppressClickUntil = performance.now() + 260;
             this.dog.cheekGrabbed = false;
             this.dog.handPose = "open";
             // Elastic mochi boing recoil + joyful squish grin!
@@ -755,9 +814,11 @@
         }
 
         if (this.state === "AIMING") {
+          if (dragDist > 8) this._suppressClickUntil = performance.now() + 260;
           this.dog.cheekGrabbed = false;
           this.releaseThrow(pt);
         } else if (this.state === "TUG_OF_WAR") {
+          this._suppressClickUntil = performance.now() + 280;
           if (this.dog.tugProgress >= 0.45) {
             this.finishTugGiveToy();
           } else {
@@ -765,6 +826,15 @@
             this.setState("KEEP_AWAY");
           }
         }
+      };
+
+      window.addEventListener("pointerup", handlePointerEnd);
+      window.addEventListener("pointercancel", handlePointerEnd);
+      window.addEventListener("blur", () => {
+        clearDragLock();
+        this.pointer.down = false;
+        this.pointer.pullSpeed = 0;
+        this.dog.cheekGrabbed = false;
       });
 
       window.addEventListener("keydown", (e) => {
@@ -1187,6 +1257,7 @@
       this.time += dt;
       this.stateTime += dt;
       this.pointer.waveEnergy = Math.max(0, this.pointer.waveEnergy - dt * 1.4);
+      this.pointer.pullSpeed = Math.max(0, (this.pointer.pullSpeed || 0) - dt * 65);
       this.screenShake = Math.max(0, this.screenShake - dt * 28);
       this.dog.dodgeCooldown = Math.max(0, this.dog.dodgeCooldown - dt);
       this.dog.crossFade = Math.min(1, this.dog.crossFade + dt * 11);
@@ -1451,7 +1522,7 @@
         const dogGroundY = this.groundY - 94;
         this.dog.vy += 1200 * dt;
         this.dog.y = Math.min(dogGroundY, this.dog.y + this.dog.vy * dt);
-        this.dog.x = clamp(this.dog.x + this.dog.vx * 0.35 * dt, 105, this.W - 105);
+        this.dog.x = clamp(this.dog.x + this.dog.vx * 0.35 * dt, this.playMinX, this.playMaxX);
         if (this.stateTime > 0.45 && this.dog.y >= dogGroundY - 2) {
           this.dog.vy = 0;
           this.setState("TROTTING_BACK");
@@ -1459,12 +1530,12 @@
       } else if (this.state === "TROTTING_BACK") {
         const dogGroundY = this.groundY - 98;
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 10, 0, 1));
-        const anchorX = this.pointer.insideStage ? clamp(this.pointer.x, 140, this.W - 140) : this.W * 0.55;
+        const anchorX = this.pointer.insideStage ? clamp(this.pointer.x, this.playMinX, this.playMaxX) : (this.playMinX + this.playMaxX) * 0.5;
         const side = this.dog.x < anchorX ? -1 : 1;
-        const stopX = clamp(anchorX + side * 165, 120, this.W - 120);
+        const stopX = clamp(anchorX + side * 125, this.playMinX, this.playMaxX);
         const dx = stopX - this.dog.x;
         this.dog.vx = lerp(this.dog.vx, clamp(dx * 4.2, -400, 400), clamp(dt * 7, 0, 1));
-        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 110, this.W - 110);
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, this.playMinX, this.playMaxX);
         if (Math.abs(dx) > 10) this.dog.facing = dx >= 0 ? 1 : -1;
         this.dog.runPhase += dt * 11;
 
@@ -1477,7 +1548,7 @@
         const dogGroundY = this.groundY - 98;
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 11, 0, 1));
         this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 7, 0, 1));
-        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 115, this.W - 115);
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, this.playMinX, this.playMaxX);
         this.dog.facing = this.pointer.x >= this.dog.x ? 1 : -1;
         this.dog.tugProgress = Math.max(0, (this.dog.tugProgress || 0) - dt * 0.18);
 
@@ -1486,9 +1557,9 @@
           this.dog.dodgesLeft -= 1;
           this.dog.dodgeCooldown = 0.88;
           let fleeDir = this.dog.x >= this.pointer.x ? 1 : -1;
-          if (this.dog.x < 220) fleeDir = 1;
-          if (this.dog.x > this.W - 220) fleeDir = -1;
-          this.dog.vx = fleeDir * 340;
+          if (this.dog.x < this.playMinX + 55) fleeDir = 1;
+          if (this.dog.x > this.playMaxX - 55) fleeDir = -1;
+          this.dog.vx = fleeDir * 320;
           this.dog.y = dogGroundY - 20;
           this.dog.squishX = 1.14;
           this.dog.squishY = 0.87;
@@ -1513,8 +1584,10 @@
         const pullDx = this.pointer.x - this.dog.x;
         const pullDy = this.pointer.y - this.dog.y;
         const pullDist = Math.hypot(pullDx, pullDy);
-        const pullRate = 0.95 + clamp(pullDist / 180, 0, 1.1);
+        const pullRate = 0.85 + clamp(pullDist / 160, 0, 1.25) + clamp((this.pointer.pullSpeed || 0) * 0.045, 0, 1.4);
         this.dog.tugProgress = clamp(this.dog.tugProgress + dt * pullRate, 0, 1);
+        this.dog.x = clamp(this.dog.x + clamp(pullDx * 0.14, -40, 40) * dt, this.playMinX, this.playMaxX);
+        if (Math.abs(pullDx) > 8) this.dog.facing = pullDx >= 0 ? 1 : -1;
         this.screenShake = 3.2;
 
         targetStretchX = clamp(pullDx * 0.22, -44, 44) + Math.sin(this.time * 36) * 14;
@@ -1525,14 +1598,16 @@
           this.spawnDust(this.dog.x, this.groundY);
         }
         if (this.dog.tugProgress >= 1) {
+          this._suppressClickUntil = performance.now() + 300;
+          this.stageEl.classList.remove("is-dragging");
           this.finishTugGiveToy();
         }
       } else if (this.state === "DROP_TEASE") {
         const dogGroundY = this.groundY - 98;
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 9, 0, 1));
-        const tx = this.pointer.insideStage ? clamp(this.pointer.x, 120, this.W - 120) : this.homeX;
+        const tx = this.pointer.insideStage ? clamp(this.pointer.x, this.playMinX, this.playMaxX) : this.homeX;
         const dx = tx - this.dog.x;
-        this.dog.x += clamp(dx * 4.5, -360, 360) * dt;
+        this.dog.x = clamp(this.dog.x + clamp(dx * 4.5, -360, 360) * dt, this.playMinX, this.playMaxX);
         this.dog.facing = dx >= 0 ? 1 : -1;
         this.dog.runPhase += dt * 10;
 
@@ -2233,13 +2308,15 @@
       if (this.state !== "TUG_OF_WAR") return;
       const mouthX = this.dog.x + this.dog.stretchX * 0.45;
       const mouthY = this.dog.y - 16 + this.dog.stretchY * 0.35;
+      const midX = (mouthX + this.pointer.x) * 0.5;
+      const midY = (mouthY + this.pointer.y) * 0.5 + 18 * (1 - this.dog.tugProgress);
       ctx.save();
-      ctx.strokeStyle = "#d64536";
-      ctx.lineWidth = 3.2;
-      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#f06423";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 5]);
       ctx.beginPath();
       ctx.moveTo(mouthX, mouthY);
-      ctx.lineTo(this.pointer.x, this.pointer.y);
+      ctx.quadraticCurveTo(midX, midY, this.pointer.x, this.pointer.y);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -2251,9 +2328,21 @@
 
       ctx.strokeStyle = "#C7EA2F";
       ctx.lineWidth = 5.5;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.arc(mouthX, mouthY, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.dog.tugProgress);
       ctx.stroke();
+
+      const label = this.dog.tugProgress >= 0.65 ? "ALMOST!" : "TUG!";
+      ctx.fillStyle = "#191614";
+      ctx.beginPath();
+      ctx.roundRect(mouthX - 28, mouthY - 58, 56, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = "#C7EA2F";
+      ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, mouthX, mouthY - 48);
       ctx.restore();
     }
 
