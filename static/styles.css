@@ -277,7 +277,7 @@ a {
 }
 
 .rameerez-card.is-dragging .hero-copy {
-  opacity: 0.45;
+  opacity: 1;
 }
 
 .rameerez-card.is-dragging .rameerez-body,
@@ -288,6 +288,19 @@ a {
 .rameerez-card.is-dragging .mood-bar-wrap,
 .rameerez-card.is-dragging .hero-hud-bar {
   pointer-events: none !important;
+}
+
+.rameerez-card.dog-over-controls .toy-controls-wrap,
+.rameerez-card.dog-over-controls .toy-controls-wrap *,
+.rameerez-card.dog-over-controls .hero-actions,
+.rameerez-card.dog-over-controls .hero-actions * {
+  pointer-events: none !important;
+}
+
+.rameerez-card.dog-over-controls .toy-controls-wrap,
+.rameerez-card.dog-over-controls .hero-actions {
+  opacity: 0.52;
+  transition: opacity 0.16s ease;
 }
 
 .pin-dot {

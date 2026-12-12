@@ -386,6 +386,7 @@
         };
       }
 
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
       this.toyMode = mode;
       this.activeRings = [];
       this.proj.toyType = mode;
@@ -453,6 +454,7 @@
       const isSameMood = moodId && moodId !== "gaze" && this.dog.moodLock === moodId;
       const resolved = isSameMood || !moodId || moodId === "gaze" ? "gaze" : moodId;
       const next = resolved === "gaze" ? null : resolved;
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
       this.dog.moodLock = next;
       this.dog.portraitMode = true;
       this.dog.x = this.homeX;
@@ -531,12 +533,16 @@
         this.homeY = this.H * 0.435;
         this.groundY = this.H - 22;
         const copyEl = this.stageEl?.querySelector(".hero-copy");
-        if (copyEl) {
-          const copyRight = copyEl.getBoundingClientRect().right - rect.left;
-          this.playMinX = clamp(copyRight + 75, this.W * 0.48, this.W * 0.64);
-        } else {
-          this.playMinX = this.W * 0.54;
+        const controlsEl = this.stageEl?.querySelector(".toy-controls-wrap");
+        const actionsEl = this.stageEl?.querySelector(".hero-actions");
+        let maxRight = copyEl ? copyEl.getBoundingClientRect().right - rect.left : this.W * 0.45;
+        if (controlsEl) {
+          maxRight = Math.max(maxRight, controlsEl.getBoundingClientRect().right - rect.left);
         }
+        if (actionsEl) {
+          maxRight = Math.max(maxRight, actionsEl.getBoundingClientRect().right - rect.left);
+        }
+        this.playMinX = clamp(maxRight + 115, this.W * 0.50, this.W * 0.68);
         this.playMaxX = Math.max(this.playMinX + 140, this.W - 110);
       }
 
@@ -622,6 +628,9 @@
         this.stageEl.classList.remove("cursor-gigwi");
       }
       this.stageEl.classList.toggle("is-playing", !this.dog.portraitMode);
+      const tugZoneStates = ["CHASING", "LEAP_HOLD", "TROTTING_BACK", "KEEP_AWAY", "TUG_OF_WAR", "DROP_TEASE"];
+      const overControls = tugZoneStates.includes(this.state) && !this.dog.portraitMode && this.dog.x < this.playMinX - 20;
+      this.stageEl.classList.toggle("dog-over-controls", overControls);
     }
 
     toStagePt(e) {
@@ -685,6 +694,9 @@
 
         const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
         const nearDogForGrab = holdingStates.includes(this.state) && dist(pt.x, pt.y, this.dog.x, this.dog.y) < 195;
+        if (nearDogForGrab) {
+          this.pointer.overInteractive = false;
+        }
         if ((this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR") && !this.pointer.overInteractive && pt.inside) {
           this.stageEl.classList.add("cursor-gigwi");
         } else {
@@ -698,13 +710,14 @@
           const pt = this.toStagePt(e);
           const dDog = dist(pt.x, pt.y, this.dog.x, this.dog.y);
           const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
-          const grabBeatControl = holdingStates.includes(this.state) && dDog < 160;
+          const grabBeatControl = (holdingStates.includes(this.state) || this.state === "TUG_OF_WAR") && dDog < 195;
 
           if (!grabBeatControl && this.isOverControl(e.target)) return;
 
           if (grabBeatControl) {
             e.preventDefault();
             e.stopPropagation();
+            this._suppressClickUntil = performance.now() + 420;
           }
 
           this.pointer.x = pt.x;
@@ -818,11 +831,11 @@
           this.dog.cheekGrabbed = false;
           this.releaseThrow(pt);
         } else if (this.state === "TUG_OF_WAR") {
-          this._suppressClickUntil = performance.now() + 280;
-          if (this.dog.tugProgress >= 0.45) {
+          this._suppressClickUntil = performance.now() + 360;
+          if (this.dog.tugProgress >= 0.48) {
             this.finishTugGiveToy();
           } else {
-            this.setSpeech("Grab & hold to tug it loose!", 1.6);
+            this.setSpeech("Nice tug! Click again or hold & pull!", 1.7);
             this.setState("KEEP_AWAY");
           }
         }
@@ -1061,17 +1074,25 @@
     }
 
     startTugOfWar() {
-      this.dog.tugProgress = clamp(Math.max((this.dog.tugProgress || 0) + 0.36, 0.36), 0, 1);
-      this.audio.squeak(0.92);
+      this.dog.tugProgress = clamp((this.dog.tugProgress || 0) + 0.38, 0.38, 1);
+      this.dog.squishX = 1.16;
+      this.dog.squishY = 0.86;
+      this.audio.squeak(0.92 + this.dog.tugProgress * 0.25);
+      const fuzzCols = this.toyMode === "frisbee" ? ["#4DABF7", "#A5D8FF", "#FFF"] : this.colorway.fuzz;
+      this.spawnBurst(this.dog.x, this.dog.y - 12, fuzzCols, 7);
       if (this.dog.tugProgress >= 1) {
         this.finishTugGiveToy();
         return;
       }
-      this.setSpeech("Grrr—tug of war! Not letting go!", 2.0);
+      this.setSpeech(
+        this.dog.tugProgress >= 0.7 ? "Almost loose!! Pull or click once more!" : "Got a grip! Pull or click again!",
+        2.0
+      );
       this.setState("TUG_OF_WAR");
     }
 
     finishTugGiveToy() {
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
       this.currentHp -= 18 + Math.random() * 10;
       this.rallies += 1;
       this.audio.squeak(1.25);
@@ -1096,6 +1117,7 @@
     }
 
     breakCurrentToy() {
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
       this.currentHp = 0;
       this.proj.heldBy = "broken";
       this.activeRings = [];
@@ -1147,6 +1169,7 @@
     }
 
     spawnFreshToy() {
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
       if (this.toyMode === "ball") {
         this.colorIdx = (this.colorIdx + 1) % BALL_COLORWAYS.length;
       } else if (this.toyMode === "ring") {
@@ -1338,8 +1361,8 @@
             const pullWave = Math.sin(this.dog.autoPetPhase);
             targetWarpDx = side * (32 + pullWave * 28);
             targetWarpDy = Math.cos(this.dog.autoPetPhase * 0.8) * 14;
-            targetStretchX = targetWarpDx * 0.32;
-            targetStretchY = targetWarpDy * 0.25;
+            targetStretchX = targetWarpDx * 0.12;
+            targetStretchY = targetWarpDy * 0.09;
             this.dog.handPose = "pinch";
             this.dog.petComfort = clamp(this.dog.petComfort + dt * 26, 0, 100);
             if (this.dog.autoPetTimer < 0.55) {
@@ -1356,11 +1379,11 @@
             const rawDx = this.pointer.x - this.pointer.downX;
             const rawDy = this.pointer.y - this.pointer.downY;
             const pullDist = Math.hypot(rawDx, rawDy);
-            // Generous juicy elastic cheek stretch (up to ~92px localized pull!)
-            targetWarpDx = clamp(rawDx * 0.88, -96, 96);
+            // Generous juicy elastic cheek stretch (up to ~100px localized pull!) with anchored chest
+            targetWarpDx = clamp(rawDx * 0.9, -100, 100);
             targetWarpDy = clamp(rawDy * 0.78, -76, 76);
-            targetStretchX = clamp(rawDx * 0.2, -34, 34);
-            targetStretchY = clamp(rawDy * 0.16, -24, 24);
+            targetStretchX = clamp(rawDx * 0.06, -10, 10);
+            targetStretchY = clamp(rawDy * 0.05, -8, 8);
             this.dog.handPose = "pinch";
             this.dog.petComfort = clamp(this.dog.petComfort + dt * (24 + pullDist * 0.18), 0, 100);
             if (pullDist > 48) {
@@ -1371,7 +1394,8 @@
               this.dog.petBlissTimer = 1.1;
             }
             if (Math.random() < dt * 5.2) {
-              this.spawnHearts(this.pointer.x, this.pointer.y - 16, 1);
+              const gp = this.getPortraitGrabPoint();
+              this.spawnHearts(gp.x, gp.y - 14, 1);
             }
           } else if (this.pointer.insideStage && dHand < this.circleR * 0.92 && this.pointer.waveEnergy > 0.18) {
             // Hovering & gently rubbing Snowy's fluffy head/ears without clicking -> cozy scritches!
@@ -1522,7 +1546,8 @@
         const dogGroundY = this.groundY - 94;
         this.dog.vy += 1200 * dt;
         this.dog.y = Math.min(dogGroundY, this.dog.y + this.dog.vy * dt);
-        this.dog.x = clamp(this.dog.x + this.dog.vx * 0.35 * dt, this.playMinX, this.playMaxX);
+        const minBound = Math.min(this.dog.x, this.playMinX);
+        this.dog.x = clamp(this.dog.x + this.dog.vx * 0.35 * dt, Math.max(105, minBound), this.playMaxX);
         if (this.stateTime > 0.45 && this.dog.y >= dogGroundY - 2) {
           this.dog.vy = 0;
           this.setState("TROTTING_BACK");
@@ -1534,23 +1559,33 @@
         const side = this.dog.x < anchorX ? -1 : 1;
         const stopX = clamp(anchorX + side * 125, this.playMinX, this.playMaxX);
         const dx = stopX - this.dog.x;
-        this.dog.vx = lerp(this.dog.vx, clamp(dx * 4.2, -400, 400), clamp(dt * 7, 0, 1));
-        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, this.playMinX, this.playMaxX);
+        const maxSpd = this.dog.x < this.playMinX ? 620 : 420;
+        this.dog.vx = lerp(this.dog.vx, clamp(dx * 4.8, -maxSpd, maxSpd), clamp(dt * 8, 0, 1));
+        const minBound = this.dog.x < this.playMinX ? 105 : this.playMinX;
+        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, minBound, this.playMaxX);
         if (Math.abs(dx) > 10) this.dog.facing = dx >= 0 ? 1 : -1;
-        this.dog.runPhase += dt * 11;
+        this.dog.runPhase += dt * (this.dog.x < this.playMinX ? 15 : 11);
 
-        if (Math.abs(dx) < 26) {
+        if (this.dog.x >= this.playMinX - 8 && Math.abs(dx) < 28) {
           this.dog.vx = 0;
+          this.dog.x = clamp(this.dog.x, this.playMinX, this.playMaxX);
           this.setSpeech("No take. Only throw!", 2.2);
           this.setState("KEEP_AWAY");
         }
       } else if (this.state === "KEEP_AWAY") {
         const dogGroundY = this.groundY - 98;
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 11, 0, 1));
-        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 7, 0, 1));
-        this.dog.x = clamp(this.dog.x + this.dog.vx * dt, this.playMinX, this.playMaxX);
+        if (this.dog.x < this.playMinX) {
+          // Guide Snowy smoothly back into the open Play Yard without teleporting
+          this.dog.vx = lerp(this.dog.vx, 460, clamp(dt * 8, 0, 1));
+          this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 105, this.playMaxX);
+          this.dog.runPhase += dt * 13;
+        } else {
+          this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 7, 0, 1));
+          this.dog.x = clamp(this.dog.x + this.dog.vx * dt, this.playMinX, this.playMaxX);
+        }
         this.dog.facing = this.pointer.x >= this.dog.x ? 1 : -1;
-        this.dog.tugProgress = Math.max(0, (this.dog.tugProgress || 0) - dt * 0.18);
+        this.dog.tugProgress = Math.max(0, (this.dog.tugProgress || 0) - dt * 0.06);
 
         const dPtr = dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y);
         if (this.pointer.insideStage && dPtr < 95 && !this.pointer.down && this.dog.dodgesLeft > 0 && this.dog.dodgeCooldown <= 0) {
@@ -1586,7 +1621,9 @@
         const pullDist = Math.hypot(pullDx, pullDy);
         const pullRate = 0.85 + clamp(pullDist / 160, 0, 1.25) + clamp((this.pointer.pullSpeed || 0) * 0.045, 0, 1.4);
         this.dog.tugProgress = clamp(this.dog.tugProgress + dt * pullRate, 0, 1);
-        this.dog.x = clamp(this.dog.x + clamp(pullDx * 0.14, -40, 40) * dt, this.playMinX, this.playMaxX);
+        const minBound = this.dog.x < this.playMinX ? 105 : this.playMinX;
+        const pullStep = this.dog.x < this.playMinX ? Math.max(pullDx * 0.25, 220) : clamp(pullDx * 0.14, -40, 40);
+        this.dog.x = clamp(this.dog.x + pullStep * dt, minBound, this.playMaxX);
         if (Math.abs(pullDx) > 8) this.dog.facing = pullDx >= 0 ? 1 : -1;
         this.screenShake = 3.2;
 
@@ -1607,7 +1644,8 @@
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 9, 0, 1));
         const tx = this.pointer.insideStage ? clamp(this.pointer.x, this.playMinX, this.playMaxX) : this.homeX;
         const dx = tx - this.dog.x;
-        this.dog.x = clamp(this.dog.x + clamp(dx * 4.5, -360, 360) * dt, this.playMinX, this.playMaxX);
+        const minBound = this.dog.x < this.playMinX ? 105 : this.playMinX;
+        this.dog.x = clamp(this.dog.x + clamp(dx * 4.5, -360, 460) * dt, minBound, this.playMaxX);
         this.dog.facing = dx >= 0 ? 1 : -1;
         this.dog.runPhase += dt * 10;
 
@@ -1757,7 +1795,18 @@
         // Stay upright showing off all the colorful rings stacked snugly on Snowy's neck!
         const dogGroundY = this.groundY - 122;
         this.dog.y = lerp(this.dog.y, dogGroundY, clamp(dt * 8, 0, 1));
-        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 8, 0, 1));
+        const showoffMinX = Math.min(this.homeX, this.playMinX + 40);
+        if (this.dog.x < showoffMinX) {
+          const targetX = clamp(this.homeX, showoffMinX, this.playMaxX);
+          const dx = targetX - this.dog.x;
+          this.dog.vx = lerp(this.dog.vx, clamp(dx * 5.2, -680, 680), clamp(dt * 14, 0, 1));
+          this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 105, this.playMaxX);
+          this.dog.facing = 1;
+          this.dog.runPhase += dt * 14;
+        } else {
+          this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 8, 0, 1));
+          this.dog.x = clamp(this.dog.x, showoffMinX, this.playMaxX);
+        }
         const tx = this.pointer.insideStage ? this.pointer.x : this.W * 0.35;
         const ty = this.pointer.insideStage ? this.pointer.y : this.H * 0.44;
         this.proj.x = lerp(this.proj.x, tx, clamp(dt * 26, 0, 1));
@@ -1823,7 +1872,7 @@
           ? Math.sin(this.time * 34) * 0.1
           : this.dog.portraitMode
           ? this.toyMode === "hand" && (this.dog.petBlissTimer > 0 || this.dog.cheekGrabbed)
-            ? clamp(this.dog.warpDx * 0.0018 + Math.sin(this.time * 3.8) * 0.035, -0.14, 0.14)
+            ? clamp(this.dog.warpDx * 0.0007 + Math.sin(this.time * 3.8) * 0.025, -0.06, 0.06)
             : clamp(this.dog.lookNx * 0.06, -0.07, 0.07)
           : clamp(this.dog.vx * 0.00012, -0.08, 0.08);
       this.dog.tilt = lerp(this.dog.tilt, wantTilt, clamp(dt * 9, 0, 1));
@@ -2017,13 +2066,29 @@
       return null;
     }
 
-    drawWarpedPortrait(ctx, img, size, grabU, grabV, warpDx, warpDy, yOffset = 0) {
+    getPortraitPoseMetrics() {
+      const d = this.dog;
+      const size = this.circleR * 2.26;
+      const isPettingNow = this.toyMode === "hand" && (d.petSquishTimer > 0 || d.petBlissTimer > 0 || d.cheekGrabbed);
+      const breath = this.reducedMotion ? 0 : Math.sin(this.time * (isPettingNow ? 4.4 : 2.7)) * (isPettingNow ? 3.2 : 2.2);
+      const activeMood = d.moodLock || (isPettingNow ? "pet" : null);
+      const parallax = activeMood ? 0.35 : 1.0;
+      const drawX = d.x + d.lookNx * 10 * parallax + d.stretchX * 0.45;
+      const drawY = d.y + d.lookNy * 6 * parallax + breath + d.stretchY * 0.45;
+      return { size, drawX, drawY };
+    }
+
+    getPortraitGrabPoint() {
+      const d = this.dog;
+      const { size, drawX, drawY } = this.getPortraitPoseMetrics();
+      return {
+        x: drawX - size / 2 + d.grabU * size + d.warpDx,
+        y: drawY + size * 0.06 - size / 2 + d.grabV * size + d.warpDy,
+      };
+    }
+
+    computeWarpedGrid(img, size, grabU, grabV, warpDx, warpDy, yOffset = 0, N = 10) {
       const pullMag = Math.hypot(warpDx, warpDy);
-      if (!Number.isFinite(warpDx) || !Number.isFinite(warpDy) || pullMag < 0.8) {
-        ctx.drawImage(img, -size / 2, -size / 2 + yOffset, size, size);
-        return;
-      }
-      const N = 8;
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
       const pts = [];
@@ -2034,8 +2099,8 @@
       for (let j = 0; j <= N; j++) {
         const v = j / N;
         const row = [];
-        // Keep bottom collar grounded neatly inside the orange circle
-        const anchor = clamp((0.99 - v) / 0.15, 0, 1);
+        // Keep v >= 0.71 chest planted strictly inside the orange circle while head/cheeks/ears stretch freely
+        const anchor = clamp((0.71 - v) / 0.17, 0, 1);
         for (let i = 0; i <= N; i++) {
           const u = i / N;
           const du = u - grabU;
@@ -2052,9 +2117,13 @@
         }
         pts.push(row);
       }
+      return { N, pts };
+    }
 
-      for (let j = 0; j < N; j++) {
-        for (let i = 0; i < N; i++) {
+    drawWarpedGridRows(ctx, img, pts, jStart, jEnd) {
+      const cols = pts[0].length - 1;
+      for (let j = jStart; j < jEnd; j++) {
+        for (let i = 0; i < cols; i++) {
           const p00 = pts[j][i];
           const p10 = pts[j][i + 1];
           const p01 = pts[j + 1][i];
@@ -2110,23 +2179,49 @@
         const sy = d.squishY * (1 / Math.sqrt(stretchMagX)) * (1 + Math.abs(d.stretchY) * 0.003);
         const skewX = clamp(d.stretchX * 0.0022, -0.14, 0.14);
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI, false);
-        ctx.lineTo(this.homeX - this.circleR * 1.9, this.homeY);
-        ctx.lineTo(this.homeX - this.circleR * 1.9, this.homeY - this.circleR * 2.4);
-        ctx.lineTo(this.homeX + this.circleR * 1.9, this.homeY - this.circleR * 2.4);
-        ctx.lineTo(this.homeX + this.circleR * 1.9, this.homeY);
-        ctx.closePath();
-        ctx.clip();
+        const pullMag = Math.hypot(d.warpDx, d.warpDy);
+        const tiltMult = activeMood && !isPettingNow ? 0.5 : 1.0;
 
-        ctx.translate(drawX, drawY + size * 0.06);
-        ctx.rotate(d.tilt * (activeMood && !isPettingNow ? 0.5 : 1.0));
-        ctx.transform(1, 0, skewX, 1, 0, 0);
-        ctx.scale(sx, sy);
+        if (!Number.isFinite(d.warpDx) || !Number.isFinite(d.warpDy) || pullMag < 0.8) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI, false);
+          ctx.lineTo(this.homeX - this.circleR * 1.6, this.homeY);
+          ctx.lineTo(this.homeX - this.circleR * 1.6, this.homeY - this.circleR * 2.2);
+          ctx.lineTo(this.homeX + this.circleR * 1.6, this.homeY - this.circleR * 2.2);
+          ctx.lineTo(this.homeX + this.circleR * 1.6, this.homeY);
+          ctx.closePath();
+          ctx.clip();
 
-        // Localized 8x8 mochi-cheek warp when squishing/pulling, crisp single drawImage at rest!
-        this.drawWarpedPortrait(ctx, img, size, d.grabU, d.grabV, d.warpDx, d.warpDy, petYOffset);
+          ctx.translate(drawX, drawY + size * 0.06);
+          ctx.rotate(d.tilt * tiltMult);
+          ctx.transform(1, 0, skewX, 1, 0, 0);
+          ctx.scale(sx, sy);
+          ctx.drawImage(img, -size / 2, -size / 2 + petYOffset, size, size);
+        } else {
+          const { N, pts } = this.computeWarpedGrid(img, size, d.grabU, d.grabV, d.warpDx, d.warpDy, petYOffset, 10);
+
+          // Pass 1: Lower chest (rows 7..9, v = 0.70..1.00) clipped strictly inside the orange circle
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(this.homeX, this.homeY, this.circleR, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.translate(drawX, drawY + size * 0.06);
+          ctx.rotate(d.tilt * tiltMult);
+          ctx.transform(1, 0, skewX, 1, 0, 0);
+          ctx.scale(sx, sy);
+          this.drawWarpedGridRows(ctx, img, pts, 7, N);
+          ctx.restore();
+
+          // Pass 2: Head, cheeks, snout & both floppy ears (rows 0..6, v = 0..0.70) completely unclipped!
+          ctx.save();
+          ctx.translate(drawX, drawY + size * 0.06);
+          ctx.rotate(d.tilt * tiltMult);
+          ctx.transform(1, 0, skewX, 1, 0, 0);
+          ctx.scale(sx, sy);
+          this.drawWarpedGridRows(ctx, img, pts, 0, 7);
+        }
 
         // Soft warm rosy cheek blush glowing gently as Snowy melts in cozy petting bliss!
         if (this.toyMode === "hand" && d.petComfort > 18) {
@@ -2197,7 +2292,10 @@
       const aspect = img.naturalWidth / img.naturalHeight;
       const drawH = targetH;
       const drawW = drawH * aspect;
-      const hop = this.state === "CHASING" || this.state === "TROTTING_BACK" ? Math.abs(Math.sin(d.runPhase)) * -14 : 0;
+      const hop =
+        this.state === "CHASING" || this.state === "TROTTING_BACK" || (this.state === "RING_SHOWOFF" && Math.abs(d.vx) > 60)
+          ? Math.abs(Math.sin(d.runPhase)) * -14
+          : 0;
       const drawX = d.x + d.stretchX * 0.45;
       const drawY = d.y + hop + d.stretchY * 0.35;
       const flipX = isUprightRing ? 1 : (d.facing * baseMirror < 0 ? -1 : 1);
@@ -2305,20 +2403,23 @@
     }
 
     drawTugFeedback(ctx) {
-      if (this.state !== "TUG_OF_WAR") return;
+      const showPartial = this.state === "KEEP_AWAY" && (this.dog.tugProgress || 0) > 0.05;
+      if (this.state !== "TUG_OF_WAR" && !showPartial) return;
       const mouthX = this.dog.x + this.dog.stretchX * 0.45;
       const mouthY = this.dog.y - 16 + this.dog.stretchY * 0.35;
       const midX = (mouthX + this.pointer.x) * 0.5;
       const midY = (mouthY + this.pointer.y) * 0.5 + 18 * (1 - this.dog.tugProgress);
       ctx.save();
-      ctx.strokeStyle = "#f06423";
-      ctx.lineWidth = 3.5;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.moveTo(mouthX, mouthY);
-      ctx.quadraticCurveTo(midX, midY, this.pointer.x, this.pointer.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      if (this.state === "TUG_OF_WAR") {
+        ctx.strokeStyle = "#f06423";
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(mouthX, mouthY);
+        ctx.quadraticCurveTo(midX, midY, this.pointer.x, this.pointer.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       ctx.strokeStyle = "rgba(25, 22, 20, 0.2)";
       ctx.lineWidth = 5;
@@ -2333,7 +2434,7 @@
       ctx.arc(mouthX, mouthY, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.dog.tugProgress);
       ctx.stroke();
 
-      const label = this.dog.tugProgress >= 0.65 ? "ALMOST!" : "TUG!";
+      const label = this.dog.tugProgress >= 0.65 ? "ALMOST!" : showPartial ? "PULL!" : "TUG!";
       ctx.fillStyle = "#191614";
       ctx.beginPath();
       ctx.roundRect(mouthX - 28, mouthY - 58, 56, 20, 10);
@@ -2569,11 +2670,9 @@
 
       // Auto-pet animated hand during scripted "Good-Boy Scritches" button!
       if (this.toyMode === "hand" && this.dog.autoPetTimer > 0) {
-        const size = this.circleR * 2.26;
-        const hx = this.dog.x - size / 2 + this.dog.grabU * size + this.dog.warpDx + 18;
-        const hy = this.dog.y + size * 0.06 - size / 2 + this.dog.grabV * size + this.dog.warpDy;
+        const gp = this.getPortraitGrabPoint();
         ctx.save();
-        ctx.translate(hx, hy);
+        ctx.translate(gp.x + 18, gp.y);
         this.drawPettingHand(ctx, "pinch");
         ctx.restore();
         return;
@@ -2604,6 +2703,18 @@
       ctx.translate(b.x, b.y);
 
       if (this.toyMode === "hand") {
+        if (this.dog.cheekGrabbed && this.pointer.down) {
+          // Keep the pinching hand visually anchored directly onto Snowy's stretched cheek!
+          const gp = this.getPortraitGrabPoint();
+          const hx = gp.x + clamp((this.pointer.x - gp.x) * 0.12, -12, 12);
+          const hy = gp.y + clamp((this.pointer.y - gp.y) * 0.12, -12, 12);
+          ctx.restore();
+          ctx.save();
+          ctx.translate(hx + 18, hy + 2);
+          this.drawPettingHand(ctx, "pinch");
+          ctx.restore();
+          return;
+        }
         // Offset pinch hand slightly so the fingertips sit right at cursor grab point
         if (this.dog.handPose === "pinch") ctx.translate(18, 2);
         this.drawPettingHand(ctx, this.dog.handPose || "open");
