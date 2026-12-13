@@ -16,11 +16,9 @@
     lightboxItems: [],
     lightboxIndex: 0,
     wrappedYear: "2026",
-    wrappedSlide: 0,
-    wrappedFlipDir: "none",
+    wrappedProgress: 0,
+    wrappedAnimRaf: null,
     wrappedMode: "story",
-    wrappedAutoplay: false,
-    wrappedTimer: null,
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
     wrappedQuizAnswers: {},
@@ -916,18 +914,22 @@
       .join("");
   }
 
-  const WRAPPED_CHAPTERS = [
-    { id: "takeover", num: "01", label: "Takeover", theme: "espresso" },
-    { id: "reel", num: "02", label: "12-Month Reel", theme: "film" },
-    { id: "heatmap", num: "03", label: "365-Day Heat", theme: "ember" },
-    { id: "clock", num: "04", label: "Night & Dawn", theme: "midnight" },
-    { id: "lenses", num: "05", label: "Lens DNA", theme: "cyan" },
-    { id: "turf", num: "06", label: "Turf & Miles", theme: "sage" },
-    { id: "gvc", num: "07", label: "Glamour vs Chaos", theme: "flame" },
-    { id: "scenes", num: "08", label: "Habitat & ID", theme: "violet" },
-    { id: "aura", num: "09", label: "Aura & Quiz", theme: "aura" },
-    { id: "persona", num: "10", label: "Collector Card", theme: "holo" },
+  const ZINE_SPREADS = [
+    { id: "cover", num: "COVER", label: "Cover · 2026 Issue" },
+    { id: "s1", num: "p.01–02", label: "Camera Roll Takeover & Audit" },
+    { id: "s2", num: "p.03–04", label: "12-Month Contact Sheet" },
+    { id: "s3", num: "p.05–06", label: "Field Log & Biggest Day" },
+    { id: "s4", num: "p.07–08", label: "Night Owl & Early Bird" },
+    { id: "s5", num: "p.09–10", label: "Lens DNA & Boarding Pass" },
+    { id: "s6", num: "p.11–12", label: "Vogue Doodle vs. Zoomies" },
+    { id: "s7", num: "p.13–14", label: "Habitat & ID · Color Aura" },
+    { id: "back", num: "BACK", label: "PSA 10 Collector Card" },
   ];
+
+  function zineSpreadLabel(spreadIdx, yrLabel) {
+    if (spreadIdx === 0) return `Cover · ${yrLabel} Issue`;
+    return ZINE_SPREADS[spreadIdx]?.label || "";
+  }
 
   function playWrappedChime(kind = "step") {
     if (!state.wrappedVibeOn) return;
@@ -1063,7 +1065,7 @@
   function triggerWrappedConfetti() {
     if (state.wrappedMode !== "story") return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bodyEl = $("#wrapped-stage .wrapped-slide-body");
+    const bodyEl = $("#wrapped-stage .zine-viewport");
     if (!bodyEl) return;
     const layer = document.createElement("div");
     layer.className = "w-confetti-layer";
@@ -1169,7 +1171,46 @@
       </svg>`;
   }
 
-  function renderWrappedChapterHtml(idx, d, yrLabel) {
+  function renderZineQuizInner(quiz, yrKey) {
+    let answeredCnt = 0;
+    let rightCnt = 0;
+    quiz.forEach((q, qIdx) => {
+      const key = `${yrKey}:${qIdx}`;
+      if (state.wrappedQuizAnswers[key] !== undefined) {
+        answeredCnt += 1;
+        if (state.wrappedQuizAnswers[key] === q.correct_idx) rightCnt += 1;
+      }
+    });
+    const scoreTxt = `${rightCnt} / ${quiz.length} ${answeredCnt === quiz.length ? (rightCnt === quiz.length ? "· PAW-FECT!" : "· DONE") : "SCORE"}`;
+    const cardsHtml = quiz
+      .map((q, qIdx) => {
+        const key = `${yrKey}:${qIdx}`;
+        const picked = state.wrappedQuizAnswers[key];
+        const answered = picked !== undefined;
+        return `
+          <div class="z-quiz-card">
+            <div class="z-quiz-q">${qIdx + 1}. ${escapeHtml(q.q)}</div>
+            <div class="z-quiz-opts">
+              ${q.options
+                .map((opt, oIdx) => {
+                  let cls = "w-quiz-opt z-quiz-opt";
+                  if (answered) {
+                    if (oIdx === q.correct_idx) cls += " correct";
+                    else if (oIdx === picked) cls += " wrong";
+                    else cls += " dimmed";
+                  }
+                  return `<button class="${cls}" data-qidx="${qIdx}" data-oidx="${oIdx}" type="button" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+                })
+                .join("")}
+            </div>
+            ${answered ? `<div class="w-quiz-reveal z-quiz-reveal">${picked === q.correct_idx ? "✅ Spot on! " : "🐾 Actually: "}${escapeHtml(q.reveal)}</div>` : ""}
+          </div>`;
+      })
+      .join("");
+    return { scoreTxt, cardsHtml };
+  }
+
+  function renderZineSheets(d, yrLabel) {
     const t = d.takeover || {};
     const cal = d.calendar || {};
     const clk = d.clock || {};
@@ -1177,50 +1218,88 @@
     const gvc = d.glamour_vs_chaos || {};
     const sc = d.scenes || {};
     const per = d.persona || {};
+    const big = cal.biggest_day || {};
+    const pm = cal.peak_month || {};
 
-    if (idx === 0) {
-      const r = 42;
-      const circ = 2 * Math.PI * r;
-      const dash = ((t.share_pct || 0) / 100) * circ;
-      const yoyHtml = t.yoy_growth_pct != null
-        ? `<span class="w-yoy-pill">📈 ${t.yoy_growth_pct >= 0 ? "+" : ""}${t.yoy_growth_pct}% vs prior year (${t.yoy_multiplier}×)</span>`
-        : "";
-      const receiptRows = [
-        ["Still Photos", `${(t.photos || 0).toLocaleString()} shots`],
-        ["iCloud Rent-Free", `${escapeHtml(t.storage_gb || 0)} GB`],
-        ["Portrait Depth", `${(t.portrait_shots || 0).toLocaleString()} shots`],
-        ["Video Footage", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
-        ["Live Photos", `${(t.live_photos || 0).toLocaleString()} clips`],
-        ["Yana × Snowy", `${(t.yana_co_count || 0).toLocaleString()} frames`],
-      ];
-      return `
-        <div class="w-zine-cover">
+    // Sheet 0 Front: Full-Bleed Indie Zine Cover
+    const coverSrc = big.src || per.cover_src || "";
+    const coverPos = big.pos || per.cover_pos || "50% 45%";
+    const f0Front = `
+      <div class="zine-face front z-stock-cover" data-face="0-front">
+        <div class="z-cover-wrap">
+          ${coverSrc ? `<img class="z-cover-photo" src="${escapeHtml(assetUrl(coverSrc))}" style="object-position:${escapeHtml(coverPos)};" alt="Snowy ${escapeHtml(yrLabel)} Zine Cover"/>` : ""}
+          <div class="z-cover-vignette" aria-hidden="true"></div>
+          <div class="z-cover-top">
+            <span class="z-cover-tag dark">ISSUE NO. 01 · ${escapeHtml(yrLabel.toUpperCase())}</span>
+            <span class="z-cover-tag lime">ICLOUD ARCHIVE</span>
+          </div>
+          <div class="z-cover-stickers">
+            <div class="z-dymo big">SNOWY</div>
+            <div class="z-dymo accent" style="--rot:-2.4deg;">${escapeHtml(yrLabel.toUpperCase())} PRINT ZINE</div>
+            <div class="z-dymo" style="--rot:1.8deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS · ${escapeHtml(t.share_pct)}% OF ROLL</div>
+            <div class="z-cover-colophon">
+              <span>SF → LA ↔ SHANGHAI · AUSTRALIAN LABRADOODLE</span>
+              <span class="z-cover-cta">OPEN →</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    // Page 01 (Sheet 0 Back): Camera Roll Takeover
+    const r = 36;
+    const circ = 2 * Math.PI * r;
+    const dash = ((t.share_pct || 0) / 100) * circ;
+    const yoyHtml = t.yoy_growth_pct != null
+      ? `<span class="w-yoy-pill">📈 ${t.yoy_growth_pct >= 0 ? "+" : ""}${t.yoy_growth_pct}% vs prior year (${t.yoy_multiplier}×)</span>`
+      : "";
+    const f0Back = `
+      <div class="zine-face back z-stock-espresso" data-face="0-back">
+        <div class="zine-page-inner z-gutter-right z-col-between">
           <div>
-            <div class="w-chapter-kicker">01 · CAMERA ROLL TAKEOVER · ISSUE ${escapeHtml(yrLabel)}</div>
-            <div class="w-cover-watermark"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span></div>
-            <h3 class="w-slide-title">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
-            <p class="w-slide-lead">
+            <div class="z-kicker light">01 · CAMERA ROLL TAKEOVER · ${escapeHtml(yrLabel)}</div>
+            <div class="z-hero-num"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span></div>
+            <h3 class="z-h3 light">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
+            <p class="z-lead light">
               Out of <strong>${(t.library_total || 0).toLocaleString()}</strong> total items in Yana's ${escapeHtml(yrLabel)} iCloud library,
               <strong data-countup="${t.snowy_total || 0}">${(t.snowy_total || 0).toLocaleString()}</strong> starred Snowy — plus
               <strong>${escapeHtml(t.video_minutes)} minutes</strong> of video (≈ ${escapeHtml(t.movies_equiv)} feature films).
             </p>
-            <div class="w-cover-donut-row">
-              <svg viewBox="0 0 108 108" style="width:94px; height:94px; flex-shrink:0;" aria-hidden="true">
-                <circle cx="54" cy="54" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="11"/>
-                <circle cx="54" cy="54" r="${r}" fill="none" stroke="#ff8c55" stroke-width="11" stroke-linecap="round"
-                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 54 54)"/>
-                <text x="54" y="51" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
-                <text x="54" y="65" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#d3c7b8">SHARE</text>
+          </div>
+          <div class="z-takeover-foot">
+            <div class="z-donut-row">
+              <svg viewBox="0 0 92 92" style="width:82px; height:82px; flex-shrink:0;" aria-hidden="true">
+                <circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="10"/>
+                <circle cx="46" cy="46" r="${r}" fill="none" stroke="#ff8c55" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 46 46)"/>
+                <text x="46" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
+                <text x="46" y="56" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#d3c7b8">SHARE</text>
               </svg>
               <div style="display:flex; flex-direction:column; gap:7px;">
                 ${yoyHtml}
-                <div style="font-size:12.5px; color:rgba(245,243,236,0.78);">
+                <div style="font-size:12px; color:rgba(245,243,236,0.82);">
                   ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
                 </div>
               </div>
             </div>
+            <div class="z-folio light">01</div>
           </div>
-          <aside class="w-receipt-slip" aria-label="Snowy iCloud itemized audit receipt">
+        </div>
+      </div>`;
+
+    // Page 02 (Sheet 1 Front): Archival Receipt
+    const receiptRows = [
+      ["Still Photos", `${(t.photos || 0).toLocaleString()} shots`],
+      ["iCloud Rent-Free", `${escapeHtml(t.storage_gb || 0)} GB`],
+      ["Portrait Depth", `${(t.portrait_shots || 0).toLocaleString()} shots`],
+      ["Video Footage", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
+      ["Live Photos", `${(t.live_photos || 0).toLocaleString()} clips`],
+      ["Yana × Snowy", `${(t.yana_co_count || 0).toLocaleString()} frames`],
+    ];
+    const f1Front = `
+      <div class="zine-face front z-stock-cream" data-face="1-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div class="z-kicker">01 · ITEMIZED CAMERA ROLL AUDIT</div>
+          <aside class="w-receipt-slip z-receipt-center" aria-label="Snowy iCloud itemized audit receipt">
             <div class="w-rcpt-head">
               <div style="font-weight:700; font-size:13px; letter-spacing:0.06em;">SNOWY CAM STUDIO</div>
               <div style="font-size:10px; opacity:0.68;">ICLOUD AUDIT · ${escapeHtml(yrLabel)} EDITION</div>
@@ -1245,71 +1324,80 @@
             </div>
             <div class="w-rcpt-barcode" aria-hidden="true"></div>
           </aside>
-        </div>`;
-    }
+          <div class="z-folio right">02</div>
+        </div>
+      </div>`;
 
-    if (idx === 1) {
-      const covers = cal.monthly_covers || [];
-      const seasons = cal.seasons || [];
-      return `
-        <div>
-          <div class="w-chapter-kicker">02 · 12-MONTH HIGHLIGHT REEL &amp; SEASONS</div>
-          <h3 class="w-slide-title">${covers.length} monthly Polaroids across 4 seasons</h3>
-          <p class="w-slide-lead">Washi-taped standout frames from every active month — tap any Polaroid to flip through the full-resolution contact sheet.</p>
-          <div class="w-season-ribbon-wrap">
-            <div class="w-season-ribbon-bar" role="img" aria-label="Seasonal breakdown">
-              ${seasons
-                .map(
-                  (s) => `<div class="w-season-seg ${escapeHtml(s.id || "spring")}" style="width:${Math.max(4, s.pct || 0)}%" title="${escapeHtml(s.label)}: ${s.pct}% (${s.count} snaps)"></div>`
-                )
-                .join("")}
-            </div>
-            <div class="w-season-legend">
-              ${seasons
-                .map(
-                  (s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong style="font-family:var(--font-mono); color:#b43e0d;">${s.pct}%</strong> <span style="opacity:0.65; font-weight:600;">(${(s.count || 0).toLocaleString()})</span></span>`
-                )
-                .join("")}
-            </div>
-          </div>
-          <div class="w-pinboard-grid wrapped-photo-group">
-            ${covers
-              .map(
-                (m) => `
-              <div class="w-pinned-polaroid" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
-                <div class="w-reel-thumb">
-                  ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
-                  <span class="w-reel-cnt">${m.count}</span>
-                </div>
-                <div class="w-reel-cap">
-                  <span>${escapeHtml(m.short_label)}</span>
-                  <span style="opacity:0.62; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.place || "")}</span>
-                </div>
-              </div>`
-              )
-              .join("")}
-          </div>
-        </div>`;
-    }
+    // Pages 03 & 04: 12-Month Reel split cleanly across Left Page (JAN-JUN) & Right Page (JUL-DEC)
+    const covers = cal.monthly_covers || [];
+    const seasons = cal.seasons || [];
+    const halfCut = Math.ceil(covers.length / 2);
+    const firstHalf = covers.slice(0, halfCut);
+    const secondHalf = covers.slice(halfCut);
+    const renderMonthCell = (m) => `
+      <div class="z-reel-card" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
+        <div class="z-reel-thumb">
+          ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
+          <span class="w-reel-cnt">${m.count}</span>
+        </div>
+        <div class="z-reel-cap">
+          <strong>${escapeHtml(m.short_label)}</strong>
+          <span>${escapeHtml(m.place || "")}</span>
+        </div>
+      </div>`;
 
-    if (idx === 2) {
-      const big = cal.biggest_day || {};
-      const pm = cal.peak_month || {};
-      return `
-        <div>
-          <div style="padding-left:0;">
-            <div class="w-chapter-kicker">03 · FIELD NOTEBOOK · 365-DAY PRESENCE</div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-              <h3 class="w-slide-title">On camera for <span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> days · Streak: ${cal.longest_streak || 0}d</h3>
-              ${pm.label ? `<span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span>` : ""}
+    const sFirst = seasons.slice(0, 2);
+    const sSecond = seasons.slice(2, 4);
+    const f1Back = `
+      <div class="zine-face back z-stock-film" data-face="1-back">
+        <div class="zine-page-inner z-gutter-right z-col-between">
+          <div>
+            <div class="z-kicker">02 · CONTACT SHEET · PART I</div>
+            <h3 class="z-h3">${escapeHtml(firstHalf[0]?.short_label || "JAN")} — ${escapeHtml(firstHalf[firstHalf.length - 1]?.short_label || "JUN")}</h3>
+            <div class="z-reel-grid wrapped-photo-group">
+              ${firstHalf.map(renderMonthCell).join("")}
             </div>
-            <p class="w-slide-lead">Peak shoot day was <strong>${escapeHtml(big.date || "")}</strong> (${escapeHtml(big.label || "")}) with <strong>${big.count || 0}</strong> captured moments.</p>
           </div>
-          <div class="w-notebook-spread">
-            <div class="w-notebook-heat">
+          <div>
+            <div class="z-season-mini">
+              ${sFirst.map((s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></span>`).join("")}
+            </div>
+            <div class="z-folio">03</div>
+          </div>
+        </div>
+      </div>`;
+
+    const f2Front = `
+      <div class="zine-face front z-stock-film" data-face="2-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div>
+            <div class="z-kicker">02 · CONTACT SHEET · PART II</div>
+            <h3 class="z-h3">${escapeHtml(secondHalf[0]?.short_label || "JUL")} — ${escapeHtml(secondHalf[secondHalf.length - 1]?.short_label || "DEC")}</h3>
+            <div class="z-reel-grid wrapped-photo-group">
+              ${secondHalf.map(renderMonthCell).join("")}
+            </div>
+          </div>
+          <div>
+            <div class="z-season-mini">
+              ${sSecond.map((s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></span>`).join("")}
+            </div>
+            <div class="z-folio right">04</div>
+          </div>
+        </div>
+      </div>`;
+
+    // Page 05 (Sheet 2 Back): 365-Day Field Log Heatmap + Weekly Rhythm
+    const f2Back = `
+      <div class="zine-face back z-stock-grid" data-face="2-back">
+        <div class="zine-page-inner z-gutter-right z-col-between">
+          <div>
+            <div class="z-kicker">03 · FIELD NOTEBOOK · 365 DAYS</div>
+            <h3 class="z-h3"><span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> active days · ${cal.longest_streak || 0}d streak</h3>
+            ${pm.label ? `<div style="margin-top:6px;"><span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span></div>` : ""}
+            <div class="z-heat-box">
               <div class="w-heat-grid">${buildHeatmapSvg(cal)}</div>
               <div class="w-heat-legend">
-                <span class="w-heat-readout" id="w-heat-readout">Hover any square to inspect a day · ${escapeHtml(cal.label || "")}</span>
+                <span class="w-heat-readout" id="w-heat-readout">Hover any square · ${escapeHtml(cal.label || "")}</span>
                 <div class="w-heat-scale">
                   <span>Less</span>
                   <span class="w-heat-swatch" style="background:#ece6d9;"></span>
@@ -1322,259 +1410,259 @@
               </div>
               ${buildWeekdayBarsHtml(cal)}
             </div>
-            <div class="w-taped-polaroid wrapped-photo-group" ${big.src ? `data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}"` : ""}>
-              ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" style="object-position:${escapeHtml(big.pos || "50% 45%")};" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
-              <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700;">👑 BIGGEST DAY · ${escapeHtml(big.date || "")}</div>
-              <strong style="font-size:14px;">${escapeHtml(big.label || "")} (${big.count || 0} snaps)</strong>
-            </div>
           </div>
-        </div>`;
-    }
+          <div class="z-folio">05</div>
+        </div>
+      </div>`;
 
-    if (idx === 3) {
-      const night = clk.night_owl;
-      const early = clk.early_bird;
-      return `
-        <div>
-          <div class="w-sky-header">
-            <div class="w-chapter-kicker">04 · LATE-NIGHT TO DAWN · 24H HORIZON</div>
-            <h3 class="w-slide-title">Prime zoomies hit at ${escapeHtml(clk.peak_hour_label || "15:00")}</h3>
+    // Page 06 (Sheet 3 Front): Biggest Shoot Day Polaroid
+    const f3Front = `
+      <div class="zine-face front z-stock-cream" data-face="3-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div class="z-kicker">03 · BIGGEST SHOOT OF ${escapeHtml(yrLabel)}</div>
+          <div class="z-feature-polaroid wrapped-photo-group" ${big.src ? `data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}"` : ""}>
+            ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" style="object-position:${escapeHtml(big.pos || "50% 45%")};" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700; margin-top:4px;">👑 ${escapeHtml(big.date || "")} · ${(big.count || 0)} SNAPS IN ONE DAY</div>
+            <strong style="font-size:16px; color:#191614;">${escapeHtml(big.label || "")}</strong>
           </div>
-          <div class="w-sky-stage wrapped-photo-group">
+          <p class="z-note">The single busiest shutter day across all ${cal.active_days || 0} active days in ${escapeHtml(yrLabel)} — tap print to inspect full size.</p>
+          <div class="z-folio right">06</div>
+        </div>
+      </div>`;
+
+    // Page 07 (Sheet 3 Back): Night Owl + 24h Dial (Pure Deep Midnight Indigo Page)
+    const night = clk.night_owl;
+    const early = clk.early_bird;
+    const f3Back = `
+      <div class="zine-face back z-stock-midnight" data-face="3-back">
+        <div class="zine-page-inner z-gutter-right z-col-between">
+          <div>
+            <div class="z-kicker" style="color:#b197fc;">04 · AFTER HOURS · 24H CLOCK</div>
             ${
               night
-                ? `<div class="w-sky-photo night" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
-                    <div style="font-family:var(--font-mono); font-size:10.5px; color:#b197fc; font-weight:700;">🌙 LATEST NIGHT OWL · ${escapeHtml(night.time)}</div>
-                    <strong style="font-size:13.5px; color:#fffdf8; display:block; margin-top:2px;">${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong>
+                ? `<div class="z-night-card wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
+                    <div class="z-photo-meta"><span>🌙 NIGHT OWL · ${escapeHtml(night.time)}</span><strong>${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong></div>
                     <img src="${escapeHtml(assetUrl(night.src))}" style="object-position:${escapeHtml(night.pos || "50% 45%")};" alt="Late night Snowy" loading="lazy"/>
                   </div>`
-                : `<div class="w-sky-photo night">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
+                : `<div class="z-night-card">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
             }
-            <div class="w-sky-clock-float">
-              ${buildClockSvg(clk)}
-              <div class="w-clock-readout" id="w-clock-readout">Peak: ${escapeHtml(clk.peak_hour_label || "")} · Hover spokes</div>
-            </div>
+          </div>
+          <div class="z-clock-compact">
+            ${buildClockSvg(clk)}
+            <div class="w-clock-readout z-clock-readout" id="w-clock-readout">Peak: ${escapeHtml(clk.peak_hour_label || "")} · Hover spokes</div>
+          </div>
+          <div class="z-folio light">07</div>
+        </div>
+      </div>`;
+
+    // Page 08 (Sheet 4 Front): Early Bird Portrait (Pure Warm Dawn Cream Page)
+    const f4Front = `
+      <div class="zine-face front z-stock-dawn" data-face="4-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div>
+            <div class="z-kicker">04 · FIRST LIGHT · PEAK ZOOMIES</div>
             ${
               early
-                ? `<div class="w-sky-photo dawn" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
-                    <div style="font-family:var(--font-mono); font-size:10.5px; color:#d9480f; font-weight:700;">☀️ EARLIEST MORNING · ${escapeHtml(early.time)}</div>
-                    <strong style="font-size:13.5px; display:block; margin-top:2px;">${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong>
+                ? `<div class="z-dawn-card wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
+                    <div class="z-photo-meta dark"><span>☀️ EARLY BIRD · ${escapeHtml(early.time)}</span><strong>${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong></div>
                     <img src="${escapeHtml(assetUrl(early.src))}" style="object-position:${escapeHtml(early.pos || "50% 45%")};" alt="Early morning Snowy" loading="lazy"/>
                   </div>`
-                : `<div class="w-sky-photo dawn">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
+                : `<div class="z-dawn-card">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
             }
           </div>
-        </div>`;
-    }
-
-    if (idx === 4) {
-      const lenses = [...(d.lenses || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
-      const badgeMap = { main: "1X MAIN", front: "FRONT", ultrawide: "0.5X WIDE", tele: "TELE" };
-      const depthPct = Math.round(((t.portrait_shots || 0) / Math.max(1, t.photos || 1)) * 100);
-      const hero = lenses[0] || {};
-      const others = lenses.slice(1);
-      return `
-        <div>
-          <div class="w-chapter-kicker">05 · DARKROOM LENS DNA (REAL EXIF + SAMPLE FRAMES)</div>
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <h3 class="w-slide-title">How Yana framed Snowy across ${escapeHtml(yrLabel)}</h3>
-            <span class="w-peak-month-pill" style="background:rgba(255,140,85,0.16); border-color:rgba(255,140,85,0.45); color:#ffab80;">✨ ${(t.portrait_shots || 0).toLocaleString()} Portrait Depth (${depthPct}%)</span>
+          <div class="z-dawn-callout">
+            <span style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:#b43e0d;">PRIME ZOOMIE WINDOW</span>
+            <strong style="font-family:var(--font-display); font-size:24px; color:#191614;">${escapeHtml(clk.peak_hour_label || "15:00–16:00")}</strong>
+            <span style="font-size:12px; color:#6f655c;">Golden-hour walks &amp; after-nap energy peak.</span>
           </div>
-          <p class="w-slide-lead">Top glass vs. supporting lenses — tap any rangefinder frame to inspect full-screen.</p>
-          <div class="w-darkroom-layout wrapped-photo-group">
+          <div class="z-folio right">08</div>
+        </div>
+      </div>`;
+
+    // Page 09 (Sheet 4 Back): Darkroom Lens DNA
+    const lenses = [...(d.lenses || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
+    const badgeMap = { main: "1X MAIN", front: "FRONT", ultrawide: "0.5X WIDE", tele: "TELE" };
+    const depthPct = Math.round(((t.portrait_shots || 0) / Math.max(1, t.photos || 1)) * 100);
+    const heroLens = lenses[0] || {};
+    const otherLenses = lenses.slice(1);
+    const f4Back = `
+      <div class="zine-face back z-stock-darkroom" data-face="4-back">
+        <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <div class="z-kicker light">05 · DARKROOM LENS DNA</div>
+              <span class="z-depth-badge">✨ ${depthPct}% Portrait Depth</span>
+            </div>
             ${
-              hero.label
-                ? `<div class="w-hero-finder">
-                    <div class="w-hero-vf-screen" ${hero.sample_src ? `data-lightbox="${escapeHtml(assetUrl(hero.sample_src))}" data-caption="${escapeHtml(hero.label + " sample · " + (hero.sample_date || ""))}"` : ""}>
-                      ${hero.sample_src ? `<img src="${escapeHtml(assetUrl(hero.sample_src))}" style="object-position:${escapeHtml(hero.pos || "50% 45%")};" alt="${escapeHtml(hero.label)} Snowy sample" loading="lazy"/>` : ""}
-                      <span class="w-vf-badge">#1 · ${escapeHtml(badgeMap[hero.id] || hero.id.toUpperCase())}</span>
+              heroLens.label
+                ? `<div class="z-hero-lens">
+                    <div class="z-hero-lens-vf" ${heroLens.sample_src ? `data-lightbox="${escapeHtml(assetUrl(heroLens.sample_src))}" data-caption="${escapeHtml(heroLens.label + " sample · " + (heroLens.sample_date || ""))}"` : ""}>
+                      ${heroLens.sample_src ? `<img src="${escapeHtml(assetUrl(heroLens.sample_src))}" style="object-position:${escapeHtml(heroLens.pos || "50% 45%")};" alt="${escapeHtml(heroLens.label)}" loading="lazy"/>` : ""}
+                      <span class="w-vf-badge">#1 · ${escapeHtml(badgeMap[heroLens.id] || heroLens.id.toUpperCase())}</span>
                       <span class="w-vf-corners" aria-hidden="true"></span>
                     </div>
-                    <div>
-                      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
-                        <strong style="font-size:18px; color:#fffdf8;">${escapeHtml(hero.label)}</strong>
-                        <span style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:#ff8c55;">${hero.pct}%</span>
-                      </div>
-                      <div style="font-size:12.5px; color:rgba(245,243,236,0.72); margin:3px 0 8px;">${escapeHtml(hero.tagline)} · <strong>${(hero.count || 0).toLocaleString()}</strong> shots</div>
-                      <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent;"><div class="w-lens-bar-fill" style="width:${Math.max(4, hero.pct || 0)}%"></div></div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:7px;">
+                      <strong style="font-size:15px; color:#fffdf8;">${escapeHtml(heroLens.label)}</strong>
+                      <span style="font-family:var(--font-mono); font-size:13.5px; font-weight:700; color:#ff8c55;">${heroLens.pct}% · ${(heroLens.count || 0).toLocaleString()}</span>
                     </div>
+                    <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent; height:6px; margin-top:4px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, heroLens.pct || 0)}%"></div></div>
                   </div>`
                 : ""
             }
-            <div class="w-optic-stack">
-              ${others
+            <div class="z-lens-list">
+              ${otherLenses
                 .map(
                   (l) => `
-                <div class="w-optic-strip">
-                  <div class="w-viewfinder" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
-                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" style="object-position:${escapeHtml(l.pos || "50% 45%")};" alt="${escapeHtml(l.label)} Snowy sample" loading="lazy"/>` : ""}
-                    <span class="w-vf-badge">${escapeHtml(badgeMap[l.id] || l.id.toUpperCase())}</span>
-                    <span class="w-vf-corners" aria-hidden="true"></span>
+                <div class="z-lens-row">
+                  <div class="w-viewfinder z-lens-mini-vf" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
+                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" style="object-position:${escapeHtml(l.pos || "50% 45%")};" alt="${escapeHtml(l.label)}" loading="lazy"/>` : ""}
+                    <span class="w-vf-badge" style="font-size:8px; top:3px; left:3px; padding:1px 4px;">${escapeHtml(badgeMap[l.id] || "")}</span>
                   </div>
-                  <div>
-                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                      <strong style="font-size:14.5px; color:#fffdf8;">${escapeHtml(l.label)}</strong>
-                      <span style="font-family:var(--font-mono); font-size:13px; font-weight:700; color:#ff8c55;">${l.pct}%</span>
+                  <div style="min-width:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px;">
+                      <strong style="color:#fffdf8;">${escapeHtml(l.label)}</strong>
+                      <span style="font-family:var(--font-mono); color:#ff8c55; font-weight:700;">${l.pct}%</span>
                     </div>
-                    <div style="font-size:12px; color:rgba(245,243,236,0.68); margin:2px 0 7px;">${escapeHtml(l.tagline)} · <strong>${(l.count || 0).toLocaleString()}</strong> shots</div>
-                    <div class="w-lens-bar-bg"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
+                    <div style="font-size:10.5px; color:rgba(245,243,236,0.62); margin:1px 0 4px;">${(l.count || 0).toLocaleString()} shots</div>
+                    <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent; height:5px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
                   </div>
                 </div>`
                 )
                 .join("")}
             </div>
           </div>
-        </div>`;
-    }
+          <div class="z-folio light">09</div>
+        </div>
+      </div>`;
 
-    if (idx === 5) {
-      const spots = turf.top_spots || [];
-      const maxSpot = Math.max(1, ...spots.map((s) => s.photos || 0));
-      const farKm = turf.furthest_trip?.km || 0;
-      const farCode = (turf.cities || []).includes("Bangkok") ? "BKK" : "AWAY";
-      return `
-        <div>
-          <div class="w-chapter-kicker">06 · BOARDING PASS &amp; PASSPORT STAMPS</div>
-          <h3 class="w-slide-title"><span data-countup="${turf.unique_spots || 0}">${turf.unique_spots || 0}</span> GPS spots unlocked · Furthest trip: <span data-countup="${farKm}">${farKm.toLocaleString()}</span> km away</h3>
-          <div class="w-turf-layout">
-            <div class="w-boarding-pass">
-              <div>
-                <div class="w-bp-head">
-                  <span>✈ SNOWY AIRWAYS · BOARDING PASS</span>
-                  <span>SEAT 01A · PAW CLASS</span>
-                </div>
-                <div class="w-bp-body">
-                  <div class="w-boarding-route">
-                    <div><div style="font-size:10px; opacity:0.65;">BASE</div><strong style="font-size:22px;">SHA</strong></div>
-                    <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
-                      <path d="M 6 22 Q 80 0 154 22" fill="none" stroke="#ff8c55" stroke-width="2" stroke-dasharray="4 3"/>
-                      <text x="80" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8c55">✈ ${farKm.toLocaleString()} KM</text>
-                    </svg>
-                    <div style="text-align:right;"><div style="font-size:10px; opacity:0.65;">FARTHEST</div><strong style="font-size:22px;">${farCode}</strong></div>
-                  </div>
-                  <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; font-family:var(--font-mono); font-size:11px;">
-                    <div><div style="opacity:0.55; font-size:9.5px;">PASSENGER</div><strong>SNOWY / M</strong></div>
-                    <div><div style="opacity:0.55; font-size:9.5px;">SPOTS</div><strong>${turf.unique_spots || 0} PINS</strong></div>
-                    <div><div style="opacity:0.55; font-size:9.5px;">CITIES</div><strong>${(turf.cities || []).length} STAMPED</strong></div>
-                  </div>
-                  <div style="font-size:12px; color:var(--ink-muted);">
-                    Farthest pin: <strong>${escapeHtml(turf.furthest_trip?.name || "")}</strong>. Home coordinates stay strictly private.
-                  </div>
-                </div>
+    // Page 10 (Sheet 5 Front): Boarding Pass & Visa Page
+    const spots = (turf.top_spots || []).slice(0, 5);
+    const maxSpot = Math.max(1, ...spots.map((s) => s.photos || 0));
+    const farKm = turf.furthest_trip?.km || 0;
+    const farCode = (turf.cities || []).includes("Bangkok") ? "BKK" : "AWAY";
+    const f5Front = `
+      <div class="zine-face front z-stock-sage" data-face="5-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div>
+            <div class="z-kicker">06 · PASSPORT &amp; TURF · ${turf.unique_spots || 0} PINS</div>
+            <div class="z-ticket-card">
+              <div class="w-bp-head" style="padding:7px 12px;">
+                <span>✈ SNOWY AIRWAYS</span>
+                <span>${farKm.toLocaleString()} KM TRIP</span>
               </div>
-              <div class="w-bp-tear">
-                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; font-weight:700; margin-bottom:5px;">
-                  <span>BOARDING STUB · ${escapeHtml(yrLabel)}</span>
-                  <span>DO NOT REMOVE COLLAR</span>
+              <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+                <div class="w-boarding-route" style="padding:7px 10px;">
+                  <div><div style="font-size:9px; opacity:0.65;">BASE</div><strong style="font-size:18px;">SHA</strong></div>
+                  <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
+                    <path d="M 6 22 Q 80 0 154 22" fill="none" stroke="#ff8c55" stroke-width="2" stroke-dasharray="4 3"/>
+                    <text x="80" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8c55">✈ ${farKm.toLocaleString()} KM</text>
+                  </svg>
+                  <div style="text-align:right;"><div style="font-size:9px; opacity:0.65;">FARTHEST</div><strong style="font-size:18px;">${farCode}</strong></div>
                 </div>
-                <div class="w-rcpt-barcode" style="margin-top:0; height:18px;" aria-hidden="true"></div>
+                <div class="w-stamp-row" style="gap:6px;">
+                  ${(turf.cities || []).map((c) => `<span class="w-passport-stamp" style="padding:4px 9px; font-size:11px;">✈ ${escapeHtml(c)}</span>`).join("")}
+                </div>
               </div>
             </div>
-            <div class="w-visa-page">
-              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700;">CITIES VISITED &amp; IMMIGRATION INK</div>
-              <div class="w-stamp-row">
-                ${(turf.cities || []).map((c) => `<span class="w-passport-stamp">✈ ${escapeHtml(c)}</span>`).join("")}
-              </div>
-              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-top:6px;">TOP NAMED OUTDOOR SPOTS (EXCL. HOME)</div>
+            <div style="font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); font-weight:700; margin:12px 0 6px;">TOP OUTDOOR TURF (EXCL. HOME)</div>
+            <div style="display:flex; flex-direction:column; gap:7px;">
               ${spots
                 .map(
                   (sp, i) => `
-                <div class="w-turf-item">
+                <div class="w-turf-item" style="font-size:12px;">
                   <span style="font-family:var(--font-mono); font-weight:700; color:#f06423;">#${i + 1}</span>
                   <div>
                     <div style="font-weight:700;">${escapeHtml(sp.name)}</div>
-                    <div class="w-lens-bar-bg" style="height:6px; margin-top:3px;"><div class="w-lens-bar-fill" style="width:${Math.max(8, Math.round(((sp.photos || 0) / maxSpot) * 100))}%"></div></div>
+                    <div class="w-lens-bar-bg" style="height:5px; margin-top:2px;"><div class="w-lens-bar-fill" style="width:${Math.max(8, Math.round(((sp.photos || 0) / maxSpot) * 100))}%"></div></div>
                   </div>
-                  <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-muted);">${sp.days}d · ${sp.photos}</span>
+                  <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">${sp.days}d · ${sp.photos}</span>
                 </div>`
                 )
                 .join("")}
             </div>
           </div>
-        </div>`;
-    }
+          <div class="z-folio right">10</div>
+        </div>
+      </div>`;
 
-    if (idx === 6) {
-      const glam = gvc.glamour || [];
-      const chs = gvc.chaos || [];
-      return `
-        <div>
-          <div class="w-chapter-kicker">07 · COVER STAR VS. PURE CHAOS</div>
-          <h3 class="w-slide-title">Two wolves inside every Australian Labradoodle</h3>
-          <p class="w-slide-lead">Studio gallery stillness vs. torn-scrapbook zoomies. Tap any print to inspect full-resolution.</p>
-          <div class="w-editorial-split wrapped-photo-group">
-            <div class="w-vogue-col">
-              <div class="w-vogue-masthead">VOGUE DOODLE · TOP 3</div>
-              <div class="w-gvc-photos">
-                ${glam
-                  .map(
-                    (g, k) => `
-                  <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(g.src))}" data-caption="${escapeHtml("Cover Star #" + (k + 1) + " · " + g.date + " · " + g.place)}">
-                    <img src="${escapeHtml(assetUrl(g.src))}" style="object-position:${escapeHtml(g.pos || "50% 45%")};" alt="Snowy cover star ${k + 1}" loading="lazy"/>
-                    <div class="w-gvc-meta"><strong>${escapeHtml(g.date)}</strong><br/>${escapeHtml(g.place)}</div>
-                    <span class="w-gvc-badge">${g.fav ? "★ Hearted" : `Score ${g.score}`}</span>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-            <div class="w-tabloid-col chaos">
-              <span class="w-tabloid-stamp">💨 SHUTTER COULDN'T KEEP UP</span>
-              <div class="w-gvc-photos">
-                ${chs
-                  .map(
-                    (c, k) => `
-                  <div class="w-gvc-shot" data-lightbox="${escapeHtml(assetUrl(c.src))}" data-caption="${escapeHtml("Chaos #" + (k + 1) + " · " + c.date + " — " + c.caption)}">
-                    <img src="${escapeHtml(assetUrl(c.src))}" style="object-position:${escapeHtml(c.pos || "50% 45%")};" alt="Snowy chaos ${k + 1}" loading="lazy"/>
-                    <div class="w-gvc-meta"><strong>${escapeHtml(c.date)}</strong><br/>${escapeHtml(c.place)}</div>
-                    <span class="w-gvc-badge">${escapeHtml(c.caption.replace(/\s*[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}\uFE0F]+$/gu, ""))}</span>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
+    // Pages 11 & 12: VOGUE DOODLE vs ZOOMIES TABLOID
+    const glam = gvc.glamour || [];
+    const chs = gvc.chaos || [];
+    const renderEditorialShot = (item, idxShot, badgeTxt, clsName = "") => `
+      <div class="z-ed-shot ${clsName}" data-lightbox="${escapeHtml(assetUrl(item.src))}" data-caption="${escapeHtml(badgeTxt + " · " + item.date + " · " + item.place)}">
+        <img src="${escapeHtml(assetUrl(item.src))}" style="object-position:${escapeHtml(item.pos || "50% 45%")};" alt="Snowy editorial ${idxShot + 1}" loading="lazy"/>
+        <div class="z-ed-foot">
+          <div><strong>${escapeHtml(item.date)}</strong> · ${escapeHtml(item.place)}</div>
+          <span class="w-gvc-badge" style="margin-top:2px;">${escapeHtml(badgeTxt)}</span>
+        </div>
+      </div>`;
+
+    const f5Back = `
+      <div class="zine-face back z-stock-gallery" data-face="5-back">
+        <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
+          <div>
+            <div class="z-kicker">07 · COVER STAR EDITION</div>
+            <div class="w-vogue-masthead" style="font-size:18px; margin-bottom:8px;">VOGUE DOODLE · TOP 3</div>
+            <div class="z-ed-collage">
+              ${glam.map((g, k) => renderEditorialShot(g, k, g.fav ? "★ Hearted" : `Score ${g.score}`, k === 0 ? "hero" : "")).join("")}
             </div>
           </div>
-        </div>`;
-    }
+          <div class="z-folio">11</div>
+        </div>
+      </div>`;
 
-    if (idx === 7) {
-      const tags = sc.tags || [];
-      const crisis = sc.ai_identity_crisis || [];
-      const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
-      return `
-        <div>
-          <span class="w-manila-tab">📁 CASE FILE 08 · HABITAT &amp; BREED MIX-UPS</span>
-          <h3 class="w-slide-title">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Cozy Indoors</h3>
-          <p class="w-slide-lead">Everyday backdrops around Snowy — plus the breeds Apple Photos mistook him for.</p>
-          <div class="w-env-split">
-            <div class="w-env-bar">
-              <div class="w-env-out" style="width:${sc.outdoor_pct || 70}%"></div>
-              <div class="w-env-in" style="width:${sc.indoor_pct || 30}%"></div>
-            </div>
-            <div class="w-env-labels">
-              <span style="color:#2b8a3e;">🌿 ${sc.outdoor_pct || 70}% Outdoors (grass, trails, sun)</span>
-              <span style="color:#d9480f;">🛋️ ${sc.indoor_pct || 30}% Cozy Indoors</span>
-            </div>
-          </div>
-          <div class="w-scenes-layout">
-            <div class="w-sticker-scatter">
-              ${tags
-                .map((tg, i) => {
-                  const sz = i < 3 ? 16 : i < 7 ? 14 : 12.5;
-                  return `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="font-size:${sz}px;">${escapeHtml(tg.label)} <span style="font-family:var(--font-mono); font-size:11px; opacity:0.75;">${tg.count}</span></span>`;
-                })
+    const f6Front = `
+      <div class="zine-face front z-stock-kraft" data-face="6-front">
+        <div class="zine-page-inner z-gutter-left z-col-between wrapped-photo-group">
+          <div>
+            <span class="w-tabloid-stamp" style="margin-bottom:8px;">💨 SHUTTER COULDN'T KEEP UP</span>
+            <div class="z-ed-collage chaos">
+              ${chs
+                .map((c, k) =>
+                  renderEditorialShot(
+                    c,
+                    k,
+                    c.caption.replace(/\s*[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}\uFE0F]+$/gu, ""),
+                    k === 0 ? "hero" : ""
+                  )
+                )
                 .join("")}
             </div>
-            <div class="w-evidence-slip">
-              <div>
-                <div style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">🕵️ AI IDENTITY CRISIS · EVIDENCE SLIP</div>
-                <strong style="font-size:17px; font-family:var(--font-display); display:block; margin-top:4px;">Breeds Apple Vision mistook Snowy for:</strong>
+          </div>
+          <div class="z-folio right">12</div>
+        </div>
+      </div>`;
+
+    // Page 13 (Sheet 6 Back): Habitat & Breed Mix-Ups
+    const tags = (sc.tags || []).slice(0, 10);
+    const crisis = sc.ai_identity_crisis || [];
+    const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
+    const f6Back = `
+      <div class="zine-face back z-stock-manila" data-face="6-back">
+        <div class="zine-page-inner z-gutter-right z-col-between">
+          <div>
+            <span class="w-manila-tab" style="margin-bottom:6px;">📁 CASE FILE 08 · HABITAT &amp; BREED MIX-UPS</span>
+            <h3 class="z-h3">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Indoors</h3>
+            <div class="w-env-split" style="margin-top:8px;">
+              <div class="w-env-bar">
+                <div class="w-env-out" style="width:${sc.outdoor_pct || 70}%"></div>
+                <div class="w-env-in" style="width:${sc.indoor_pct || 30}%"></div>
               </div>
-              <div>
+              <div class="w-env-labels" style="font-size:10px;">
+                <span style="color:#2b8a3e;">🌿 ${sc.outdoor_pct || 70}% Outdoors</span>
+                <span style="color:#d9480f;">🛋️ ${sc.indoor_pct || 30}% Indoors</span>
+              </div>
+            </div>
+            <div class="z-sticker-row">
+              ${tags.map((tg, i) => `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="padding:4px 9px; font-size:11.5px;">${escapeHtml(tg.label)} <strong style="font-family:var(--font-mono); font-size:10px; opacity:0.75;">${tg.count}</strong></span>`).join("")}
+            </div>
+            <div class="z-evidence-card">
+              <div style="font-family:var(--font-mono); font-size:10px; color:#ff8c55; letter-spacing:0.06em;">🕵️ BREEDS APPLE PHOTOS MISTOOK HIM FOR</div>
+              <div style="margin-top:6px;">
                 ${crisis
                   .map(
                     (b) => `
-                  <div class="w-breed-row">
+                  <div class="w-breed-row" style="font-size:11.5px; padding:4px 0;">
                     <div class="w-breed-top"><span>${escapeHtml(b.breed)}</span><strong style="font-family:var(--font-mono); color:#ff8c55;">${b.count}×</strong></div>
                     <div class="w-breed-bar"><div style="width:${Math.max(10, Math.round(((b.count || 0) / maxBreed) * 100))}%"></div></div>
                   </div>`
@@ -1583,155 +1671,115 @@
               </div>
             </div>
           </div>
-        </div>`;
-    }
+          <div class="z-folio">13</div>
+        </div>
+      </div>`;
 
-    if (idx === 8) {
-      const aura = d.aura || {};
-      const swatches = aura.swatches || [];
-      const awards = d.awards || [];
-      const quiz = d.quiz || [];
-      const c1 = swatches[0]?.hex || "#f06423";
-      const c2 = swatches[1]?.hex || "#c9b39f";
-      const c3 = swatches[2]?.hex || "#6d813c";
-      const c4 = swatches[3]?.hex || "#83b3e3";
-      const orbBg = `radial-gradient(circle at 30% 30%, ${c2}, transparent 60%), radial-gradient(circle at 72% 28%, ${c4}, transparent 58%), radial-gradient(circle at 55% 78%, ${c3}, transparent 62%), linear-gradient(135deg, ${c1}, ${c2})`;
-      let answeredCnt = 0;
-      let rightCnt = 0;
-      quiz.forEach((q, qIdx) => {
-        const key = `${state.wrappedYear}:${qIdx}`;
-        if (state.wrappedQuizAnswers[key] !== undefined) {
-          answeredCnt += 1;
-          if (state.wrappedQuizAnswers[key] === q.correct_idx) rightCnt += 1;
-        }
-      });
-      return `
-        <div>
-          <div class="w-chapter-kicker">09 · PANTONE PALETTE, ENAMEL PINS &amp; PUNCH QUIZ</div>
-          <h3 class="w-slide-title">His ${escapeHtml(yrLabel)} Color Aura &amp; Superlatives</h3>
-          <div class="w-aura-quiz-layout">
-            <div style="display:flex; flex-direction:column; gap:14px;">
-              <div class="w-aura-hero">
-                <div class="w-aura-orb" style="background:${orbBg};" aria-label="Snowy real pixel Aura Orb"></div>
-                <div>
-                  <div style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">REAL PIXEL AURA · TAP ANY PANTONE CARD TO COPY</div>
-                  <div style="font-size:13.5px; color:var(--ink-muted); margin-top:3px;">${escapeHtml(aura.tagline || "")}</div>
-                </div>
-              </div>
-              <div class="w-pantone-fan">
+    // Page 14 (Sheet 7 Front): Color Aura & Memory Quiz
+    const aura = d.aura || {};
+    const swatches = aura.swatches || [];
+    const quiz = d.quiz || [];
+    const yrKey = state.wrappedYear;
+    const c1 = swatches[0]?.hex || "#f06423";
+    const c2 = swatches[1]?.hex || "#c9b39f";
+    const c3 = swatches[2]?.hex || "#6d813c";
+    const c4 = swatches[3]?.hex || "#83b3e3";
+    const orbBg = `radial-gradient(circle at 30% 30%, ${c2}, transparent 60%), radial-gradient(circle at 72% 28%, ${c4}, transparent 58%), radial-gradient(circle at 55% 78%, ${c3}, transparent 62%), linear-gradient(135deg, ${c1}, ${c2})`;
+    const qRendered = renderZineQuizInner(quiz, yrKey);
+    const f7Front = `
+      <div class="zine-face front z-stock-aura" data-face="7-front">
+        <div class="zine-page-inner z-gutter-left z-col-between">
+          <div>
+            <div class="z-kicker">09 · COLOR AURA &amp; MEMORY QUIZ</div>
+            <div class="z-aura-compact">
+              <div class="w-aura-orb z-aura-orb" style="background:${orbBg};" aria-label="Snowy real pixel Aura Orb"></div>
+              <div class="z-mini-swatches">
                 ${swatches
                   .map(
                     (sw) => `
-                  <button class="w-pantone-card" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)}">
-                    <div class="w-pantone-chip" style="background:${escapeHtml(sw.hex)};"></div>
-                    <div style="font-size:10px; font-weight:800; color:#191614; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(sw.name)}</div>
-                    <div style="font-family:var(--font-mono); font-size:9px; color:#6f655c;">${escapeHtml(sw.hex)}</div>
+                  <button class="z-mini-pantone" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)} (${escapeHtml(sw.name)})">
+                    <span class="z-mini-chip" style="background:${escapeHtml(sw.hex)};"></span>
+                    <span class="z-mini-hex">${escapeHtml(sw.hex)}</span>
                   </button>`
                   )
                   .join("")}
               </div>
-              <div>
-                <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted); font-weight:700; margin-bottom:7px;">🏆 EARNED ${escapeHtml(yrLabel)} ENAMEL PINS</div>
-                <div class="w-pin-ribbon">
-                  ${awards
-                    .map(
-                      (aw) => `
-                    <div class="w-enamel-pin" title="${escapeHtml(aw.detail)}">
-                      <span>${aw.icon}</span>
-                      <span>${escapeHtml(aw.title)} · <strong style="color:#b43e0d;">${escapeHtml(aw.stat)}</strong></span>
-                    </div>`
-                    )
-                    .join("")}
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 6px;">
+              <span style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:#b43e0d;">🧠 PUNCH-CARD TRIVIA</span>
+              <span class="w-quiz-score-pill" id="w-quiz-score" style="font-size:10px; padding:2px 8px;">${qRendered.scoreTxt}</span>
+            </div>
+            <div id="w-zine-quiz-box" class="z-quiz-box">
+              ${qRendered.cardsHtml}
+            </div>
+          </div>
+          <div class="z-folio right">14</div>
+        </div>
+      </div>`;
+
+    // Sheet 7 Back: Back Cover (Collector Card & RPG Radar)
+    const rpg = d.rpg_stats || [];
+    const ovr = rpg.length ? Math.round(rpg.reduce((s, x) => s + (x.value || 85), 0) / rpg.length) : 94;
+    const f7Back = `
+      <div class="zine-face back z-stock-velvet" data-face="7-back">
+        <div class="zine-page-inner z-col-between">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="z-kicker light">10 · BACK COVER · COLLECTOR EDITION</div>
+              <span style="font-family:var(--font-mono); font-size:10px; color:#c9f269; font-weight:700;">#0425-SNOWY</span>
+            </div>
+            <div class="w-holo-card z-back-holo" id="w-holo-card">
+              <span class="w-holo-sheen" aria-hidden="true"></span>
+              ${
+                per.cover_src
+                  ? `<img class="w-persona-cover z-back-cover-img wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
+                  : ""
+              }
+              <div style="position:relative; z-index:1; min-width:0;">
+                <span class="w-holo-foil-bar" style="font-size:9px;">✦ PSA 10 · SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
+                <h4 style="margin:5px 0 3px; font-family:var(--font-display); font-size:19px; line-height:1.1; color:#191614;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
+                <p style="margin:0; font-size:11.5px; color:#544b43; line-height:1.38;">${escapeHtml(per.subtitle || "")}</p>
+                <div class="z-back-badges">
+                  ${(per.badges || []).map((b) => `<div class="w-pbadge" style="padding:4px 7px; font-size:10.5px;">${escapeHtml(b)}</div>`).join("")}
                 </div>
               </div>
             </div>
-            <div class="w-punch-quiz">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <span style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:#b43e0d;">🧠 PUNCH-CARD TRIVIA</span>
-                <span class="w-quiz-score-pill" id="w-quiz-score">${rightCnt} / ${quiz.length} ${answeredCnt === quiz.length ? (rightCnt === quiz.length ? "· PAW-FECT!" : "· DONE") : "SCORE"}</span>
-              </div>
-              ${quiz
-                .map((q, qIdx) => {
-                  const key = `${state.wrappedYear}:${qIdx}`;
-                  const picked = state.wrappedQuizAnswers[key];
-                  const answered = picked !== undefined;
-                  return `
-                  <div class="w-quiz-card">
-                    <div class="w-quiz-q">${qIdx + 1}. ${escapeHtml(q.q)}</div>
-                    <div class="w-quiz-opts">
-                      ${q.options
-                        .map((opt, oIdx) => {
-                          let cls = "w-quiz-opt";
-                          if (answered) {
-                            if (oIdx === q.correct_idx) cls += " correct";
-                            else if (oIdx === picked) cls += " wrong";
-                            else cls += " dimmed";
-                          }
-                          return `<button class="${cls}" data-qidx="${qIdx}" data-oidx="${oIdx}" type="button" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
-                        })
-                        .join("")}
-                    </div>
-                    ${answered ? `<div class="w-quiz-reveal">${picked === q.correct_idx ? "✅ Spot on! " : "🐾 Actually: "}${escapeHtml(q.reveal)}</div>` : ""}
-                  </div>`;
-                })
-                .join("")}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    const rpg = d.rpg_stats || [];
-    const ovr = rpg.length ? Math.round(rpg.reduce((s, r) => s + (r.value || 85), 0) / rpg.length) : 94;
-    return `
-      <div>
-        <div class="w-chapter-kicker">10 · PSA GRADED COLLECTOR SLAB &amp; RPG RADAR</div>
-        <h3 class="w-slide-title">Snowy's ${escapeHtml(yrLabel)} Holographic Keepsake</h3>
-        <div class="w-velvet-layout">
-          <div class="w-holo-card" id="w-holo-card">
-            <span class="w-holo-sheen" aria-hidden="true"></span>
-            ${
-              per.cover_src
-                ? `<img class="w-persona-cover wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
-                : ""
-            }
-            <div style="position:relative; z-index:1;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
-                <span class="w-holo-foil-bar">✦ PSA 10 · SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
-                <span style="font-family:var(--font-mono); font-size:10.5px; color:#b43e0d; font-weight:700;">#0425-SNOWY</span>
-              </div>
-              <h4 style="margin:2px 0 6px; font-family:var(--font-display); font-size:clamp(21px, 2.5vw, 27px); line-height:1.1; color:#191614;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
-              <p style="margin:0; font-size:13.5px; color:#544b43; line-height:1.48;">${escapeHtml(per.subtitle || "")}</p>
-              <div class="w-persona-badges">
-                ${(per.badges || []).map((b) => `<div class="w-pbadge">${escapeHtml(b)}</div>`).join("")}
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">⬇ Save Poster (PNG)</button>
-                <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy ${escapeHtml(yrLabel)} Summary</button>
-                <a href="#outings" class="btn btn-sm">Explore Full Journal →</a>
+            <div class="z-back-radar-row">
+              <div class="z-back-radar-svg">${buildRpgRadarSvg(rpg)}</div>
+              <div class="w-rpg-rows" style="flex:1; gap:5px;">
+                ${rpg
+                  .map(
+                    (st) => `
+                  <div class="w-rpg-row" style="grid-template-columns: 92px 1fr 24px; font-size:10.5px;" title="${escapeHtml(st.raw || "")}">
+                    <span style="font-weight:700; color:#f5f3ec;">${escapeHtml(st.label)}</span>
+                    <div class="w-rpg-track"><div class="w-rpg-fill" style="width:${st.value}%"></div></div>
+                    <strong style="font-family:var(--font-mono); color:#c9f269; text-align:right;">${st.value}</strong>
+                  </div>`
+                  )
+                  .join("")}
               </div>
             </div>
           </div>
-          <div class="w-velvet-radar">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
-              <span style="font-family:var(--font-mono); font-size:10.5px; color:#ff8c55; letter-spacing:0.06em;">⚡ COLLECTOR RADAR</span>
-              <span style="font-family:var(--font-mono); font-size:10.5px; color:#c9f269;">SSR TIER</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">⬇ Save Poster (PNG)</button>
+              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy Summary</button>
             </div>
-            ${buildRpgRadarSvg(rpg)}
-            <div class="w-rpg-rows">
-              ${rpg
-                .map(
-                  (r) => `
-                <div class="w-rpg-row" title="${escapeHtml(r.raw || "")}">
-                  <span style="font-weight:700;">${escapeHtml(r.label)}</span>
-                  <div class="w-rpg-track"><div class="w-rpg-fill" style="width:${r.value}%"></div></div>
-                  <strong style="font-family:var(--font-mono); color:#c9f269; text-align:right;">${r.value}</strong>
-                </div>`
-                )
-                .join("")}
-            </div>
+            <div class="z-folio light">FIN</div>
           </div>
         </div>
       </div>`;
+
+    return [
+      [f0Front, f0Back],
+      [f1Front, f1Back],
+      [f2Front, f2Back],
+      [f3Front, f3Back],
+      [f4Front, f4Back],
+      [f5Front, f5Back],
+      [f6Front, f6Back],
+      [f7Front, f7Back],
+    ];
   }
 
   function animateWrappedCounters() {
@@ -1754,42 +1802,193 @@
     });
   }
 
-  function stopWrappedAutoplay() {
-    state.wrappedAutoplay = false;
-    if (state.wrappedTimer) {
-      clearTimeout(state.wrappedTimer);
-      state.wrappedTimer = null;
-    }
-    const btn = $("#btn-wrapped-autoplay");
-    if (btn) {
-      btn.textContent = "▶ Autoplay";
-      btn.setAttribute("aria-pressed", "false");
-    }
-  }
+  function applyZineProgress(rawP) {
+    const maxP = ZINE_SPREADS.length - 1;
+    const p = Math.max(0, Math.min(maxP, Number.isFinite(rawP) ? rawP : 0));
+    state.wrappedProgress = p;
+    const book = $("#zine-book");
+    if (!book) return;
 
-  function goToWrappedSlide(nextIdx, { silent = false, flip = true } = {}) {
-    const clamped = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, nextIdx));
-    if (flip && clamped !== state.wrappedSlide) {
-      if (clamped === 0 && state.wrappedSlide === WRAPPED_CHAPTERS.length - 1) {
-        state.wrappedFlipDir = "next";
-      } else {
-        state.wrappedFlipDir = clamped > state.wrappedSlide ? "next" : "prev";
+    const tx = p < 1 ? -25 * (1 - p) : p > 7 ? 25 * (p - 7) : 0;
+    book.style.transform = `translateX(${tx.toFixed(3)}%)`;
+
+    const sheets = Array.from(book.querySelectorAll(".zine-sheet"));
+    const N = sheets.length;
+    const settled = Math.max(0, Math.min(maxP, Math.round(p)));
+    book.dataset.spread = String(settled);
+
+    sheets.forEach((sh, i) => {
+      const t = Math.max(0, Math.min(1, p - i));
+      const angle = -180 * t;
+      const shade = Math.sin(t * Math.PI) * 0.22;
+      sh.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+      sh.style.zIndex = String(t <= 0.5 ? N - i + 10 : i + 11);
+      sh.style.setProperty("--turn-shade", shade.toFixed(3));
+
+      const front = sh.querySelector(".zine-face.front");
+      const back = sh.querySelector(".zine-face.back");
+      const fActive = i === settled;
+      const bActive = i === settled - 1;
+      if (front) {
+        front.dataset.active = fActive ? "true" : "false";
+        front.style.pointerEvents = fActive && t < 0.05 ? "auto" : "none";
       }
-    } else {
-      state.wrappedFlipDir = "none";
+      if (back) {
+        back.dataset.active = bActive ? "true" : "false";
+        back.style.pointerEvents = bActive && t > 0.95 ? "auto" : "none";
+      }
+    });
+
+    const yr = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
+    const cap = $("#zine-caption");
+    const numEl = $("#zine-spread-num");
+    if (cap) cap.textContent = zineSpreadLabel(settled, yr);
+    if (numEl) numEl.textContent = ZINE_SPREADS[settled]?.num || "";
+
+    const rng = $("#w-zine-scrubber");
+    if (rng && Math.abs(parseFloat(rng.value) - p) > 0.002) {
+      rng.value = p.toFixed(3);
     }
-    state.wrappedSlide = clamped;
-    if (!silent) playWrappedChime("flip");
-    renderWrapped();
+    const prevBtn = $("#btn-w-prev");
+    const nextBtn = $("#btn-w-next");
+    if (prevBtn) prevBtn.disabled = settled === 0;
+    if (nextBtn) nextBtn.textContent = settled === maxP ? "↺ Cover" : "Next →";
+
+    $$(".zine-tick").forEach((dot, i) => {
+      dot.classList.toggle("active", i === settled);
+    });
   }
 
-  function scheduleWrappedAutoplay() {
-    if (state.wrappedTimer) clearTimeout(state.wrappedTimer);
-    if (!state.wrappedAutoplay || state.wrappedMode !== "story") return;
-    state.wrappedTimer = setTimeout(() => {
-      if (!state.wrappedAutoplay || state.wrappedMode !== "story") return;
-      goToWrappedSlide((state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length, { silent: false, flip: true });
-    }, 6500);
+  function cancelZineAnim() {
+    if (state.wrappedAnimRaf) {
+      cancelAnimationFrame(state.wrappedAnimRaf);
+      state.wrappedAnimRaf = null;
+    }
+  }
+
+  function animateZineTo(targetIdx, { playSound = true } = {}) {
+    const maxP = ZINE_SPREADS.length - 1;
+    const clampedTarget = Math.max(0, Math.min(maxP, Math.round(targetIdx)));
+    const startP = state.wrappedProgress;
+    if (Math.abs(clampedTarget - startP) < 0.005) {
+      applyZineProgress(clampedTarget);
+      return;
+    }
+    cancelZineAnim();
+    if (playSound) playWrappedChime("flip");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      applyZineProgress(clampedTarget);
+      if (clampedTarget === maxP) triggerWrappedConfetti();
+      return;
+    }
+    const dur = Math.max(240, Math.min(620, Math.abs(clampedTarget - startP) * 440));
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 3);
+      applyZineProgress(startP + (clampedTarget - startP) * eased);
+      if (k < 1) {
+        state.wrappedAnimRaf = requestAnimationFrame(step);
+      } else {
+        state.wrappedAnimRaf = null;
+        applyZineProgress(clampedTarget);
+        if (clampedTarget === maxP) {
+          triggerWrappedConfetti();
+          playWrappedChime("finale");
+        }
+      }
+    };
+    state.wrappedAnimRaf = requestAnimationFrame(step);
+  }
+
+  function renderWrapped() {
+    const wrapped = state.data.wrapped;
+    const stage = $("#wrapped-stage");
+    const chaps = $("#wrapped-chapters");
+    if (!stage || !wrapped || !wrapped.years) return;
+
+    const yr = wrapped.years[state.wrappedYear] ? state.wrappedYear : wrapped.default_year || "2026";
+    state.wrappedYear = yr;
+    const d = wrapped.years[yr];
+    const yrLabel = yr === "all" ? "All-Time" : yr;
+
+    const titleYr = $("#wrapped-title-year");
+    if (titleYr) titleYr.textContent = yrLabel;
+    $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
+    const modeBtn = $("#btn-wrapped-mode");
+    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "▤ Flat Sheet" : "📖 3D Zine";
+    if (chaps) chaps.style.display = "none";
+
+    cancelZineAnim();
+    const sheetPairs = renderZineSheets(d, yrLabel);
+
+    if (state.wrappedMode === "all") {
+      const flatRows = [];
+      flatRows.push(`
+        <div class="zine-flat-single">
+          <div class="zine-flat-label">${escapeHtml(zineSpreadLabel(0, yrLabel))}</div>
+          <div class="zine-flat-card single">${sheetPairs[0][0]}</div>
+        </div>`);
+      for (let s = 1; s < sheetPairs.length; s++) {
+        flatRows.push(`
+          <div class="zine-flat-spread-row">
+            <div class="zine-flat-label">${escapeHtml(ZINE_SPREADS[s].num)} · ${escapeHtml(ZINE_SPREADS[s].label)}</div>
+            <div class="zine-flat-pair">
+              <div class="zine-flat-card">${sheetPairs[s - 1][1]}</div>
+              <div class="zine-flat-card">${sheetPairs[s][0]}</div>
+            </div>
+          </div>`);
+      }
+      flatRows.push(`
+        <div class="zine-flat-single">
+          <div class="zine-flat-label">BACK · ${escapeHtml(ZINE_SPREADS[8].label)}</div>
+          <div class="zine-flat-card single">${sheetPairs[sheetPairs.length - 1][1]}</div>
+        </div>`);
+      stage.innerHTML = `<div class="zine-theater flat"><div class="zine-flat-grid">${flatRows.join("")}</div></div>`;
+      animateWrappedCounters();
+      return;
+    }
+
+    const p = Math.max(0, Math.min(ZINE_SPREADS.length - 1, state.wrappedProgress || 0));
+    state.wrappedProgress = p;
+    const sheetsHtml = sheetPairs
+      .map(
+        ([frontHtml, backHtml], i) => `
+      <div class="zine-sheet" data-sheet="${i}">
+        ${frontHtml}
+        ${backHtml}
+      </div>`
+      )
+      .join("");
+
+    stage.innerHTML = `
+      <div class="zine-theater">
+        <div class="zine-viewport">
+          <div id="zine-book" class="zine-book">
+            ${sheetsHtml}
+          </div>
+        </div>
+        <div class="zine-controls">
+          <div class="zine-controls-meta">
+            <span id="zine-spread-num" class="zine-spread-num">COVER</span>
+            <strong id="zine-caption" class="zine-caption">${escapeHtml(zineSpreadLabel(Math.round(p), yrLabel))}</strong>
+          </div>
+          <div class="zine-scrubber-bar">
+            <button id="btn-w-prev" class="zine-nav-btn" type="button" aria-label="Previous spread">← Prev</button>
+            <div class="zine-track-box">
+              <input id="w-zine-scrubber" class="zine-scrubber" type="range" min="0" max="${ZINE_SPREADS.length - 1}" step="0.01" value="${p.toFixed(2)}" aria-label="Turn 3D zine pages" />
+              <div class="zine-ticks" aria-label="Jump to spread">
+                ${ZINE_SPREADS.map((sp, i) => `<button class="zine-tick" data-wtick="${i}" type="button" title="${escapeHtml(sp.num + " · " + sp.label)}"></button>`).join("")}
+              </div>
+            </div>
+            <button id="btn-w-next" class="zine-nav-btn primary" type="button">Next →</button>
+          </div>
+        </div>
+      </div>`;
+
+    applyZineProgress(p);
+    animateWrappedCounters();
   }
 
   async function downloadWrappedPoster() {
@@ -1921,107 +2120,6 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       showToast(`Saved snowy-${state.wrappedYear}-wrapped.png! 🖼️`);
     }, "image/png");
-  }
-
-  function renderWrapped() {
-    const wrapped = state.data.wrapped;
-    const stage = $("#wrapped-stage");
-    const chaps = $("#wrapped-chapters");
-    if (!stage || !wrapped || !wrapped.years) return;
-
-    const yr = wrapped.years[state.wrappedYear] ? state.wrappedYear : wrapped.default_year || "2026";
-    state.wrappedYear = yr;
-    const d = wrapped.years[yr];
-    const yrLabel = yr === "all" ? "All-Time" : yr;
-
-    const titleYr = $("#wrapped-title-year");
-    if (titleYr) titleYr.textContent = yrLabel;
-    $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
-    const modeBtn = $("#btn-wrapped-mode");
-    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "📰 Unfold All" : "📖 3D Zine";
-    const autoBtn = $("#btn-wrapped-autoplay");
-    if (autoBtn) {
-      autoBtn.style.display = state.wrappedMode === "story" ? "inline-flex" : "none";
-      autoBtn.textContent = state.wrappedAutoplay ? "⏸ Pause" : "▶ Autoplay";
-      autoBtn.setAttribute("aria-pressed", String(state.wrappedAutoplay));
-    }
-
-    if (chaps) {
-      chaps.style.display = state.wrappedMode === "story" ? "flex" : "none";
-      chaps.innerHTML = WRAPPED_CHAPTERS.map(
-        (ch, i) => `
-        <button class="w-chap-pill ${state.wrappedSlide === i ? "active" : ""}" data-wslide="${i}" type="button">
-          <span class="w-chap-num">${ch.num}</span>${escapeHtml(ch.label)}
-        </button>`
-      ).join("");
-    }
-
-    if (state.wrappedMode === "all") {
-      stopWrappedAutoplay();
-      stage.innerHTML = `
-        <div class="wrapped-full-grid">
-          ${WRAPPED_CHAPTERS.map((ch, i) => `<div class="w-full-block" data-wtheme="${escapeHtml(ch.theme || "espresso")}">${renderWrappedChapterHtml(i, d, yrLabel)}</div>`).join("")}
-        </div>`;
-      animateWrappedCounters();
-      return;
-    }
-
-    const idx = Math.max(0, Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide));
-    state.wrappedSlide = idx;
-    const chTheme = WRAPPED_CHAPTERS[idx]?.theme || "espresso";
-    const spreadKind = idx === 0 ? "cover" : idx === WRAPPED_CHAPTERS.length - 1 ? "back" : "spread";
-    const flipDir = state.wrappedFlipDir || "none";
-    const spreadTag = idx === 0 ? "Cover · 01" : idx === WRAPPED_CHAPTERS.length - 1 ? "Back Cover · 10" : `Spread ${String(idx + 1).padStart(2, "0")} / ${WRAPPED_CHAPTERS.length}`;
-    const bookletHtml = `
-      <div class="wrapped-stage" data-wtheme="${escapeHtml(chTheme)}" data-spread-kind="${spreadKind}" data-flip="${escapeHtml(flipDir)}">
-        <div class="w-spine-crease" aria-hidden="true"></div>
-        <div class="wrapped-progress" role="tablist" aria-label="Chapter progress">
-          ${WRAPPED_CHAPTERS.map(
-            (ch, i) => `<button class="w-seg-btn ${i === idx ? `active${state.wrappedAutoplay ? " autoplay" : ""}` : i < idx ? "done" : ""}" data-wslide="${i}" type="button" title="${escapeHtml(ch.num + " " + ch.label)}"></button>`
-          ).join("")}
-        </div>
-        <div class="wrapped-slide-body">
-          ${renderWrappedChapterHtml(idx, d, yrLabel)}
-        </div>
-        ${idx > 0 ? `<button class="w-page-corner prev" data-wcorner="prev" type="button" title="Turn to previous spread" aria-label="Previous spread">‹</button>` : ""}
-        ${idx < WRAPPED_CHAPTERS.length - 1 ? `<button class="w-page-corner next" data-wcorner="next" type="button" title="Turn to next spread" aria-label="Next spread">›</button>` : ""}
-      </div>`;
-
-    const existingDesk = stage.querySelector(".w-zine-desk");
-    const existingStage = existingDesk?.querySelector(".wrapped-stage");
-    const existingScrubber = $("#w-zine-scrubber");
-    if (existingDesk && existingStage && existingScrubber) {
-      existingStage.outerHTML = bookletHtml;
-      const prevBtn = $("#btn-w-prev");
-      const nextBtn = $("#btn-w-next");
-      const metaEl = existingDesk.querySelector(".w-zine-scrubber-meta");
-      if (prevBtn) prevBtn.disabled = idx === 0;
-      if (nextBtn) nextBtn.textContent = idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →";
-      if (metaEl) metaEl.innerHTML = `<span>${spreadTag}</span> · <strong>${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</strong>`;
-      if (existingScrubber.value !== String(idx)) existingScrubber.value = String(idx);
-    } else {
-      stage.innerHTML = `
-        <div class="w-zine-desk">
-          ${bookletHtml}
-          <div class="w-zine-dock wrapped-slide-nav">
-            <button id="btn-w-prev" class="btn btn-sm" type="button" ${idx === 0 ? "disabled" : ""}>← Prev</button>
-            <div class="w-zine-scrubber-wrap">
-              <div class="w-zine-scrubber-meta"><span>${spreadTag}</span> · <strong>${escapeHtml(WRAPPED_CHAPTERS[idx].label)}</strong></div>
-              <input id="w-zine-scrubber" class="w-zine-scrubber" type="range" min="0" max="${WRAPPED_CHAPTERS.length - 1}" step="1" value="${idx}" aria-label="Scrub zine spreads" />
-            </div>
-            <button id="btn-w-next" class="btn btn-sm btn-primary" type="button">${idx === WRAPPED_CHAPTERS.length - 1 ? "↺ Replay" : "Next →"}</button>
-          </div>
-        </div>`;
-    }
-    state.wrappedFlipDir = "none";
-    animateWrappedCounters();
-    if (idx === WRAPPED_CHAPTERS.length - 1) {
-      triggerWrappedConfetti();
-      playWrappedChime("finale");
-    } else if (state.wrappedAutoplay) {
-      playWrappedChime("step");
-    }
-    scheduleWrappedAutoplay();
   }
 
   function renderAll() {
@@ -2279,11 +2377,11 @@
         const wRect = $("#wrapped")?.getBoundingClientRect();
         if (wRect && wRect.top < window.innerHeight * 0.85 && wRect.bottom > window.innerHeight * 0.15) {
           e.preventDefault();
-          stopWrappedAutoplay();
+          const cur = Math.round(state.wrappedProgress);
           const nxt = e.key === "ArrowLeft"
-            ? Math.max(0, state.wrappedSlide - 1)
-            : (state.wrappedSlide + 1) % WRAPPED_CHAPTERS.length;
-          goToWrappedSlide(nxt, { silent: false, flip: true });
+            ? Math.max(0, cur - 1)
+            : (cur + 1) % ZINE_SPREADS.length;
+          animateZineTo(nxt);
           return;
         }
       }
@@ -2401,47 +2499,43 @@
     $("#btn-wrapped-vibe")?.addEventListener("click", (e) => {
       state.wrappedVibeOn = !state.wrappedVibeOn;
       const btn = e.currentTarget;
-      btn.textContent = state.wrappedVibeOn ? "🎵 Vibe: On" : "🎵 Vibe: Off";
+      btn.textContent = state.wrappedVibeOn ? "🎵 Sound: On" : "🎵 Sound: Off";
       btn.setAttribute("aria-pressed", String(state.wrappedVibeOn));
-      if (state.wrappedVibeOn) playWrappedChime("finale");
+      if (state.wrappedVibeOn) playWrappedChime("flip");
     });
 
     $("#wrapped-year-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
-      stopWrappedAutoplay();
+      cancelZineAnim();
       state.wrappedYear = btn.dataset.wyear;
-      state.wrappedSlide = 0;
+      state.wrappedProgress = 0;
       playWrappedChime("step");
       renderWrapped();
     });
 
-    $("#btn-wrapped-autoplay")?.addEventListener("click", () => {
-      if (state.wrappedMode !== "story") state.wrappedMode = "story";
-      state.wrappedAutoplay = !state.wrappedAutoplay;
-      renderWrapped();
-    });
-
     $("#btn-wrapped-mode")?.addEventListener("click", () => {
-      stopWrappedAutoplay();
+      cancelZineAnim();
       state.wrappedMode = state.wrappedMode === "story" ? "all" : "story";
       renderWrapped();
-    });
-
-    $("#wrapped-chapters")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-wslide]");
-      if (!btn) return;
-      stopWrappedAutoplay();
-      goToWrappedSlide(Number(btn.dataset.wslide), { silent: false, flip: true });
     });
 
     $("#wrapped-stage")?.addEventListener("input", (e) => {
       const rng = e.target.closest("#w-zine-scrubber");
       if (!rng) return;
-      stopWrappedAutoplay();
-      const targetIdx = Number(rng.value);
-      if (targetIdx !== state.wrappedSlide) {
-        goToWrappedSlide(targetIdx, { silent: true, flip: true });
+      cancelZineAnim();
+      applyZineProgress(parseFloat(rng.value));
+    });
+
+    $("#wrapped-stage")?.addEventListener("change", (e) => {
+      const rng = e.target.closest("#w-zine-scrubber");
+      if (!rng) return;
+      const raw = parseFloat(rng.value);
+      // Only snap automatically when user ends drag/nudges near an intermediate spread
+      if (Math.abs(raw - Math.round(raw)) > 0.02) {
+        animateZineTo(Math.round(raw), { playSound: false });
+      } else {
+        applyZineProgress(Math.round(raw));
       }
     });
 
@@ -2514,32 +2608,27 @@
           const d = state.data.wrapped?.years?.[state.wrappedYear];
           const isRight = d?.quiz?.[qIdx]?.correct_idx === oIdx;
           playWrappedChime(isRight ? "correct" : "wrong");
-          renderWrapped();
+          const qRendered = renderZineQuizInner(d?.quiz || [], state.wrappedYear);
+          const qBox = $("#w-zine-quiz-box");
+          const qScore = $("#w-quiz-score");
+          if (qBox) qBox.innerHTML = qRendered.cardsHtml;
+          if (qScore) qScore.textContent = qRendered.scoreTxt;
         }
         return;
       }
-      const corner = e.target.closest("[data-wcorner]");
-      if (corner) {
-        stopWrappedAutoplay();
-        const dir = corner.dataset.wcorner;
-        goToWrappedSlide(dir === "prev" ? state.wrappedSlide - 1 : state.wrappedSlide + 1, { silent: false, flip: true });
-        return;
-      }
-      const seg = e.target.closest("[data-wslide]");
-      if (seg) {
-        stopWrappedAutoplay();
-        goToWrappedSlide(Number(seg.dataset.wslide), { silent: false, flip: true });
+      const tickBtn = e.target.closest("[data-wtick]");
+      if (tickBtn) {
+        animateZineTo(Number(tickBtn.dataset.wtick));
         return;
       }
       if (e.target.closest("#btn-w-prev")) {
-        stopWrappedAutoplay();
-        goToWrappedSlide(Math.max(0, state.wrappedSlide - 1), { silent: false, flip: true });
+        animateZineTo(Math.max(0, Math.round(state.wrappedProgress) - 1));
         return;
       }
       if (e.target.closest("#btn-w-next")) {
-        stopWrappedAutoplay();
-        const nxt = state.wrappedSlide === WRAPPED_CHAPTERS.length - 1 ? 0 : state.wrappedSlide + 1;
-        goToWrappedSlide(nxt, { silent: false, flip: true });
+        const cur = Math.round(state.wrappedProgress);
+        const nxt = cur === ZINE_SPREADS.length - 1 ? 0 : cur + 1;
+        animateZineTo(nxt);
         return;
       }
       if (e.target.closest("#btn-download-wrapped")) {
@@ -2555,12 +2644,24 @@
           () => showToast("Copied Snowy Wrapped summary! 📋"),
           () => showToast("Ready to share! 🐾")
         );
+        return;
+      }
+      if (state.wrappedMode === "story") {
+        const face = e.target.closest(".zine-face");
+        if (face && !e.target.closest("button, a, input, [data-lightbox], [data-copyhex], rect[data-hdate], path[data-hour]")) {
+          const cur = Math.round(state.wrappedProgress);
+          if (face.classList.contains("front")) {
+            animateZineTo(Math.min(ZINE_SPREADS.length - 1, cur + 1));
+          } else if (face.classList.contains("back")) {
+            animateZineTo(Math.max(0, cur - 1));
+          }
+        }
       }
     });
 
     let wTouchX = null;
     $("#wrapped-stage")?.addEventListener("touchstart", (e) => {
-      if (state.wrappedMode !== "story") return;
+      if (state.wrappedMode !== "story" || e.target.closest("#w-zine-scrubber")) return;
       wTouchX = e.touches?.[0]?.clientX ?? null;
     }, { passive: true });
     $("#wrapped-stage")?.addEventListener("touchend", (e) => {
@@ -2568,11 +2669,11 @@
       const dx = (e.changedTouches?.[0]?.clientX ?? wTouchX) - wTouchX;
       wTouchX = null;
       if (Math.abs(dx) > 45) {
-        stopWrappedAutoplay();
+        const cur = Math.round(state.wrappedProgress);
         const nxt = dx < 0
-          ? Math.min(WRAPPED_CHAPTERS.length - 1, state.wrappedSlide + 1)
-          : Math.max(0, state.wrappedSlide - 1);
-        goToWrappedSlide(nxt, { silent: false, flip: true });
+          ? Math.min(ZINE_SPREADS.length - 1, cur + 1)
+          : Math.max(0, cur - 1);
+        animateZineTo(nxt);
       }
     }, { passive: true });
 
