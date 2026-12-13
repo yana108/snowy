@@ -39,6 +39,7 @@
     wrappedAudioCtx: null,
     wrappedQuizAnswers: {},
     plTab: "grow",
+    plGrowView: "timelapse",
     plGrowIdx: 0,
     plGrowPlaying: false,
     plGrowTimer: null,
@@ -46,6 +47,7 @@
     plGrowPreloaded: false,
     plCompareL: 0,
     plCompareR: -1,
+    plCompareSlot: "A",
     plCompareSplit: 50,
     plGachaCurrent: null,
     plGachaSpinning: false,
@@ -2157,9 +2159,25 @@
     }
     const btn = $("#btn-pl-grow-play");
     if (btn) {
-      btn.textContent = "▶ Play 2.5 Years";
+      btn.textContent = "▶ Play";
       btn.setAttribute("aria-pressed", "false");
     }
+  }
+
+  function toggleGrowPlayback() {
+    if (state.plGrowPlaying) {
+      stopGrowPlayback();
+      return;
+    }
+    state.plGrowPlaying = true;
+    const btn = $("#btn-pl-grow-play");
+    if (btn) {
+      btn.textContent = "⏸ Pause";
+      btn.setAttribute("aria-pressed", "true");
+    }
+    state.plGrowTimer = setInterval(() => {
+      setGrowFrame(state.plGrowIdx + 1);
+    }, state.plGrowSpeed);
   }
 
   function setGrowFrame(idx) {
@@ -2176,23 +2194,29 @@
     if (ageEl) ageEl.textContent = item.age_label;
     if (metaEl) metaEl.textContent = `${item.date} · ${item.place}`;
     if (rng && Number(rng.value) !== clamped) rng.value = String(clamped);
-    $$("#pl-grow-strip [data-plgidx]").forEach((btn, i) => {
-      btn.classList.toggle("active", i === clamped);
-      if (i === clamped && state.plGrowPlaying) {
-        btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-      }
+    $$("#pl-contact-grid [data-plgidx]").forEach((btn, i) => {
+      btn.classList.toggle("is-active", i === clamped);
     });
   }
 
   function setCurtainSplit(pct) {
-    const clamped = Math.max(5, Math.min(95, Math.round(pct)));
+    const clamped = Math.max(0, Math.min(100, Math.round(pct * 2) / 2));
     state.plCompareSplit = clamped;
+    const wrap = $("#pl-curtain-wrap");
     const before = $("#pl-curtain-before");
-    const handle = $("#pl-curtain-handle");
-    const rng = $("#pl-curtain-range");
+    const line = $("#pl-curtain-line");
+    const knobWrap = $("#pl-curtain-knob-wrap");
+    const tagL = $("#pl-curtain-tag-l");
+    const tagR = $("#pl-curtain-tag-r");
+    if (wrap) wrap.setAttribute("aria-valuenow", String(Math.round(clamped)));
     if (before) before.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
-    if (handle) handle.style.left = `${clamped}%`;
-    if (rng && Number(rng.value) !== clamped) rng.value = String(clamped);
+    if (line) {
+      line.style.left = `${clamped}%`;
+      line.style.opacity = clamped <= 0.5 || clamped >= 99.5 ? "0" : "1";
+    }
+    if (knobWrap) knobWrap.style.left = `${clamped}%`;
+    if (tagL) tagL.style.opacity = clamped < 18 ? "0" : "1";
+    if (tagR) tagR.style.opacity = clamped > 82 ? "0" : "1";
   }
 
   function buildGameDeck(mode) {
@@ -2344,67 +2368,88 @@
       state.plCompareR = rIdx;
       const leftG = growth[lIdx];
       const rightG = growth[rIdx];
+      const isTL = state.plGrowView !== "compare";
+      if (!isTL) stopGrowPlayback();
+      const split = Math.max(0, Math.min(100, state.plCompareSplit));
+      state.plCompareSplit = split;
       const speedLabel = state.plGrowSpeed <= 220 ? "2×" : state.plGrowSpeed >= 600 ? "0.6×" : "1×";
 
-      stage.innerHTML = `
-        <div class="pl-grow-grid">
-          <div class="pl-card">
-            <div class="pl-card-head">
-              <div>
-                <h3 class="pl-card-title">Time-Lapse</h3>
+      const stageCanvasHtml = isTL
+        ? `<div class="pl-cinema-box clickable" title="Click to play or pause">
+            <img id="pl-grow-img" src="${escapeHtml(assetUrl(curG.src))}" alt="Snowy growth ${escapeHtml(curG.age_label)}" />
+            <span id="pl-grow-age" class="pl-float-tag top">${escapeHtml(curG.age_label)}</span>
+            <span id="pl-grow-meta" class="pl-float-tag bot">${escapeHtml(curG.date)} · ${escapeHtml(curG.place)}</span>
+          </div>`
+        : `<div id="pl-curtain-wrap" class="pl-curtain-wrap" tabindex="0" role="slider" aria-label="Compare Then and Now" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(split)}">
+            <div id="pl-curtain-box" class="pl-curtain-box">
+              <img src="${escapeHtml(assetUrl(rightG.src))}" alt="Snowy B ${escapeHtml(rightG.age_label)}" />
+              <span id="pl-curtain-tag-r" class="pl-float-tag right" style="opacity:${split > 82 ? 0 : 1};">${escapeHtml(rightG.age_label)}</span>
+              <div id="pl-curtain-before" class="pl-curtain-before" style="clip-path: inset(0 ${100 - split}% 0 0);">
+                <img src="${escapeHtml(assetUrl(leftG.src))}" alt="Snowy A ${escapeHtml(leftG.age_label)}" />
+                <span id="pl-curtain-tag-l" class="pl-float-tag top" style="opacity:${split < 18 ? 0 : 1};">${escapeHtml(leftG.age_label)}</span>
               </div>
-              <span class="pl-pill-mono">${growth[0].month} → ${growth[growth.length - 1].month}</span>
+              <div id="pl-curtain-line" class="pl-curtain-line" style="left:${split}%; opacity:${split <= 0.5 || split >= 99.5 ? 0 : 1};"></div>
             </div>
-            <div class="pl-cinema-box">
-              <img id="pl-grow-img" src="${escapeHtml(assetUrl(curG.src))}" alt="Snowy growth ${escapeHtml(curG.age_label)}" />
-              <span id="pl-grow-age" class="pl-float-tag top">${escapeHtml(curG.age_label)}</span>
-              <span id="pl-grow-meta" class="pl-float-tag bot">${escapeHtml(curG.date)} · ${escapeHtml(curG.place)}</span>
+            <div id="pl-curtain-knob-wrap" class="pl-curtain-knob-wrap" style="left:${split}%;">
+              <span class="pl-curtain-knob" aria-hidden="true">↔</span>
             </div>
-            <div class="pl-grow-controls">
-              <button id="btn-pl-grow-play" class="btn btn-primary btn-sm" type="button" aria-pressed="${String(state.plGrowPlaying)}">${state.plGrowPlaying ? "⏸ Pause" : "▶ Play"}</button>
-              <button id="btn-pl-grow-speed" class="btn btn-sm" type="button">${speedLabel}</button>
-              <input id="pl-grow-range" class="pl-range" type="range" min="0" max="${growth.length - 1}" value="${gIdx}" aria-label="Scrub Snowy's growth timeline" />
+          </div>`;
+
+      const rightActionsHtml = isTL
+        ? `<button id="btn-pl-grow-play" class="btn btn-primary btn-sm" type="button" aria-pressed="${String(state.plGrowPlaying)}">${state.plGrowPlaying ? "⏸ Pause" : "▶ Play"}</button>
+           <button id="btn-pl-grow-speed" class="btn btn-sm" type="button">${speedLabel}</button>`
+        : `<button id="btn-pl-slot-a" class="pl-slot-chip slot-a ${state.plCompareSlot === "A" ? "active" : ""}" type="button"><b>A</b> ${escapeHtml(leftG.age_label)}</button>
+           <button id="btn-pl-slot-b" class="pl-slot-chip slot-b ${state.plCompareSlot === "B" ? "active" : ""}" type="button"><b>B</b> ${escapeHtml(rightG.age_label)}</button>
+           <button id="btn-pl-cmp-swap" class="btn btn-sm btn-icon" type="button" title="Swap A and B" aria-label="Swap A and B">⇄</button>`;
+
+      const footHtml = isTL
+        ? `<span class="pl-foot-mono">${escapeHtml(growth[0].month)}</span>
+           <input id="pl-grow-range" class="pl-range" type="range" min="0" max="${growth.length - 1}" value="${gIdx}" aria-label="Scrub Snowy's growth timeline" />
+           <span class="pl-foot-mono">${escapeHtml(growth[growth.length - 1].month)}</span>`
+        : `<span class="pl-foot-mono">${escapeHtml(leftG.date)} vs ${escapeHtml(rightG.date)}</span>
+           <button id="btn-pl-split-reset" class="btn-note-quiet" type="button">50/50</button>`;
+
+      stage.innerHTML = `
+        <div class="pl-studio pl-studio-grow">
+          <div class="pl-stage-col">${stageCanvasHtml}</div>
+          <div class="pl-side-col">
+            <div class="pl-side-bar">
+              <div class="pl-mode-seg" role="tablist" aria-label="Grow-Up View">
+                <button id="btn-pl-view-tl" class="pl-seg-btn ${isTL ? "active" : ""}" type="button" aria-selected="${String(isTL)}">Time-Lapse</button>
+                <button id="btn-pl-view-cmp" class="pl-seg-btn ${!isTL ? "active" : ""}" type="button" aria-selected="${String(!isTL)}">Compare</button>
+              </div>
+              <div class="pl-side-actions">${rightActionsHtml}</div>
             </div>
-            <div id="pl-grow-strip" class="pl-grow-strip">
+
+            <div id="pl-contact-grid" class="pl-contact-grid">
               ${growth
-                .map(
-                  (g, i) => `
-                <button class="pl-thumb-btn ${i === gIdx ? "active" : ""}" data-plgidx="${i}" type="button" title="${escapeHtml(g.date + " (" + g.age_label + ")")}">
+                .map((g, i) => {
+                  let cls = "pl-tile";
+                  let badge = "";
+                  if (isTL) {
+                    if (i === gIdx) cls += " is-active";
+                  } else {
+                    if (i === lIdx) {
+                      cls += " is-slot-a";
+                      badge = `<span class="pl-tile-tag tag-a">A</span>`;
+                    }
+                    if (i === rIdx) {
+                      cls += " is-slot-b";
+                      badge += `<span class="pl-tile-tag tag-b${i === lIdx ? " second" : ""}">B</span>`;
+                    }
+                  }
+                  const stamp = escapeHtml(g.month.slice(2).replace("-", "."));
+                  return `
+                <button class="${cls}" data-plgidx="${i}" type="button" title="${escapeHtml(g.date + " · " + g.age_label)}">
                   <img src="${escapeHtml(assetUrl(g.src))}" alt="${escapeHtml(g.month)}" loading="lazy" />
-                  <span>${escapeHtml(g.month.slice(2))}</span>
-                </button>`
-                )
+                  ${badge}
+                  <span class="pl-tile-date">${stamp}</span>
+                </button>`;
+                })
                 .join("")}
             </div>
-          </div>
 
-          <div class="pl-card">
-            <div class="pl-card-head">
-              <div>
-                <h3 class="pl-card-title">Then &amp; Now</h3>
-              </div>
-            </div>
-            <div class="pl-cmp-selects">
-              <select id="pl-cmp-left" aria-label="Left comparison age">
-                ${growth.map((g, i) => `<option value="${i}" ${i === lIdx ? "selected" : ""}>${escapeHtml(g.age_label)} (${escapeHtml(g.month)})</option>`).join("")}
-              </select>
-              <span class="pl-vs">VS</span>
-              <select id="pl-cmp-right" aria-label="Right comparison age">
-                ${growth.map((g, i) => `<option value="${i}" ${i === rIdx ? "selected" : ""}>${escapeHtml(g.age_label)} (${escapeHtml(g.month)})</option>`).join("")}
-              </select>
-            </div>
-            <div id="pl-curtain-box" class="pl-curtain-box">
-              <img src="${escapeHtml(assetUrl(rightG.src))}" alt="Right Snowy ${escapeHtml(rightG.age_label)}" />
-              <span class="pl-float-tag right">${escapeHtml(rightG.age_label)}</span>
-              <div id="pl-curtain-before" class="pl-curtain-before" style="clip-path: inset(0 ${100 - state.plCompareSplit}% 0 0);">
-                <img src="${escapeHtml(assetUrl(leftG.src))}" alt="Left Snowy ${escapeHtml(leftG.age_label)}" />
-                <span class="pl-float-tag top">${escapeHtml(leftG.age_label)}</span>
-              </div>
-              <div id="pl-curtain-handle" class="pl-curtain-handle" style="left:${state.plCompareSplit}%;">
-                <span class="pl-curtain-knob" aria-hidden="true">↔</span>
-              </div>
-            </div>
-            <input id="pl-curtain-range" class="pl-range" type="range" min="5" max="95" value="${state.plCompareSplit}" aria-label="Baby vs Now comparison slider" />
+            <div class="pl-side-foot">${footHtml}</div>
           </div>
         </div>`;
       return;
@@ -2423,26 +2468,24 @@
       const unlockedSet = new Set(state.plGachaUnlocked);
       const rarityLower = (card.rarity || "R").toLowerCase();
       stage.innerHTML = `
-        <div class="pl-gacha-grid">
-          <div class="pl-card pl-gacha-left">
-            <div class="pl-card-head">
-              <div>
+        <div class="pl-studio pl-studio-gacha">
+          <div class="pl-gacha-split">
+            <div class="pl-gacha-pane">
+              <div class="pl-card-head">
                 <h3 class="pl-card-title">Fortune Dispenser</h3>
+                <span id="pl-gacha-count" class="pl-pill-mono">${unlockedSet.size} / ${gacha.length}</span>
               </div>
-              <span id="pl-gacha-count" class="pl-pill-mono">${unlockedSet.size} / ${gacha.length}</span>
-            </div>
-            <div id="pl-gacha-machine" class="pl-gacha-machine ${state.plGachaSpinning ? "shaking" : ""}">
-              <div class="pl-dome">
-                <span class="pl-cap c1"></span>
-                <span class="pl-cap c2"></span>
-                <span class="pl-cap c3"></span>
-                <span class="pl-cap c4"></span>
-                <span class="pl-cap c5"></span>
-                <span class="pl-cap c6"></span>
+              <div id="pl-gacha-machine" class="pl-gacha-machine ${state.plGachaSpinning ? "shaking" : ""}">
+                <div class="pl-dome">
+                  <span class="pl-cap c1"></span>
+                  <span class="pl-cap c2"></span>
+                  <span class="pl-cap c3"></span>
+                  <span class="pl-cap c4"></span>
+                  <span class="pl-cap c5"></span>
+                  <span class="pl-cap c6"></span>
+                </div>
+                <button id="btn-pl-pull" class="btn btn-tangerine" type="button" ${state.plGachaSpinning ? "disabled" : ""}>Pull Capsule</button>
               </div>
-              <button id="btn-pl-pull" class="btn btn-tangerine" type="button" ${state.plGachaSpinning ? "disabled" : ""}>Pull Capsule</button>
-            </div>
-            <div>
               <div class="pl-album-grid">
                 ${gacha
                   .map((c) => {
@@ -2458,24 +2501,24 @@
                   .join("")}
               </div>
             </div>
-          </div>
 
-          <div class="pl-fortune-card ${rarityLower}">
-            <div class="pl-fortune-top">
-              <span class="pl-rarity-badge ${rarityLower}">${card.rarity === "SSR" ? "✦ SSR" : card.rarity === "SR" ? "★ SR" : "● R"}</span>
-              <span class="pl-pill-mono">VIBE ${card.vibe_pct}%</span>
-            </div>
-            <div class="pl-fortune-img-wrap" data-lightbox="${escapeHtml(assetUrl(card.src))}" data-caption="${escapeHtml(card.title + " · " + card.date + " (" + card.age_label + ") · " + card.place)}">
-              <img src="${escapeHtml(assetUrl(card.src))}" style="object-position:${escapeHtml(card.pos || "50% 45%")};" alt="${escapeHtml(card.title)}" />
-            </div>
-            <div class="pl-fortune-body">
-              <div class="pl-fortune-meta">${escapeHtml(card.date)} · ${escapeHtml(card.age_label)} · ${escapeHtml(card.place)}</div>
-              <h4 class="pl-fortune-title">${escapeHtml(card.title)}</h4>
-              <p class="pl-fortune-mood">${escapeHtml(card.mood)}</p>
-              <div class="pl-fortune-quote">“${escapeHtml(card.fortune)}”</div>
-              <div class="pl-fortune-foot">
-                <span class="pl-lucky-pill">Lucky: <strong>${escapeHtml(card.lucky_item)}</strong></span>
-                <button id="btn-pl-save-fortune" class="btn btn-primary btn-sm" type="button">Save PNG</button>
+            <div class="pl-fortune-pane ${rarityLower}">
+              <div class="pl-fortune-top">
+                <span class="pl-rarity-badge ${rarityLower}">${card.rarity === "SSR" ? "✦ SSR" : card.rarity === "SR" ? "★ SR" : "● R"}</span>
+                <span class="pl-pill-mono">VIBE ${card.vibe_pct}%</span>
+              </div>
+              <div class="pl-fortune-img-wrap" data-lightbox="${escapeHtml(assetUrl(card.src))}" data-caption="${escapeHtml(card.title + " · " + card.date + " (" + card.age_label + ") · " + card.place)}">
+                <img src="${escapeHtml(assetUrl(card.src))}" style="object-position:${escapeHtml(card.pos || "50% 45%")};" alt="${escapeHtml(card.title)}" />
+              </div>
+              <div class="pl-fortune-body">
+                <div class="pl-fortune-meta">${escapeHtml(card.date)} · ${escapeHtml(card.age_label)} · ${escapeHtml(card.place)}</div>
+                <h4 class="pl-fortune-title">${escapeHtml(card.title)}</h4>
+                <p class="pl-fortune-mood">${escapeHtml(card.mood)}</p>
+                <div class="pl-fortune-quote">“${escapeHtml(card.fortune)}”</div>
+                <div class="pl-fortune-foot">
+                  <span class="pl-lucky-pill">Lucky: <strong>${escapeHtml(card.lucky_item)}</strong></span>
+                  <button id="btn-pl-save-fortune" class="btn btn-primary btn-sm" type="button">Save PNG</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2555,7 +2598,7 @@
     }
 
     stage.innerHTML = `
-      <div class="pl-card">
+      <div class="pl-studio">
         <div class="pl-game-bar">
           <div class="filter-pills">
             <button id="btn-pl-mode-age" class="pill ${!isBreed ? "active" : ""}" type="button">Age</button>
@@ -2956,8 +2999,6 @@
       if (e.target.id === "pl-grow-range") {
         stopGrowPlayback();
         setGrowFrame(Number(e.target.value));
-      } else if (e.target.id === "pl-curtain-range") {
-        setCurtainSplit(Number(e.target.value));
       } else if (e.target.id === "pl-age-guess") {
         state.plGameGuessAge = Number(e.target.value);
         const ro = $(".pl-age-readout");
@@ -2965,13 +3006,21 @@
       }
     });
 
-    $("#photolab-stage")?.addEventListener("change", (e) => {
-      if (e.target.id === "pl-cmp-left") {
-        state.plCompareL = Number(e.target.value);
-        renderPhotoLab();
-      } else if (e.target.id === "pl-cmp-right") {
-        state.plCompareR = Number(e.target.value);
-        renderPhotoLab();
+    $("#photolab-stage")?.addEventListener("keydown", (e) => {
+      if (e.target.closest("#pl-curtain-wrap")) {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          setCurtainSplit(state.plCompareSplit - 5);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          setCurtainSplit(state.plCompareSplit + 5);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          setCurtainSplit(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          setCurtainSplit(100);
+        }
       }
     });
 
@@ -2985,9 +3034,10 @@
       setCurtainSplit(pct);
     };
     $("#photolab-stage")?.addEventListener("pointerdown", (e) => {
-      const box = e.target.closest("#pl-curtain-box");
-      if (!box) return;
+      const wrap = e.target.closest("#pl-curtain-wrap");
+      if (!wrap) return;
       e.preventDefault();
+      wrap.focus({ preventScroll: true });
       curtainDragging = true;
       updateCurtainFromClientX(e.clientX);
     });
@@ -3003,26 +3053,59 @@
     });
 
     $("#photolab-stage")?.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-pl-view-tl")) {
+        state.plGrowView = "timelapse";
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-view-cmp")) {
+        stopGrowPlayback();
+        state.plGrowView = "compare";
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-slot-a")) {
+        state.plCompareSlot = "A";
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-slot-b")) {
+        state.plCompareSlot = "B";
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-cmp-swap")) {
+        const len = (state.data?.photolab?.growth || []).length;
+        const r = state.plCompareR < 0 ? Math.max(0, len - 1) : state.plCompareR;
+        const l = state.plCompareL;
+        state.plCompareL = r;
+        state.plCompareR = l;
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-split-reset")) {
+        setCurtainSplit(50);
+        return;
+      }
+      if (e.target.closest(".pl-cinema-box") && state.plTab === "grow" && state.plGrowView === "timelapse") {
+        toggleGrowPlayback();
+        return;
+      }
       const thBtn = e.target.closest("[data-plgidx]");
       if (thBtn) {
-        stopGrowPlayback();
-        setGrowFrame(Number(thBtn.dataset.plgidx));
+        const idx = Number(thBtn.dataset.plgidx);
+        if (state.plGrowView === "compare") {
+          if (state.plCompareSlot === "A") state.plCompareL = idx;
+          else state.plCompareR = idx;
+          renderPhotoLab();
+        } else {
+          stopGrowPlayback();
+          setGrowFrame(idx);
+        }
         return;
       }
       if (e.target.closest("#btn-pl-grow-play")) {
-        if (state.plGrowPlaying) {
-          stopGrowPlayback();
-        } else {
-          state.plGrowPlaying = true;
-          const btn = $("#btn-pl-grow-play");
-          if (btn) {
-            btn.textContent = "⏸ Pause";
-            btn.setAttribute("aria-pressed", "true");
-          }
-          state.plGrowTimer = setInterval(() => {
-            setGrowFrame(state.plGrowIdx + 1);
-          }, state.plGrowSpeed);
-        }
+        toggleGrowPlayback();
         return;
       }
       if (e.target.closest("#btn-pl-grow-speed")) {
