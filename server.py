@@ -52,6 +52,7 @@ def build_payload():
         stories = read_json("stories.json", {"outing_notes": {}, "custom_entries": []})
         gigwi = read_json("gigwi.json", {"total_destroyed": 12, "graveyard": []})
         wrapped = read_json("wrapped.json", {})
+        photolab = read_json("photolab.json", {})
         daily_feed = read_json("daily_feed.json", {
             "total_snowy_days": 0,
             "published_days_count": 0,
@@ -90,6 +91,7 @@ def build_payload():
         "highlights": highlights,
         "gigwi": gigwi,
         "wrapped": wrapped,
+        "photolab": photolab,
         "daily_feed": daily_feed,
     }
 

@@ -3,6 +3,22 @@
 
   const IS_LOCAL_HOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
   const STATIC_OVERLAY_KEY = "snowy_static_overlay_v1";
+  const GACHA_STORAGE_KEY = "snowy_gacha_v1";
+
+  function loadGachaUnlocked() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(GACHA_STORAGE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveGachaUnlocked(ids) {
+    try {
+      localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(ids));
+    } catch {}
+  }
 
   const state = {
     data: null,
@@ -22,6 +38,26 @@
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
     wrappedQuizAnswers: {},
+    plTab: "grow",
+    plGrowIdx: 0,
+    plGrowPlaying: false,
+    plGrowTimer: null,
+    plGrowSpeed: 380,
+    plGrowPreloaded: false,
+    plCompareL: 0,
+    plCompareR: -1,
+    plCompareSplit: 50,
+    plGachaCurrent: null,
+    plGachaSpinning: false,
+    plGachaUnlocked: loadGachaUnlocked(),
+    plGameMode: "age",
+    plGameRound: 0,
+    plGameScore: 0,
+    plGameStreak: 0,
+    plGameAnswered: false,
+    plGameGuessAge: 14,
+    plGamePickedBreed: null,
+    plGameDeck: [],
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -2122,12 +2158,456 @@
     }, "image/png");
   }
 
+  function formatAgeMonths(m) {
+    const mo = Math.max(1, Math.round(Number(m) || 1));
+    if (mo < 12) return `${mo} mo`;
+    const yr = Math.floor(mo / 12);
+    const rem = mo % 12;
+    return `${yr}y ${rem}m`;
+  }
+
+  function stopGrowPlayback() {
+    state.plGrowPlaying = false;
+    if (state.plGrowTimer) {
+      clearInterval(state.plGrowTimer);
+      state.plGrowTimer = null;
+    }
+    const btn = $("#btn-pl-grow-play");
+    if (btn) {
+      btn.textContent = "▶ Play 2.5 Years";
+      btn.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function setGrowFrame(idx) {
+    const growth = state.data?.photolab?.growth || [];
+    if (!growth.length) return;
+    const clamped = ((idx % growth.length) + growth.length) % growth.length;
+    state.plGrowIdx = clamped;
+    const item = growth[clamped];
+    const img = $("#pl-grow-img");
+    const ageEl = $("#pl-grow-age");
+    const metaEl = $("#pl-grow-meta");
+    const rng = $("#pl-grow-range");
+    if (img) img.src = assetUrl(item.src);
+    if (ageEl) ageEl.textContent = item.age_label;
+    if (metaEl) metaEl.textContent = `${item.date} · ${item.place}`;
+    if (rng && Number(rng.value) !== clamped) rng.value = String(clamped);
+    $$("#pl-grow-strip [data-plgidx]").forEach((btn, i) => {
+      btn.classList.toggle("active", i === clamped);
+      if (i === clamped && state.plGrowPlaying) {
+        btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    });
+  }
+
+  function setCurtainSplit(pct) {
+    const clamped = Math.max(5, Math.min(95, Math.round(pct)));
+    state.plCompareSplit = clamped;
+    const before = $("#pl-curtain-before");
+    const handle = $("#pl-curtain-handle");
+    const rng = $("#pl-curtain-range");
+    if (before) before.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+    if (handle) handle.style.left = `${clamped}%`;
+    if (rng && Number(rng.value) !== clamped) rng.value = String(clamped);
+  }
+
+  function buildGameDeck(mode) {
+    const det = state.data?.photolab?.detective || {};
+    const pool = mode === "breed" ? [...(det.breed_rounds || [])] : [...(det.age_rounds || [])];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, Math.min(5, pool.length));
+  }
+
+  function initDetectiveSession(mode) {
+    state.plGameMode = mode || state.plGameMode || "age";
+    state.plGameRound = 0;
+    state.plGameScore = 0;
+    state.plGameStreak = 0;
+    state.plGameAnswered = false;
+    state.plGameGuessAge = 14;
+    state.plGamePickedBreed = null;
+    state.plGameDeck = buildGameDeck(state.plGameMode);
+  }
+
+  async function downloadFortuneCard(card) {
+    if (!card) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1180;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#fbf8f1";
+    ctx.fillRect(0, 0, 900, 1180);
+    ctx.strokeStyle = "#191614";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(28, 28, 844, 1124);
+
+    // Header bar
+    ctx.fillStyle = card.rarity === "SSR" ? "#f06423" : card.rarity === "SR" ? "#191614" : "#3a3530";
+    ctx.fillRect(28, 28, 844, 118);
+    ctx.fillStyle = "#fffdf8";
+    ctx.font = "700 22px 'JetBrains Mono', monospace";
+    ctx.fillText(`SNOWY FORTUNE GACHA · ${card.rarity} · VIBE ${card.vibe_pct}%`, 64, 78);
+    ctx.font = "700 40px 'Fredoka', sans-serif";
+    ctx.fillText(card.title, 64, 126);
+
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = assetUrl(card.src);
+      });
+      const px = 64, py = 176, pw = 772, ph = 580;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 18);
+      ctx.clip();
+      const scale = Math.max(pw / img.width, ph / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) * 0.42, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = "#191614";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(px, py, pw, ph, 18);
+      ctx.stroke();
+    } catch {}
+
+    ctx.fillStyle = "#b43e0d";
+    ctx.font = "700 20px 'JetBrains Mono', monospace";
+    ctx.fillText(`${card.date} · AGE ${card.age_label.toUpperCase()} · ${card.place.toUpperCase()}`, 64, 804);
+
+    ctx.fillStyle = "#191614";
+    ctx.font = "700 30px 'Fredoka', sans-serif";
+    const words = card.fortune.split(" ");
+    let line = "";
+    let ly = 860;
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > 760) {
+        ctx.fillText(line, 64, ly);
+        line = w;
+        ly += 42;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, 64, ly);
+
+    ctx.fillStyle = "#c9f269";
+    ctx.beginPath();
+    ctx.roundRect(64, 1004, 772, 74, 16);
+    ctx.fill();
+    ctx.strokeStyle = "#191614";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = "#191614";
+    ctx.font = "700 24px 'JetBrains Mono', monospace";
+    ctx.fillText(`LUCKY ITEM: ${card.lucky_item.toUpperCase()}`, 94, 1050);
+
+    ctx.fillStyle = "#6f655c";
+    ctx.font = "700 18px 'JetBrains Mono', monospace";
+    ctx.fillText("yana108.github.io/snowy/#photolab · REAL ICLOUD ARCHIVE", 64, 1126);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `snowy-fortune-${card.id}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast(`Saved ${card.title} fortune card! 🎴`);
+    }, "image/png");
+  }
+
+  function renderPhotoLab() {
+    const lab = state.data?.photolab;
+    const stage = $("#photolab-stage");
+    if (!stage || !lab) return;
+
+    $$("#photolab-tabs .pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.pltab === state.plTab);
+    });
+
+    const growth = lab.growth || [];
+    const gacha = lab.gacha || [];
+    if (state.plTab !== "grow") stopGrowPlayback();
+
+    if (state.plTab === "grow") {
+      if (!growth.length) {
+        stage.innerHTML = `<div class="pl-card">No growth frames loaded yet.</div>`;
+        return;
+      }
+      if (!state.plGrowPreloaded) {
+        state.plGrowPreloaded = true;
+        growth.forEach((g) => {
+          const im = new Image();
+          im.src = assetUrl(g.src);
+        });
+      }
+      const gIdx = Math.max(0, Math.min(growth.length - 1, state.plGrowIdx));
+      state.plGrowIdx = gIdx;
+      const curG = growth[gIdx];
+      const lIdx = Math.max(0, Math.min(growth.length - 1, state.plCompareL));
+      const rIdx = state.plCompareR < 0 ? growth.length - 1 : Math.max(0, Math.min(growth.length - 1, state.plCompareR));
+      state.plCompareL = lIdx;
+      state.plCompareR = rIdx;
+      const leftG = growth[lIdx];
+      const rightG = growth[rIdx];
+      const speedLabel = state.plGrowSpeed <= 220 ? "2× Fast" : state.plGrowSpeed >= 600 ? "0.6× Slow" : "1× Normal";
+
+      stage.innerHTML = `
+        <div class="pl-grow-grid">
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <div>
+                <div class="z-kicker">FACE-ALIGNED PORTRAITS · ${growth.length} MONTHS</div>
+                <h3 class="pl-card-title">Puppy to Fluffball Time-Lapse</h3>
+              </div>
+              <span class="pl-pill-mono">${growth[0].month} → ${growth[growth.length - 1].month}</span>
+            </div>
+            <div class="pl-cinema-box">
+              <img id="pl-grow-img" src="${escapeHtml(assetUrl(curG.src))}" alt="Snowy growth ${escapeHtml(curG.age_label)}" />
+              <span id="pl-grow-age" class="pl-float-tag top">${escapeHtml(curG.age_label)}</span>
+              <span id="pl-grow-meta" class="pl-float-tag bot">${escapeHtml(curG.date)} · ${escapeHtml(curG.place)}</span>
+            </div>
+            <div class="pl-grow-controls">
+              <button id="btn-pl-grow-play" class="btn btn-primary btn-sm" type="button" aria-pressed="${String(state.plGrowPlaying)}">${state.plGrowPlaying ? "⏸ Pause" : "▶ Play 2.5 Years"}</button>
+              <button id="btn-pl-grow-speed" class="btn btn-sm" type="button">${speedLabel}</button>
+              <input id="pl-grow-range" class="pl-range" type="range" min="0" max="${growth.length - 1}" value="${gIdx}" aria-label="Scrub Snowy's growth timeline" />
+            </div>
+            <div id="pl-grow-strip" class="pl-grow-strip">
+              ${growth
+                .map(
+                  (g, i) => `
+                <button class="pl-thumb-btn ${i === gIdx ? "active" : ""}" data-plgidx="${i}" type="button" title="${escapeHtml(g.date + " (" + g.age_label + ")")}">
+                  <img src="${escapeHtml(assetUrl(g.src))}" alt="${escapeHtml(g.month)}" loading="lazy" />
+                  <span>${escapeHtml(g.month.slice(2))}</span>
+                </button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-head">
+              <div>
+                <div class="z-kicker">DRAG THE CURTAIN TO COMPARE</div>
+                <h3 class="pl-card-title">Baby vs. Now Wipe</h3>
+              </div>
+            </div>
+            <div class="pl-cmp-selects">
+              <select id="pl-cmp-left" aria-label="Left comparison age">
+                ${growth.map((g, i) => `<option value="${i}" ${i === lIdx ? "selected" : ""}>${escapeHtml(g.age_label)} (${escapeHtml(g.month)})</option>`).join("")}
+              </select>
+              <span class="pl-vs">VS</span>
+              <select id="pl-cmp-right" aria-label="Right comparison age">
+                ${growth.map((g, i) => `<option value="${i}" ${i === rIdx ? "selected" : ""}>${escapeHtml(g.age_label)} (${escapeHtml(g.month)})</option>`).join("")}
+              </select>
+            </div>
+            <div id="pl-curtain-box" class="pl-curtain-box">
+              <img src="${escapeHtml(assetUrl(rightG.src))}" alt="Right Snowy ${escapeHtml(rightG.age_label)}" />
+              <span class="pl-float-tag right">${escapeHtml(rightG.age_label)}</span>
+              <div id="pl-curtain-before" class="pl-curtain-before" style="clip-path: inset(0 ${100 - state.plCompareSplit}% 0 0);">
+                <img src="${escapeHtml(assetUrl(leftG.src))}" alt="Left Snowy ${escapeHtml(leftG.age_label)}" />
+                <span class="pl-float-tag top">${escapeHtml(leftG.age_label)}</span>
+              </div>
+              <div id="pl-curtain-handle" class="pl-curtain-handle" style="left:${state.plCompareSplit}%;">
+                <span class="pl-curtain-knob" aria-hidden="true">↔</span>
+              </div>
+            </div>
+            <input id="pl-curtain-range" class="pl-range" type="range" min="5" max="95" value="${state.plCompareSplit}" aria-label="Baby vs Now comparison slider" />
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (state.plTab === "gacha") {
+      if (!gacha.length) {
+        stage.innerHTML = `<div class="pl-card">No gacha cards available yet.</div>`;
+        return;
+      }
+      if (!state.plGachaCurrent) {
+        const firstUnlocked = gacha.find((c) => state.plGachaUnlocked.includes(c.id));
+        state.plGachaCurrent = firstUnlocked || gacha[0];
+      }
+      const card = state.plGachaCurrent;
+      const unlockedSet = new Set(state.plGachaUnlocked);
+      const rarityLower = (card.rarity || "R").toLowerCase();
+      stage.innerHTML = `
+        <div class="pl-gacha-grid">
+          <div class="pl-card pl-gacha-left">
+            <div class="pl-card-head">
+              <div>
+                <div class="z-kicker">24 REAL CANDID CAPSULES</div>
+                <h3 class="pl-card-title">Snowy Fortune Dispenser</h3>
+              </div>
+              <span id="pl-gacha-count" class="pl-pill-mono">Collected ${unlockedSet.size} / ${gacha.length}</span>
+            </div>
+            <div id="pl-gacha-machine" class="pl-gacha-machine ${state.plGachaSpinning ? "shaking" : ""}">
+              <div class="pl-dome">
+                <span class="pl-cap c1"></span>
+                <span class="pl-cap c2"></span>
+                <span class="pl-cap c3"></span>
+                <span class="pl-cap c4"></span>
+                <span class="pl-cap c5"></span>
+                <span class="pl-cap c6"></span>
+              </div>
+              <button id="btn-pl-pull" class="btn btn-tangerine" type="button" ${state.plGachaSpinning ? "disabled" : ""}>🎰 Pull Today's Snowy</button>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--ink-muted); margin-bottom:7px;">COLLECTED ALBUM (${unlockedSet.size}/${gacha.length})</div>
+              <div class="pl-album-grid">
+                ${gacha
+                  .map((c) => {
+                    const has = unlockedSet.has(c.id);
+                    const isCur = c.id === card.id;
+                    return has
+                      ? `<button class="pl-album-slot unlocked ${isCur ? "active" : ""}" data-plcard="${escapeHtml(c.id)}" type="button" title="${escapeHtml(c.rarity + " · " + c.title)}">
+                          <img src="${escapeHtml(assetUrl(c.src))}" style="object-position:${escapeHtml(c.pos || "50% 45%")};" alt="${escapeHtml(c.title)}" loading="lazy"/>
+                          <span class="pl-slot-r ${c.rarity.toLowerCase()}">${c.rarity}</span>
+                        </button>`
+                      : `<span class="pl-album-slot locked" title="Locked ${c.rarity} capsule">?</span>`;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="pl-fortune-card ${rarityLower}">
+            <div class="pl-fortune-top">
+              <span class="pl-rarity-badge ${rarityLower}">${card.rarity === "SSR" ? "✦ SSR" : card.rarity === "SR" ? "★ SR" : "● R"} · ${escapeHtml(card.id.toUpperCase())}</span>
+              <span class="pl-pill-mono">VIBE ${card.vibe_pct}%</span>
+            </div>
+            <div class="pl-fortune-img-wrap" data-lightbox="${escapeHtml(assetUrl(card.src))}" data-caption="${escapeHtml(card.title + " · " + card.date + " (" + card.age_label + ") · " + card.place)}">
+              <img src="${escapeHtml(assetUrl(card.src))}" style="object-position:${escapeHtml(card.pos || "50% 45%")};" alt="${escapeHtml(card.title)}" />
+            </div>
+            <div class="pl-fortune-body">
+              <div class="pl-fortune-meta">${escapeHtml(card.date)} · ${escapeHtml(card.age_label)} · ${escapeHtml(card.place)}</div>
+              <h4 class="pl-fortune-title">${escapeHtml(card.title)}</h4>
+              <p class="pl-fortune-mood">${escapeHtml(card.mood)}</p>
+              <div class="pl-fortune-quote">“${escapeHtml(card.fortune)}”</div>
+              <div class="pl-fortune-foot">
+                <span class="pl-lucky-pill">🎁 Lucky Item: <strong>${escapeHtml(card.lucky_item)}</strong></span>
+                <button id="btn-pl-save-fortune" class="btn btn-primary btn-sm" type="button">⬇ Save Fortune PNG</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // Tab 3: Photo Detective (5-Round Age Guess OR AI Breed Mix-Up)
+    if (!state.plGameDeck.length) {
+      initDetectiveSession(state.plGameMode);
+    }
+    const deck = state.plGameDeck;
+    const isFinished = state.plGameRound >= deck.length;
+    const isBreed = state.plGameMode === "breed";
+    const curQ = deck[Math.min(state.plGameRound, Math.max(0, deck.length - 1))] || {};
+
+    let rightPanelHtml = "";
+    if (isFinished) {
+      const maxPts = deck.length * 100;
+      const rank = state.plGameScore >= maxPts * 0.85 ? "🏆 Certified Snowy Mom/Dad!" : state.plGameScore >= maxPts * 0.55 ? "🐾 Sharp-Eyed Buddy!" : "👀 Cozy Casual Viewer!";
+      rightPanelHtml = `
+        <div class="pl-game-done">
+          <div class="z-kicker">5-ROUND COMPLETE</div>
+          <h3 style="margin:6px 0; font-family:var(--font-display); font-size:32px;">${state.plGameScore} / ${maxPts} pts</h3>
+          <p style="font-size:15px; font-weight:700; color:#b43e0d; margin:0 0 14px;">${rank}</p>
+          <button id="btn-pl-game-restart" class="btn btn-primary" type="button">Play Fresh 5-Round Set ↻</button>
+        </div>`;
+    } else if (isBreed) {
+      const answered = state.plGameAnswered;
+      rightPanelHtml = `
+        <div>
+          <div class="z-kicker">APPLE VISION AI MISCLASSIFICATION</div>
+          <h3 class="pl-card-title" style="margin:4px 0 8px;">What breed did Apple Photos think Snowy was here?</h3>
+          <div class="pl-breed-opts">
+            ${(curQ.options || [])
+              .map((opt) => {
+                let cls = "pl-breed-btn";
+                if (answered) {
+                  if (opt === curQ.ai_breed) cls += " correct";
+                  else if (opt === state.plGamePickedBreed) cls += " wrong";
+                  else cls += " dimmed";
+                }
+                return `<button class="${cls}" data-plbreed="${escapeHtml(opt)}" type="button" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
+              })
+              .join("")}
+          </div>
+          ${
+            answered
+              ? `<div class="pl-reveal-box">
+                  <strong>${state.plGamePickedBreed === curQ.ai_breed ? "✅ Nailed it! (+100 pts)" : `🐾 Actually tagged: ${escapeHtml(curQ.ai_breed)}`}</strong>
+                  <p>${escapeHtml(curQ.quip)} · Captured ${escapeHtml(curQ.date)} (${escapeHtml(curQ.place)})</p>
+                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "See Final Score →" : "Next Photo →"}</button>
+                </div>`
+              : `<p style="font-size:12.5px; color:var(--ink-muted); margin-top:10px;">Every tag comes directly from macOS Photos' real Vision index (not guessed!).</p>`
+          }
+        </div>`;
+    } else {
+      const answered = state.plGameAnswered;
+      const diff = Math.abs(state.plGameGuessAge - (curQ.age_months || 12));
+      const ptsEarned = diff <= 1 ? 100 : diff <= 3 ? 75 : diff <= 6 ? 45 : 15;
+      rightPanelHtml = `
+        <div>
+          <div class="z-kicker">BORN APR 25, 2024 · GUESS THE TIMELINE</div>
+          <h3 class="pl-card-title" style="margin:4px 0 10px;">How old was Snowy in this photo?</h3>
+          <div class="pl-age-readout">${formatAgeMonths(state.plGameGuessAge)} <span style="opacity:0.6; font-size:13px;">(${state.plGameGuessAge} months)</span></div>
+          <input id="pl-age-guess" class="pl-range" type="range" min="3" max="32" value="${state.plGameGuessAge}" ${answered ? "disabled" : ""} aria-label="Guess Snowy's age in months" />
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); margin:4px 0 14px;">
+            <span>3 mo (Tiny Bean)</span><span>1.5 yr</span><span>2y 8m (Now)</span>
+          </div>
+          ${
+            answered
+              ? `<div class="pl-reveal-box">
+                  <strong>${diff <= 1 ? `🎯 Spot on! Off by ${diff} mo (+${ptsEarned} pts)` : `📅 Actual age: ${escapeHtml(curQ.age_label)} (off by ${diff} mo · +${ptsEarned} pts)`}</strong>
+                  <p>Taken ${escapeHtml(curQ.date)} · ${escapeHtml(curQ.place)}</p>
+                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "See Final Score →" : "Next Photo →"}</button>
+                </div>`
+              : `<button id="btn-pl-lock-age" class="btn btn-primary" type="button">Lock In Guess ✓</button>`
+          }
+        </div>`;
+    }
+
+    stage.innerHTML = `
+      <div class="pl-card">
+        <div class="pl-game-bar">
+          <div class="filter-pills">
+            <button id="btn-pl-mode-age" class="pill ${!isBreed ? "active" : ""}" type="button">🎂 Guess Snowy's Age</button>
+            <button id="btn-pl-mode-breed" class="pill ${isBreed ? "active" : ""}" type="button">🤖 AI Breed Mix-Up</button>
+          </div>
+          <div class="pl-game-stats">
+            <span class="pl-pill-mono">Round ${Math.min(state.plGameRound + 1, deck.length)} / ${deck.length}</span>
+            <span class="pl-pill-mono" id="pl-game-score">Score ${state.plGameScore}</span>
+            <span class="pl-pill-mono">Streak 🔥 ${state.plGameStreak}</span>
+          </div>
+        </div>
+        <div class="pl-game-grid">
+          <div class="pl-mystery-frame">
+            ${curQ.src ? `<img src="${escapeHtml(assetUrl(curQ.src))}" style="object-position:${escapeHtml(curQ.pos || "50% 45%")};" alt="Mystery Snowy snap" />` : ""}
+            ${!state.plGameAnswered && !isFinished ? `<span class="pl-float-tag top">CLASSIFIED · NO SPOILERS</span>` : curQ.date ? `<span class="pl-float-tag top">${escapeHtml(curQ.date)} · ${escapeHtml(curQ.age_label)}</span>` : ""}
+          </div>
+          <div class="pl-game-side">${rightPanelHtml}</div>
+        </div>
+      </div>`;
+  }
+
   function renderAll() {
     renderBackfillBanner();
     renderStats();
     renderOutings();
     renderTerritory();
     renderSelfies();
+    renderPhotoLab();
     renderWrapped();
   }
 
@@ -2496,6 +2976,193 @@
       }
     });
 
+    $("#photolab-tabs")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pltab]");
+      if (!btn) return;
+      state.plTab = btn.dataset.pltab;
+      renderPhotoLab();
+    });
+
+    $("#photolab-stage")?.addEventListener("input", (e) => {
+      if (e.target.id === "pl-grow-range") {
+        stopGrowPlayback();
+        setGrowFrame(Number(e.target.value));
+      } else if (e.target.id === "pl-curtain-range") {
+        setCurtainSplit(Number(e.target.value));
+      } else if (e.target.id === "pl-age-guess") {
+        state.plGameGuessAge = Number(e.target.value);
+        const ro = $(".pl-age-readout");
+        if (ro) ro.innerHTML = `${formatAgeMonths(state.plGameGuessAge)} <span style="opacity:0.6; font-size:13px;">(${state.plGameGuessAge} months)</span>`;
+      }
+    });
+
+    $("#photolab-stage")?.addEventListener("change", (e) => {
+      if (e.target.id === "pl-cmp-left") {
+        state.plCompareL = Number(e.target.value);
+        renderPhotoLab();
+      } else if (e.target.id === "pl-cmp-right") {
+        state.plCompareR = Number(e.target.value);
+        renderPhotoLab();
+      }
+    });
+
+    let curtainDragging = false;
+    const updateCurtainFromClientX = (clientX) => {
+      const box = $("#pl-curtain-box");
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setCurtainSplit(pct);
+    };
+    $("#photolab-stage")?.addEventListener("pointerdown", (e) => {
+      const box = e.target.closest("#pl-curtain-box");
+      if (!box) return;
+      e.preventDefault();
+      curtainDragging = true;
+      updateCurtainFromClientX(e.clientX);
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!curtainDragging) return;
+      updateCurtainFromClientX(e.clientX);
+    });
+    window.addEventListener("pointerup", () => {
+      curtainDragging = false;
+    });
+    window.addEventListener("pointercancel", () => {
+      curtainDragging = false;
+    });
+
+    $("#photolab-stage")?.addEventListener("click", (e) => {
+      const thBtn = e.target.closest("[data-plgidx]");
+      if (thBtn) {
+        stopGrowPlayback();
+        setGrowFrame(Number(thBtn.dataset.plgidx));
+        return;
+      }
+      if (e.target.closest("#btn-pl-grow-play")) {
+        if (state.plGrowPlaying) {
+          stopGrowPlayback();
+        } else {
+          state.plGrowPlaying = true;
+          const btn = $("#btn-pl-grow-play");
+          if (btn) {
+            btn.textContent = "⏸ Pause";
+            btn.setAttribute("aria-pressed", "true");
+          }
+          state.plGrowTimer = setInterval(() => {
+            setGrowFrame(state.plGrowIdx + 1);
+          }, state.plGrowSpeed);
+        }
+        return;
+      }
+      if (e.target.closest("#btn-pl-grow-speed")) {
+        const wasPlaying = state.plGrowPlaying;
+        stopGrowPlayback();
+        state.plGrowSpeed = state.plGrowSpeed === 380 ? 200 : state.plGrowSpeed === 200 ? 640 : 380;
+        const speedBtn = $("#btn-pl-grow-speed");
+        if (speedBtn) speedBtn.textContent = state.plGrowSpeed <= 220 ? "2× Fast" : state.plGrowSpeed >= 600 ? "0.6× Slow" : "1× Normal";
+        if (wasPlaying) {
+          state.plGrowPlaying = true;
+          const pBtn = $("#btn-pl-grow-play");
+          if (pBtn) pBtn.textContent = "⏸ Pause";
+          state.plGrowTimer = setInterval(() => setGrowFrame(state.plGrowIdx + 1), state.plGrowSpeed);
+        }
+        return;
+      }
+      if (e.target.closest("#btn-pl-pull") && !state.plGachaSpinning) {
+        const gacha = state.data?.photolab?.gacha || [];
+        if (!gacha.length) return;
+        state.plGachaSpinning = true;
+        const mach = $("#pl-gacha-machine");
+        if (mach) mach.classList.add("shaking");
+        const pullBtn = $("#btn-pl-pull");
+        if (pullBtn) pullBtn.disabled = true;
+        playWrappedChime("flip");
+        setTimeout(() => {
+          state.plGachaSpinning = false;
+          const unlocked = new Set(state.plGachaUnlocked);
+          const lockedPool = gacha.filter((c) => !unlocked.has(c.id));
+          const pool = lockedPool.length && Math.random() < 0.8 ? lockedPool : gacha;
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          state.plGachaCurrent = picked;
+          if (!unlocked.has(picked.id)) {
+            state.plGachaUnlocked = [...state.plGachaUnlocked, picked.id];
+            saveGachaUnlocked(state.plGachaUnlocked);
+          }
+          playWrappedChime(picked.rarity === "SSR" ? "finale" : "correct");
+          renderPhotoLab();
+          showToast(`Pulled ${picked.rarity}: ${picked.title}! 🎰`);
+        }, 420);
+        return;
+      }
+      const cardBtn = e.target.closest("[data-plcard]");
+      if (cardBtn) {
+        const gacha = state.data?.photolab?.gacha || [];
+        const found = gacha.find((c) => c.id === cardBtn.dataset.plcard);
+        if (found) {
+          state.plGachaCurrent = found;
+          renderPhotoLab();
+        }
+        return;
+      }
+      if (e.target.closest("#btn-pl-save-fortune")) {
+        downloadFortuneCard(state.plGachaCurrent);
+        return;
+      }
+      if (e.target.closest("#btn-pl-mode-age")) {
+        initDetectiveSession("age");
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-mode-breed")) {
+        initDetectiveSession("breed");
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-lock-age") && !state.plGameAnswered) {
+        const curQ = state.plGameDeck[state.plGameRound];
+        if (!curQ) return;
+        const diff = Math.abs(state.plGameGuessAge - (curQ.age_months || 12));
+        const pts = diff <= 1 ? 100 : diff <= 3 ? 75 : diff <= 6 ? 45 : 15;
+        state.plGameAnswered = true;
+        state.plGameScore += pts;
+        state.plGameStreak = diff <= 3 ? state.plGameStreak + 1 : 0;
+        playWrappedChime(diff <= 3 ? "correct" : "wrong");
+        renderPhotoLab();
+        return;
+      }
+      const breedBtn = e.target.closest("[data-plbreed]");
+      if (breedBtn && !state.plGameAnswered && !breedBtn.disabled) {
+        const curQ = state.plGameDeck[state.plGameRound];
+        if (!curQ) return;
+        state.plGameAnswered = true;
+        state.plGamePickedBreed = breedBtn.dataset.plbreed;
+        const ok = state.plGamePickedBreed === curQ.ai_breed;
+        if (ok) {
+          state.plGameScore += 100;
+          state.plGameStreak += 1;
+        } else {
+          state.plGameStreak = 0;
+        }
+        playWrappedChime(ok ? "correct" : "wrong");
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-game-next")) {
+        state.plGameRound += 1;
+        state.plGameAnswered = false;
+        state.plGamePickedBreed = null;
+        renderPhotoLab();
+        return;
+      }
+      if (e.target.closest("#btn-pl-game-restart")) {
+        initDetectiveSession(state.plGameMode);
+        renderPhotoLab();
+        return;
+      }
+    });
+
     $("#btn-wrapped-vibe")?.addEventListener("click", (e) => {
       state.wrappedVibeOn = !state.wrappedVibeOn;
       const btn = e.currentTarget;
@@ -2721,7 +3388,7 @@
   }
 
   function initNavigationPolish() {
-    const sections = ["arena", "archive", "outings", "territory", "selfies", "wrapped"]
+    const sections = ["arena", "archive", "outings", "territory", "selfies", "photolab", "wrapped"]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     const navLinks = $$(".nav-links a[href^='#']");

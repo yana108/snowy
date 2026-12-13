@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
   <header class="topbar">
@@ -34,6 +34,7 @@
         <a href="#outings">Journal</a>
         <a href="#territory">Map</a>
         <a href="#selfies">Selfies</a>
+        <a href="#photolab">Photo Lab</a>
         <a href="#wrapped" class="nav-wrapped-link">✨ 2026 Wrapped</a>
       </nav>
 
@@ -289,6 +290,26 @@
       </div>
     </section>
 
+    <!-- SECTION 5B: SNOWY PHOTO LAB · GROW-UP TIMELAPSE, GACHA & PHOTO DETECTIVE -->
+    <section id="photolab" class="section photolab-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">INTERACTIVE PHOTO LAB · REAL ICLOUD ARCHIVE</div>
+            <h2 class="section-title">Snowy Photo Lab</h2>
+            <p class="section-desc">Watch Snowy grow from a 3-month puppy to today, pull a daily fortune capsule, or test your Snowy instincts.</p>
+          </div>
+          <div id="photolab-tabs" class="filter-pills" role="tablist" aria-label="Photo Lab Modes">
+            <button class="pill active" data-pltab="grow" type="button">🎞️ Grow-Up Time-Lapse</button>
+            <button class="pill" data-pltab="gacha" type="button">🎰 Fortune Gacha</button>
+            <button class="pill" data-pltab="detective" type="button">🕵️ Photo Detective</button>
+          </div>
+        </div>
+
+        <div id="photolab-stage" class="pl-stage"></div>
+      </div>
+    </section>
+
     <!-- SECTION 6: SNOWY WRAPPED · ANNUAL ICLOUD REPORT -->
     <section id="wrapped" class="section wrapped-section">
       <div class="container">
@@ -377,7 +398,7 @@
   <button id="btn-back-top" class="back-top-btn" type="button" aria-label="Back to top" title="Back to top">↑ Top</button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./gigwi-arena.js?v=18"></script>
-  <script src="./app.js?v=18"></script>
+  <script src="./gigwi-arena.js?v=19"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>

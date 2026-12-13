@@ -1,0 +1,901 @@
+{
+  "generated_at": "2026-12-13 15:27",
+  "growth": [
+    {
+      "month": "2024-08",
+      "date": "2024-08-30",
+      "age_months": 4.2,
+      "age_label": "4.2 mo",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2024-08_16216.jpg"
+    },
+    {
+      "month": "2024-11",
+      "date": "2024-11-03",
+      "age_months": 6.3,
+      "age_label": "6.3 mo",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2024-11_14750.jpg"
+    },
+    {
+      "month": "2024-12",
+      "date": "2024-12-28",
+      "age_months": 8.1,
+      "age_label": "8.1 mo",
+      "place": "Heqing Countryside Park",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2024-12_12578.jpg"
+    },
+    {
+      "month": "2025-01",
+      "date": "2025-01-05",
+      "age_months": 8.4,
+      "age_label": "8.4 mo",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-01_12030.jpg"
+    },
+    {
+      "month": "2025-03",
+      "date": "2025-03-13",
+      "age_months": 10.6,
+      "age_label": "10.6 mo",
+      "place": "Shanghai Outing",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-03_10317.jpg"
+    },
+    {
+      "month": "2025-04",
+      "date": "2025-04-14",
+      "age_months": 11.6,
+      "age_label": "11.6 mo",
+      "place": "Shanghai Outing",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-04_9900.jpg"
+    },
+    {
+      "month": "2025-05",
+      "date": "2025-05-24",
+      "age_months": 12.9,
+      "age_label": "1y 1m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-05_8085.jpg"
+    },
+    {
+      "month": "2025-06",
+      "date": "2025-06-17",
+      "age_months": 13.7,
+      "age_label": "1y 2m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-06_7535.jpg"
+    },
+    {
+      "month": "2025-08",
+      "date": "2025-08-06",
+      "age_months": 15.4,
+      "age_label": "1y 3m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-08_6728.jpg"
+    },
+    {
+      "month": "2025-09",
+      "date": "2025-09-27",
+      "age_months": 17.1,
+      "age_label": "1y 5m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-09_5856.jpg"
+    },
+    {
+      "month": "2025-10",
+      "date": "2025-10-02",
+      "age_months": 17.2,
+      "age_label": "1y 5m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-10_5649.jpg"
+    },
+    {
+      "month": "2025-11",
+      "date": "2025-11-02",
+      "age_months": 18.3,
+      "age_label": "1y 6m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-11_4716.jpg"
+    },
+    {
+      "month": "2025-12",
+      "date": "2025-12-05",
+      "age_months": 19.4,
+      "age_label": "1y 7m",
+      "place": "Shanghai Outing",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2025-12_3121.jpg"
+    },
+    {
+      "month": "2026-01",
+      "date": "2026-01-21",
+      "age_months": 20.9,
+      "age_label": "1y 9m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-01_43498.jpg"
+    },
+    {
+      "month": "2026-02",
+      "date": "2026-02-15",
+      "age_months": 21.7,
+      "age_label": "1y 10m",
+      "place": "Bangkok · Phloen Chit",
+      "city": "Bangkok",
+      "src": "/media/photolab/grow_2026-02_44496.jpg"
+    },
+    {
+      "month": "2026-03",
+      "date": "2026-03-30",
+      "age_months": 23.1,
+      "age_label": "1y 11m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-03_48805.jpg"
+    },
+    {
+      "month": "2026-04",
+      "date": "2026-04-27",
+      "age_months": 24.0,
+      "age_label": "2y 0m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-04_49911.jpg"
+    },
+    {
+      "month": "2026-05",
+      "date": "2026-05-01",
+      "age_months": 24.2,
+      "age_label": "2y 0m",
+      "place": "Yuedong Park",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-05_50030.jpg"
+    },
+    {
+      "month": "2026-06",
+      "date": "2026-06-02",
+      "age_months": 25.2,
+      "age_label": "2y 1m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-06_51753.jpg"
+    },
+    {
+      "month": "2026-08",
+      "date": "2026-08-08",
+      "age_months": 27.4,
+      "age_label": "2y 3m",
+      "place": "Shanghai Outing",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-08_54932.jpg"
+    },
+    {
+      "month": "2026-09",
+      "date": "2026-09-20",
+      "age_months": 28.8,
+      "age_label": "2y 5m",
+      "place": "Dong'an Greenway",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-09_64811.jpg"
+    },
+    {
+      "month": "2026-10",
+      "date": "2026-10-09",
+      "age_months": 29.5,
+      "age_label": "2y 6m",
+      "place": "Home",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-10_65963.jpg"
+    },
+    {
+      "month": "2026-11",
+      "date": "2026-11-29",
+      "age_months": 31.1,
+      "age_label": "2y 7m",
+      "place": "East Pudong · Jinqiao",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-11_67872.jpg"
+    },
+    {
+      "month": "2026-12",
+      "date": "2026-12-03",
+      "age_months": 31.3,
+      "age_label": "2y 7m",
+      "place": "Shanghai Outing",
+      "city": "Shanghai",
+      "src": "/media/photolab/grow_2026-12_68108.jpg"
+    }
+  ],
+  "gacha": [
+    {
+      "id": "card-01",
+      "rarity": "SSR",
+      "title": "Tiny Baby Bean",
+      "mood": "SF → LA Puppy Archives · Before the legs grew in!",
+      "fortune": "A sudden nostalgic treat unlocks maximum tail wags today.",
+      "lucky_item": "Warm Goat Milk",
+      "vibe_pct": 99,
+      "date": "2024-12-28",
+      "age_label": "8.1 mo",
+      "place": "Heqing Countryside Park",
+      "src": "/media/photolab/gacha_01_12578.jpg",
+      "pos": "33% 68%"
+    },
+    {
+      "id": "card-02",
+      "rarity": "SSR",
+      "title": "Sunset Trail Star",
+      "mood": "Chasing golden hour across open park grass",
+      "fortune": "Your boldest adventure today ends with zoomies and applause.",
+      "lucky_item": "Squeaky New Ball",
+      "vibe_pct": 98,
+      "date": "2026-09-20",
+      "age_label": "2y 5m",
+      "place": "Pudong Riverside Trail",
+      "src": "/media/photolab/gacha_02_64823.jpg",
+      "pos": "44% 63%"
+    },
+    {
+      "id": "card-03",
+      "rarity": "SSR",
+      "title": "Bangkok Jet-Setter",
+      "mood": "Business class cabin energy & mango stickiness",
+      "fortune": "Say yes to spontaneous travel — window seat energy is peaking.",
+      "lucky_item": "Passport Cover",
+      "vibe_pct": 97,
+      "date": "2026-02-15",
+      "age_label": "1y 10m",
+      "place": "Bangkok · Phloen Chit",
+      "src": "/media/photolab/gacha_03_44496.jpg",
+      "pos": "52% 32%"
+    },
+    {
+      "id": "card-04",
+      "rarity": "SSR",
+      "title": "Ball #1 Eternal",
+      "mood": "Zero thoughts, 100% locked onto a sphere",
+      "fortune": "Hyper-focus mode ON: whatever you chase today, you catch.",
+      "lucky_item": "Purple & Lime Ball",
+      "vibe_pct": 96,
+      "date": "2026-08-08",
+      "age_label": "2y 3m",
+      "place": "Shanghai Outing",
+      "src": "/media/photolab/gacha_04_54929.jpg",
+      "pos": "61% 26%"
+    },
+    {
+      "id": "card-05",
+      "rarity": "SR",
+      "title": "Yana Co-Star Twin",
+      "mood": "Sitting shoulder-to-shoulder for a dual portrait",
+      "fortune": "Best vibes come with your favorite person within arm's reach.",
+      "lucky_item": "Matched Scarf",
+      "vibe_pct": 93,
+      "date": "2026-01-21",
+      "age_label": "1y 9m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_05_43498.jpg",
+      "pos": "32% 66%"
+    },
+    {
+      "id": "card-06",
+      "rarity": "SR",
+      "title": "Shotgun Co-Pilot",
+      "mood": "Checking rearview mirrors from the passenger seat",
+      "fortune": "Smooth green lights and scenic detours await you.",
+      "lucky_item": "Car Window Breeze",
+      "vibe_pct": 92,
+      "date": "2026-10-05",
+      "age_label": "2y 5m",
+      "place": "Shanghai Outing",
+      "src": "/media/photolab/gacha_06_65722.jpg",
+      "pos": "43% 50%"
+    },
+    {
+      "id": "card-07",
+      "rarity": "SR",
+      "title": "Lakeside Runway Model",
+      "mood": "Wind in the caramel ears beside the water",
+      "fortune": "Confidence looks effortless today — step out and shine.",
+      "lucky_item": "Long Leash",
+      "vibe_pct": 91,
+      "date": "2026-06-01",
+      "age_label": "2y 1m",
+      "place": "Jinqiao / Biyun",
+      "src": "/media/photolab/gacha_07_51544.jpg",
+      "pos": "50% 53%"
+    },
+    {
+      "id": "card-08",
+      "rarity": "SR",
+      "title": "Cool Boy Sunglasses",
+      "mood": "Peak nonchalant cafe-patio attitude",
+      "fortune": "Skip small stress. Put on dark shades and stay breezy.",
+      "lucky_item": "Iced Oat Latte",
+      "vibe_pct": 90,
+      "date": "2025-11-30",
+      "age_label": "1y 7m",
+      "place": "No.1599 Dongjing Road",
+      "src": "/media/photolab/gacha_08_3349.jpg",
+      "pos": "40% 61%"
+    },
+    {
+      "id": "card-09",
+      "rarity": "SR",
+      "title": "Spring Meadow Boop",
+      "mood": "Flower-lined trail & crisp green turf",
+      "fortune": "Good news is blooming closer than you think.",
+      "lucky_item": "Yellow Tennis Ball",
+      "vibe_pct": 89,
+      "date": "2026-03-30",
+      "age_label": "1y 11m",
+      "place": "Jinyang",
+      "src": "/media/photolab/gacha_09_48811.jpg",
+      "pos": "82% 64%"
+    },
+    {
+      "id": "card-10",
+      "rarity": "SR",
+      "title": "Co-Star Walk Patrol",
+      "mood": "Checking in halfway down the pavement",
+      "fortune": "Pause for five extra minutes outdoors — clarity awaits.",
+      "lucky_item": "Frisbee Backup",
+      "vibe_pct": 88,
+      "date": "2025-12-06",
+      "age_label": "1y 7m",
+      "place": "Shanghai Outing",
+      "src": "/media/photolab/gacha_10_3152.jpg",
+      "pos": "59% 57%"
+    },
+    {
+      "id": "card-11",
+      "rarity": "SR",
+      "title": "Riverside Sprinter",
+      "mood": "Checking the grass pitch for dropped rings",
+      "fortune": "Playful momentum turns chores into games today.",
+      "lucky_item": "Carnival Ring",
+      "vibe_pct": 87,
+      "date": "2026-04-10",
+      "age_label": "2y 0m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_11_49316.jpg",
+      "pos": "49% 29%"
+    },
+    {
+      "id": "card-12",
+      "rarity": "SR",
+      "title": "Morning Bedhead Look",
+      "mood": "Fluffy asymmetric fringe before brushing",
+      "fortune": "Cozy chaos is valid — skip perfection and enjoy the morning.",
+      "lucky_item": "Chew Toy",
+      "vibe_pct": 86,
+      "date": "2025-09-27",
+      "age_label": "1y 5m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_12_5856.jpg",
+      "pos": "47% 48%"
+    },
+    {
+      "id": "card-13",
+      "rarity": "R",
+      "title": "Pillow Cloud Napper",
+      "mood": "Deep couch cushion recharge mode",
+      "fortune": "Protect your nap window today. Cozy beats busy.",
+      "lucky_item": "Linen Throw",
+      "vibe_pct": 84,
+      "date": "2026-04-26",
+      "age_label": "2y 0m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_13_49899.jpg",
+      "pos": "34% 45%"
+    },
+    {
+      "id": "card-14",
+      "rarity": "R",
+      "title": "Lawn Inspector",
+      "mood": "Sniffing every blade on morning patrol",
+      "fortune": "Notice small joyful details nobody else caught.",
+      "lucky_item": "Green Grass",
+      "vibe_pct": 83,
+      "date": "2026-11-29",
+      "age_label": "2y 7m",
+      "place": "East Pudong · Jinqiao",
+      "src": "/media/photolab/gacha_14_67900.jpg",
+      "pos": "61% 58%"
+    },
+    {
+      "id": "card-15",
+      "rarity": "R",
+      "title": "Pavement Explorer",
+      "mood": "Trotting ahead on city brickwork",
+      "fortune": "Steady paws cover surprising distance today.",
+      "lucky_item": "Canvas Tote",
+      "vibe_pct": 82,
+      "date": "2025-12-05",
+      "age_label": "1y 7m",
+      "place": "Shanghai Outing",
+      "src": "/media/photolab/gacha_15_3121.jpg",
+      "pos": "52% 36%"
+    },
+    {
+      "id": "card-16",
+      "rarity": "R",
+      "title": "Doorway Greeter",
+      "mood": "Waiting right by the foyer mat",
+      "fortune": "Someone genuinely misses you today — send that text.",
+      "lucky_item": "House Keys",
+      "vibe_pct": 85,
+      "date": "2026-06-03",
+      "age_label": "2y 1m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_16_51918.jpg",
+      "pos": "50% 51%"
+    },
+    {
+      "id": "card-17",
+      "rarity": "R",
+      "title": "Autumn Leaf Crinkle",
+      "mood": "Standing proud over golden fallen foliage",
+      "fortune": "Golden moments stick around when you slow your pace.",
+      "lucky_item": "Crisp Leaf",
+      "vibe_pct": 84,
+      "date": "2025-12-30",
+      "age_label": "1y 8m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_17_2191.jpg",
+      "pos": "38% 40%"
+    },
+    {
+      "id": "card-18",
+      "rarity": "R",
+      "title": "Chin-Rest Plea",
+      "mood": "Resting chin softly for extra snacks",
+      "fortune": "Ask gently — the universe is in a generous mood.",
+      "lucky_item": "Freeze-Dried Duck",
+      "vibe_pct": 88,
+      "date": "2026-06-02",
+      "age_label": "2y 1m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_18_51753.jpg",
+      "pos": "50% 48%"
+    },
+    {
+      "id": "card-19",
+      "rarity": "R",
+      "title": "Park Bench Regular",
+      "mood": "Taking a breather between fetch rallies",
+      "fortune": "Half-time rests make the second rally stronger.",
+      "lucky_item": "Water Bowl",
+      "vibe_pct": 81,
+      "date": "2026-06-10",
+      "age_label": "2y 2m",
+      "place": "Yanggao Middle Road",
+      "src": "/media/photolab/gacha_19_52424.jpg",
+      "pos": "61% 41%"
+    },
+    {
+      "id": "card-20",
+      "rarity": "R",
+      "title": "Sofa Supervisor",
+      "mood": "Monitoring living-room snack logistics",
+      "fortune": "Stay curious, stay comfortable, miss zero deliveries.",
+      "lucky_item": "Cozy Pillow",
+      "vibe_pct": 80,
+      "date": "2026-10-09",
+      "age_label": "2y 6m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_20_65963.jpg",
+      "pos": "59% 52%"
+    },
+    {
+      "id": "card-21",
+      "rarity": "R",
+      "title": "Breezy Side Profile",
+      "mood": "Caramel eyelashes catching daylight",
+      "fortune": "Quiet charm speaks louder than big gestures today.",
+      "lucky_item": "Comb & Brush",
+      "vibe_pct": 82,
+      "date": "2026-04-27",
+      "age_label": "2y 0m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_21_49911.jpg",
+      "pos": "46% 39%"
+    },
+    {
+      "id": "card-22",
+      "rarity": "R",
+      "title": "City Horizon Stroll",
+      "mood": "Skyline backdrop on an evening loop",
+      "fortune": "Look up from screens tonight — the sky looks good.",
+      "lucky_item": "Evening Walk",
+      "vibe_pct": 83,
+      "date": "2026-05-01",
+      "age_label": "2y 0m",
+      "place": "Yuedong Park",
+      "src": "/media/photolab/gacha_22_50030.jpg",
+      "pos": "47% 55%"
+    },
+    {
+      "id": "card-23",
+      "rarity": "R",
+      "title": "Treat-Radar Locked",
+      "mood": "Both ears perked forward at crinkle sound",
+      "fortune": "Good opportunities travel faster than wrapper sounds.",
+      "lucky_item": "Peanut Biscuit",
+      "vibe_pct": 86,
+      "date": "2025-11-02",
+      "age_label": "1y 6m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_23_4716.jpg",
+      "pos": "49% 54%"
+    },
+    {
+      "id": "card-24",
+      "rarity": "R",
+      "title": "Fluffy Curtain Check",
+      "mood": "Peeking through asymmetric caramel bangs",
+      "fortune": "Unfiltered authenticity wins every room you enter.",
+      "lucky_item": "Red Ring",
+      "vibe_pct": 81,
+      "date": "2026-02-13",
+      "age_label": "1y 10m",
+      "place": "Home",
+      "src": "/media/photolab/gacha_24_44150.jpg",
+      "pos": "50% 39%"
+    }
+  ],
+  "detective": {
+    "age_rounds": [
+      {
+        "id": "age-2024-08",
+        "src": "/media/photolab/grow_2024-08_16216.jpg",
+        "pos": "50% 50%",
+        "date": "2024-08-30",
+        "age_months": 4,
+        "age_label": "4.2 mo",
+        "place": "Home"
+      },
+      {
+        "id": "age-2024-12",
+        "src": "/media/photolab/grow_2024-12_12578.jpg",
+        "pos": "50% 50%",
+        "date": "2024-12-28",
+        "age_months": 8,
+        "age_label": "8.1 mo",
+        "place": "Heqing Countryside Park"
+      },
+      {
+        "id": "age-2025-01",
+        "src": "/media/photolab/grow_2025-01_12030.jpg",
+        "pos": "50% 50%",
+        "date": "2025-01-05",
+        "age_months": 8,
+        "age_label": "8.4 mo",
+        "place": "Home"
+      },
+      {
+        "id": "age-2025-04",
+        "src": "/media/photolab/grow_2025-04_9900.jpg",
+        "pos": "50% 50%",
+        "date": "2025-04-14",
+        "age_months": 12,
+        "age_label": "11.6 mo",
+        "place": "Shanghai Outing"
+      },
+      {
+        "id": "age-2025-05",
+        "src": "/media/photolab/grow_2025-05_8085.jpg",
+        "pos": "50% 50%",
+        "date": "2025-05-24",
+        "age_months": 13,
+        "age_label": "1y 1m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2025-08",
+        "src": "/media/photolab/grow_2025-08_6728.jpg",
+        "pos": "50% 50%",
+        "date": "2025-08-06",
+        "age_months": 15,
+        "age_label": "1y 3m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2025-09",
+        "src": "/media/photolab/grow_2025-09_5856.jpg",
+        "pos": "50% 50%",
+        "date": "2025-09-27",
+        "age_months": 17,
+        "age_label": "1y 5m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2025-11",
+        "src": "/media/photolab/grow_2025-11_4716.jpg",
+        "pos": "50% 50%",
+        "date": "2025-11-02",
+        "age_months": 18,
+        "age_label": "1y 6m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2025-12",
+        "src": "/media/photolab/grow_2025-12_3121.jpg",
+        "pos": "50% 50%",
+        "date": "2025-12-05",
+        "age_months": 19,
+        "age_label": "1y 7m",
+        "place": "Shanghai Outing"
+      },
+      {
+        "id": "age-2026-02",
+        "src": "/media/photolab/grow_2026-02_44496.jpg",
+        "pos": "50% 50%",
+        "date": "2026-02-15",
+        "age_months": 22,
+        "age_label": "1y 10m",
+        "place": "Bangkok · Phloen Chit"
+      },
+      {
+        "id": "age-2026-03",
+        "src": "/media/photolab/grow_2026-03_48805.jpg",
+        "pos": "50% 50%",
+        "date": "2026-03-30",
+        "age_months": 23,
+        "age_label": "1y 11m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2026-05",
+        "src": "/media/photolab/grow_2026-05_50030.jpg",
+        "pos": "50% 50%",
+        "date": "2026-05-01",
+        "age_months": 24,
+        "age_label": "2y 0m",
+        "place": "Yuedong Park"
+      },
+      {
+        "id": "age-2026-06",
+        "src": "/media/photolab/grow_2026-06_51753.jpg",
+        "pos": "50% 50%",
+        "date": "2026-06-02",
+        "age_months": 25,
+        "age_label": "2y 1m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2026-09",
+        "src": "/media/photolab/grow_2026-09_64811.jpg",
+        "pos": "50% 50%",
+        "date": "2026-09-20",
+        "age_months": 29,
+        "age_label": "2y 5m",
+        "place": "Dong'an Greenway"
+      },
+      {
+        "id": "age-2026-10",
+        "src": "/media/photolab/grow_2026-10_65963.jpg",
+        "pos": "50% 50%",
+        "date": "2026-10-09",
+        "age_months": 30,
+        "age_label": "2y 6m",
+        "place": "Home"
+      },
+      {
+        "id": "age-2026-12",
+        "src": "/media/photolab/grow_2026-12_68108.jpg",
+        "pos": "50% 50%",
+        "date": "2026-12-03",
+        "age_months": 31,
+        "age_label": "2y 7m",
+        "place": "Shanghai Outing"
+      }
+    ],
+    "breed_rounds": [
+      {
+        "id": "breed-01",
+        "src": "/media/photolab/breed_01_44496.jpg",
+        "pos": "52% 32%",
+        "date": "2026-02-15",
+        "age_label": "1y 10m",
+        "place": "Bangkok · Phloen Chit",
+        "ai_breed": "Bichon",
+        "options": [
+          "Bichon",
+          "Lhasa Apso",
+          "Goldendoodle",
+          "Morkie"
+        ],
+        "quip": "Apple Vision saw white curls and went full powder-puff Bichon."
+      },
+      {
+        "id": "breed-02",
+        "src": "/media/photolab/breed_02_5792.jpg",
+        "pos": "57% 44%",
+        "date": "2025-09-27",
+        "age_label": "1y 5m",
+        "place": "Home",
+        "ai_breed": "Havanese",
+        "options": [
+          "Havanese",
+          "Morkie",
+          "Coton De Tulear",
+          "Maltese"
+        ],
+        "quip": "Floppy caramel ears fooled Apple AI into Cuban lapdog mode."
+      },
+      {
+        "id": "breed-03",
+        "src": "/media/photolab/breed_03_49911.jpg",
+        "pos": "46% 39%",
+        "date": "2026-04-27",
+        "age_label": "2y 0m",
+        "place": "Home",
+        "ai_breed": "Morkie",
+        "options": [
+          "Havanese",
+          "Morkie",
+          "Lhasa Apso",
+          "Goldendoodle"
+        ],
+        "quip": "Big glossy nose triggered Apple's tiny-terrier classifier."
+      },
+      {
+        "id": "breed-04",
+        "src": "/media/photolab/breed_04_48805.jpg",
+        "pos": "47% 50%",
+        "date": "2026-03-30",
+        "age_label": "1y 11m",
+        "place": "Home",
+        "ai_breed": "Schnoodle",
+        "options": [
+          "Bichon",
+          "Schnoodle",
+          "Coton De Tulear",
+          "Maltese"
+        ],
+        "quip": "Mustache whiskers around the snout screamed miniature Schnoodle."
+      },
+      {
+        "id": "breed-05",
+        "src": "/media/photolab/breed_05_12600.jpg",
+        "pos": "51% 67%",
+        "date": "2024-12-28",
+        "age_label": "8.1 mo",
+        "place": "Heqing Countryside Park",
+        "ai_breed": "Coton De Tulear",
+        "options": [
+          "Morkie",
+          "Coton De Tulear",
+          "Maltese",
+          "Bichon"
+        ],
+        "quip": "Maximum cloud-fluff volume tripped the Cotton Dog detector."
+      },
+      {
+        "id": "breed-06",
+        "src": "/media/photolab/breed_06_2075.jpg",
+        "pos": "62% 53%",
+        "date": "2025-12-31",
+        "age_label": "1y 8m",
+        "place": "Home",
+        "ai_breed": "Lhasa Apso",
+        "options": [
+          "Havanese",
+          "Lhasa Apso",
+          "Coton De Tulear",
+          "Goldendoodle"
+        ],
+        "quip": "Long tousled forehead fringe looked straight Tibetan temple dog."
+      },
+      {
+        "id": "breed-07",
+        "src": "/media/photolab/breed_07_3825.jpg",
+        "pos": "50% 59%",
+        "date": "2025-11-13",
+        "age_label": "1y 7m",
+        "place": "Lujiazui Water Loop",
+        "ai_breed": "Maltese",
+        "options": [
+          "Lhasa Apso",
+          "Bichon",
+          "Maltese",
+          "Schnoodle"
+        ],
+        "quip": "Clean marshmallow coat tricked Vision AI completely."
+      },
+      {
+        "id": "breed-08",
+        "src": "/media/photolab/breed_08_3014.jpg",
+        "pos": "34% 56%",
+        "date": "2025-12-08",
+        "age_label": "1y 7m",
+        "place": "Home",
+        "ai_breed": "Poodle",
+        "options": [
+          "Lhasa Apso",
+          "Goldendoodle",
+          "Havanese",
+          "Poodle"
+        ],
+        "quip": "Half credit — at least it spotted the Poodle half of Labradoodle!"
+      },
+      {
+        "id": "breed-09",
+        "src": "/media/photolab/breed_09_54932.jpg",
+        "pos": "54% 38%",
+        "date": "2026-08-08",
+        "age_label": "2y 3m",
+        "place": "Shanghai Outing",
+        "ai_breed": "Bichon",
+        "options": [
+          "Schnoodle",
+          "Lhasa Apso",
+          "Goldendoodle",
+          "Bichon"
+        ],
+        "quip": "Apple Vision saw white curls and went full powder-puff Bichon."
+      },
+      {
+        "id": "breed-10",
+        "src": "/media/photolab/breed_10_3121.jpg",
+        "pos": "52% 36%",
+        "date": "2025-12-05",
+        "age_label": "1y 7m",
+        "place": "Shanghai Outing",
+        "ai_breed": "Havanese",
+        "options": [
+          "Havanese",
+          "Morkie",
+          "Coton De Tulear",
+          "Maltese"
+        ],
+        "quip": "Floppy caramel ears fooled Apple AI into Cuban lapdog mode."
+      },
+      {
+        "id": "breed-11",
+        "src": "/media/photolab/breed_11_49899.jpg",
+        "pos": "34% 45%",
+        "date": "2026-04-26",
+        "age_label": "2y 0m",
+        "place": "Home",
+        "ai_breed": "Morkie",
+        "options": [
+          "Bichon",
+          "Schnoodle",
+          "Lhasa Apso",
+          "Morkie"
+        ],
+        "quip": "Big glossy nose triggered Apple's tiny-terrier classifier."
+      },
+      {
+        "id": "breed-12",
+        "src": "/media/photolab/breed_12_48806.jpg",
+        "pos": "45% 50%",
+        "date": "2026-03-30",
+        "age_label": "1y 11m",
+        "place": "Home",
+        "ai_breed": "Schnoodle",
+        "options": [
+          "Goldendoodle",
+          "Schnoodle",
+          "Morkie",
+          "Lhasa Apso"
+        ],
+        "quip": "Mustache whiskers around the snout screamed miniature Schnoodle."
+      }
+    ]
+  }
+}
