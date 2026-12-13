@@ -582,27 +582,27 @@
           text:
             this.toyMode === "hand"
               ? this.dog.cheekGrabbed
-                ? "🤏 Stretching Snowy's squishy mochi cheeks — release to watch them boing back!"
+                ? "Stretching cheeks…"
                 : this.dog.petBlissTimer > 0.2 || this.dog.petSquishTimer > 0.2
-                ? "💕 Pure marshmallow bliss! Keep petting his head or pinching his fluffy cheeks~"
-                : "✋ Pet & Squish Mode · Grab & drag his cheeks/ears to stretch, or rub his head for bliss!"
+                ? "Pure bliss"
+                : "Pull cheeks · rub head"
               : this.toyMode === "ring"
-              ? `⭕ Ring Toss (×${this.ringCount}) · Flick or click to toss — caught rings stack right on Snowy's neck!`
+              ? `Rings ×${this.ringCount}`
               : this.toyMode === "frisbee"
-              ? "🥏 Frisbee Backup Mode · Flick to sail it across the yard for a mid-air leap!"
-              : "👀 Eyes locked on the ball · Move cursor to steer his gaze, flick or click to toss!",
+              ? "Frisbee · backup"
+              : "Eyes on the ball",
           color: this.toyMode === "hand" ? "#F06595" : this.toyMode === "frisbee" ? "#228BE6" : this.toyMode === "ring" ? "#2FB344" : "#F06423",
         },
-        AIMING: { text: `🎯 Aiming the ${toyName}... release to launch!`, color: "#5b3ce8" },
-        CHASING: { text: `💨 Full-speed zoomies after the ${toyName}!`, color: "#F06423" },
-        LEAP_HOLD: { text: "✈️ MID-AIR SNATCH!!", color: "#228BE6" },
-        TROTTING_BACK: { text: `🐾 Trotting back with the ${toyName}...`, color: "#9a5a32" },
-        KEEP_AWAY: { text: `😈 No take, only throw! Chase him, hold to tug, or walk away to trick him`, color: "#5b3ce8" },
-        TUG_OF_WAR: { text: `💪 Tug of war! Pull outward to pry the ${toyName} loose!`, color: "#d64536" },
-        DROP_TEASE: { text: `🥺 Oh, you stopped chasing? Fine, dropping the ${toyName} right here!`, color: "#8fb30f" },
-        RING_PLAY: { text: `⭕ Ring volley (${this.ringRoundCaught}/${this.ringRoundTotal} caught · ${this.dog.neckRings.length} on neck)`, color: "#2FB344" },
-        RING_SHOWOFF: { text: `🎉 Showing off ${this.dog.neckRings.length} ring${this.dog.neckRings.length === 1 ? "" : "s"} stacked on his neck — toss again!`, color: "#2FB344" },
-        TOY_BROKEN: { text: `💥 Chewed right through that ${toyName}! Dropping a fresh one...`, color: "#d64536" },
+        AIMING: { text: `Aiming ${toyName}…`, color: "#5b3ce8" },
+        CHASING: { text: "Chasing!", color: "#F06423" },
+        LEAP_HOLD: { text: "Mid-air catch!", color: "#228BE6" },
+        TROTTING_BACK: { text: "Bringing it back…", color: "#9a5a32" },
+        KEEP_AWAY: { text: "No take, only throw — tug it!", color: "#5b3ce8" },
+        TUG_OF_WAR: { text: "Tug of war!", color: "#d64536" },
+        DROP_TEASE: { text: "Fine, dropping it here", color: "#8fb30f" },
+        RING_PLAY: { text: `${this.ringRoundCaught}/${this.ringRoundTotal} caught · ${this.dog.neckRings.length} on neck`, color: "#2FB344" },
+        RING_SHOWOFF: { text: `${this.dog.neckRings.length} ring${this.dog.neckRings.length === 1 ? "" : "s"} stacked`, color: "#2FB344" },
+        TOY_BROKEN: { text: "Popped! Fresh one ready", color: "#d64536" },
       };
       const info = stateMap[this.state] || stateMap.STALKING;
       if (this.opts.onHudUpdate) {

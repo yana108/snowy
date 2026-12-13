@@ -247,26 +247,20 @@
     const feed = state.data.daily_feed || {
       total_snowy_days: 0,
       published_days_count: 0,
-      remaining_backfill_days: 0,
-      entries: [],
     };
     const total = feed.total_snowy_days || 0;
     const pub = feed.published_days_count || 0;
-    const pct = total ? Math.min(100, Math.round((pub / total) * 100)) : 0;
-    const last = feed.last_run;
+    if (state.staticMode || !total) {
+      banner.style.display = "none";
+      return;
+    }
+    banner.style.display = "";
+    const pct = Math.min(100, Math.round((pub / total) * 100));
 
     banner.innerHTML = `
       <div>
-        <div style="font-size:14px; font-weight:700;">
-          <strong>${pub}</strong> / ${total || "?"} Snowy photo days archived
-          ${feed.backfill_complete ? "🎉 Full camera roll archived!" : `(${feed.remaining_backfill_days || 0} days left in nightly backfill)`}
-        </div>
-        <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">
-          ${
-            last
-              ? `Last auto-run: ${escapeHtml(last.at)} · Mode: ${last.mode === "backfill" ? "Quiet day → rewound to historical day" : last.mode === "new_photos" ? "Fresh photos synced" : escapeHtml(last.mode)}`
-              : "Ready for the first nightly run — or click “Curate One More Day” now."
-          }
+        <div style="font-size:13.5px; font-weight:700;">
+          <strong>${pub}</strong> / ${total} days archived
         </div>
       </div>
       <div class="backfill-progress-wrap">
@@ -282,7 +276,8 @@
     const share2026 = wrapped?.years?.["2026"]?.takeover?.share_pct;
     const heroShareEl = $("#hero-wrapped-share");
     if (heroShareEl && share2026 != null) heroShareEl.textContent = `${share2026}%`;
-    $("#sync-status-label").textContent = `Synced ${stats.synced_at || "now"}`;
+    const syncEl = $("#sync-status-label");
+    if (syncEl) syncEl.textContent = `Synced ${stats.synced_at || "now"}`;
     const ageEl = $("#snowy-age-label");
     if (ageEl) ageEl.textContent = computeSnowyAge();
 
@@ -361,13 +356,12 @@
       .filter((s) => s.category !== "home" && s.en !== "Shanghai Outing" && s.zh !== "上海外出散步")
       .slice(0, 4);
     $("#rhythm-top-places").innerHTML = `
-      <div class="section-kicker" style="margin-bottom:2px;">TOP HANGOUT SPOTS · CLICK TO FILTER</div>
       ${topSpots
         .map(
           (s) => `
         <div class="rhythm-place-row clickable" data-jump-place="${escapeHtml(displayPlace(s))}" role="button" tabindex="0">
           <strong>${escapeHtml(displayPlace(s))}</strong>
-          <span>${s.visit_days}d · ${s.photo_count} snaps →</span>
+          <span>${s.visit_days}d · ${s.photo_count} →</span>
         </div>`
         )
         .join("")}
@@ -381,9 +375,7 @@
       $("#analytics-grid").innerHTML = `
         <article class="an-card">
           <div>
-            <div class="section-kicker">24H GOLDEN HOUR CLOCK</div>
-            <h4>Peak Walk Window: ${escapeHtml(an.peak_hour_label)}</h4>
-            <p class="an-sub">Late-afternoon sunset walks (3–6 PM) are prime zoomie hours (${an.peak_hour_count} snaps at peak).</p>
+            <h4>Peak Hours · ${escapeHtml(an.peak_hour_label)}</h4>
           </div>
           <div>
             <div class="mini-bars">
@@ -401,9 +393,7 @@
 
         <article class="an-card">
           <div>
-            <div class="section-kicker">WEEKLY ZOOMIE RHYTHM</div>
-            <h4>Favorite Day Out: ${escapeHtml(an.peak_weekday)}</h4>
-            <p class="an-sub">Weekend photo counts nearly double weekdays — certified weekend explorer.</p>
+            <h4>Top Day · ${escapeHtml(an.peak_weekday)}</h4>
           </div>
           <div>
             <div class="mini-bars" style="gap:7px;">
@@ -421,15 +411,13 @@
 
         <article class="an-card">
           <div>
-            <div class="section-kicker">CAMERA ROLL MILESTONES</div>
-            <h4>Snowy's High Scores</h4>
-            <p class="an-sub">Born Apr 25, 2024 · Auto-tallied from ${((c.photos || 0) + (c.videos || 0)).toLocaleString()} iCloud memories.</p>
+            <h4>Milestones</h4>
           </div>
           <div class="milestone-list">
-            <div class="milestone-item"><span>Birthday</span><strong>Apr 25, 2024 🎂</strong></div>
-            <div class="milestone-item"><span>Total days on camera</span><strong>${an.unique_days} days</strong></div>
-            <div class="milestone-item"><span>Longest daily streak</span><strong>${an.longest_streak_days} days straight</strong></div>
-            <div class="milestone-item"><span>Biggest shoot day</span><strong>${escapeHtml(an.biggest_day)} · ${an.biggest_day_count}</strong></div>
+            <div class="milestone-item"><span>Birthday</span><strong>Apr 25, 2024</strong></div>
+            <div class="milestone-item"><span>Camera days</span><strong>${an.unique_days} days</strong></div>
+            <div class="milestone-item"><span>Longest streak</span><strong>${an.longest_streak_days} days</strong></div>
+            <div class="milestone-item"><span>Biggest shoot</span><strong>${escapeHtml(an.biggest_day)} · ${an.biggest_day_count}</strong></div>
           </div>
         </article>
       `;
@@ -539,11 +527,10 @@
     };
     const pillLabels = {
       all: "All",
-      daily: "🏠 Home & Daily",
-      park: "Parks & Lawns",
+      daily: "Daily",
+      park: "Parks",
       travel: "Trips",
-      selfie: "With Selfies",
-      story: "With Notes",
+      selfie: "Selfies",
     };
     $$("#outing-filters .pill").forEach((btn) => {
       const f = btn.dataset.filter;
@@ -580,19 +567,13 @@
       .map((o) => {
         const catTag =
           o.category === "home"
-            ? `<span class="tag tag-home">🏠 Home</span>`
+            ? `<span class="tag tag-home">Home</span>`
             : o.category === "travel"
-            ? `<span class="tag tag-travel">✈ Trip</span>`
+            ? `<span class="tag tag-travel">Trip</span>`
             : o.category === "park"
-            ? `<span class="tag tag-park">🌿 Park</span>`
-            : `<span class="tag">🏙 City Walk</span>`;
-        const dailyTag = o.is_daily
-          ? o.source_mode === "today_new"
-            ? `<span class="tag tag-ball">🆕 Fresh Today</span>`
-            : `<span class="tag tag-travel">🕰 Time Machine</span>`
-          : "";
-        const selfieTag = o.has_selfie ? `<span class="tag">🤳 Selfie</span>` : "";
-        const ballTag = o.gigwi_broken ? `<span class="tag tag-ball">🎾 Toy Retired</span>` : "";
+            ? `<span class="tag tag-park">Park</span>`
+            : `<span class="tag">Walk</span>`;
+        const ballTag = o.gigwi_broken ? `<span class="tag tag-ball">Toy chewed</span>` : "";
         const moodTag = o.mood ? `<span class="tag">${escapeHtml(o.mood)}</span>` : "";
         const isHomeCard = o.category === "home";
         const gpsStr = !isHomeCard && o.lat && o.lon ? ` · ${o.lat.toFixed(3)}°N, ${o.lon.toFixed(3)}°E` : "";
@@ -623,25 +604,27 @@
             <div>
               <div class="outing-date">${escapeHtml(o.date)} · ${escapeHtml(o.time_range || "")}${escapeHtml(gpsStr)}</div>
               <h3 class="outing-place">${escapeHtml(placeTitle)}</h3>
-              <div class="outing-en">${escapeHtml(o.city || "Shanghai")} ${o.photo_count ? `· ${o.photo_count} photos` : "· Story note"}</div>
+              <div class="outing-en">${escapeHtml(o.city || "Shanghai")} ${o.photo_count ? `· ${o.photo_count} photos` : "· Story"}</div>
             </div>
             <div class="outing-tags">
-              ${catTag}${dailyTag}${selfieTag}${moodTag}${ballTag}
+              ${catTag}${moodTag}${ballTag}
             </div>
           </div>
 
           ${photosHtml}
           ${curationHtml}
 
-          <div class="story-box ${o.story ? "has-story" : ""}">
-            <div class="story-display">
-              <div class="${o.story ? "story-text" : "story-placeholder"}">
-                ${o.story ? escapeHtml(o.story) : "No note yet — jot down what funny thing Snowy did here!"}
-              </div>
-              <button class="btn btn-sm btn-ghost btn-edit-story" type="button" data-id="${escapeHtml(o.id)}">
-                ${o.story ? "Edit" : "✏️ Add Note"}
-              </button>
-            </div>
+          <div class="story-box ${o.story ? "has-story" : "empty-story"}">
+            ${
+              o.story
+                ? `<div class="story-display">
+                    <div class="story-text">${escapeHtml(o.story)}</div>
+                    <button class="btn btn-sm btn-ghost btn-edit-story" type="button" data-id="${escapeHtml(o.id)}">Edit</button>
+                  </div>`
+                : `<div class="story-display empty">
+                    <button class="btn-note-quiet btn-edit-story" type="button" data-id="${escapeHtml(o.id)}">+ Note</button>
+                  </div>`
+            }
 
             <div class="story-editor" data-editor-for="${escapeHtml(o.id)}">
               <textarea placeholder="What happened on this outing? New dog friends, silly ball chases, or a ring-stacking record...">${escapeHtml(o.story || "")}</textarea>
@@ -675,7 +658,7 @@
     const loadMoreBtn = $("#btn-load-more");
     if (filtered.length > visible.length) {
       loadMoreBtn.style.display = "inline-flex";
-      loadMoreBtn.textContent = `Load More Entries (${filtered.length - visible.length} more)`;
+      loadMoreBtn.textContent = `Load More (${filtered.length - visible.length})`;
     } else {
       loadMoreBtn.style.display = "none";
     }
@@ -833,7 +816,7 @@
       <text x="${projX(121.494).toFixed(1)}" y="${projY(31.206).toFixed(1)}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#527885" transform="rotate(-48 ${projX(121.494).toFixed(1)} ${projY(31.206).toFixed(1)})">HUANGPU RIVER</text>
       <text x="82" y="135" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="rgba(25,22,20,0.28)">PUXI · 浦西</text>
       <text x="468" y="305" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="rgba(25,22,20,0.28)">PUDONG · 浦东</text>
-      <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(25,22,20,0.48)">SHANGHAI · REAL GPS TURF (TAP ANY SPOT)</text>
+      <text x="16" y="24" font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(25,22,20,0.48)">SHANGHAI</text>
       ${spotNodes
         .map(
           (n) => `
@@ -869,10 +852,10 @@
     });
 
     $("#spot-chips").innerHTML = spots
-      .slice(0, 10)
+      .slice(0, 6)
       .map((s, idx) => {
         const active = state.selectedSpot && state.selectedSpot.zh === s.zh;
-        return `<button class="spot-chip ${active ? "active" : ""}" data-chip-idx="${idx}" type="button">${escapeHtml(displayPlace(s))} (${s.photo_count})</button>`;
+        return `<button class="spot-chip ${active ? "active" : ""}" data-chip-idx="${idx}" type="button">${escapeHtml(displayPlace(s))}</button>`;
       })
       .join("");
     $("#spot-chips").querySelectorAll(".spot-chip").forEach((btn) => {
@@ -894,7 +877,7 @@
       </div>
       ${
         sp.category !== "home"
-          ? `<button class="btn btn-sm" id="btn-filter-spot" type="button">View in Journal →</button>`
+          ? `<button class="btn btn-sm" id="btn-filter-spot" type="button">Journal →</button>`
           : ""
       }
     `;
@@ -919,7 +902,7 @@
       fav: all.filter((s) => s.fav).length,
       outdoor: all.filter(isOutdoorSelfie).length,
     };
-    const sLabels = { all: "All Picks", fav: "Favorites ★", outdoor: "Outdoors" };
+    const sLabels = { all: "All", fav: "Favorites", outdoor: "Outdoors" };
     $$("#selfie-filters .pill").forEach((btn) => {
       const k = btn.dataset.sfilter;
       if (sLabels[k]) {
@@ -1953,7 +1936,7 @@
     if (titleYr) titleYr.textContent = yrLabel;
     $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
     const modeBtn = $("#btn-wrapped-mode");
-    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "▤ Flat Sheet" : "📖 3D Zine";
+    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "Grid" : "Book";
     if (chaps) chaps.style.display = "none";
 
     cancelZineAnim();
@@ -2361,15 +2344,14 @@
       state.plCompareR = rIdx;
       const leftG = growth[lIdx];
       const rightG = growth[rIdx];
-      const speedLabel = state.plGrowSpeed <= 220 ? "2× Fast" : state.plGrowSpeed >= 600 ? "0.6× Slow" : "1× Normal";
+      const speedLabel = state.plGrowSpeed <= 220 ? "2×" : state.plGrowSpeed >= 600 ? "0.6×" : "1×";
 
       stage.innerHTML = `
         <div class="pl-grow-grid">
           <div class="pl-card">
             <div class="pl-card-head">
               <div>
-                <div class="z-kicker">FACE-ALIGNED PORTRAITS · ${growth.length} MONTHS</div>
-                <h3 class="pl-card-title">Puppy to Fluffball Time-Lapse</h3>
+                <h3 class="pl-card-title">Time-Lapse</h3>
               </div>
               <span class="pl-pill-mono">${growth[0].month} → ${growth[growth.length - 1].month}</span>
             </div>
@@ -2379,7 +2361,7 @@
               <span id="pl-grow-meta" class="pl-float-tag bot">${escapeHtml(curG.date)} · ${escapeHtml(curG.place)}</span>
             </div>
             <div class="pl-grow-controls">
-              <button id="btn-pl-grow-play" class="btn btn-primary btn-sm" type="button" aria-pressed="${String(state.plGrowPlaying)}">${state.plGrowPlaying ? "⏸ Pause" : "▶ Play 2.5 Years"}</button>
+              <button id="btn-pl-grow-play" class="btn btn-primary btn-sm" type="button" aria-pressed="${String(state.plGrowPlaying)}">${state.plGrowPlaying ? "⏸ Pause" : "▶ Play"}</button>
               <button id="btn-pl-grow-speed" class="btn btn-sm" type="button">${speedLabel}</button>
               <input id="pl-grow-range" class="pl-range" type="range" min="0" max="${growth.length - 1}" value="${gIdx}" aria-label="Scrub Snowy's growth timeline" />
             </div>
@@ -2399,8 +2381,7 @@
           <div class="pl-card">
             <div class="pl-card-head">
               <div>
-                <div class="z-kicker">DRAG THE CURTAIN TO COMPARE</div>
-                <h3 class="pl-card-title">Baby vs. Now Wipe</h3>
+                <h3 class="pl-card-title">Then &amp; Now</h3>
               </div>
             </div>
             <div class="pl-cmp-selects">
@@ -2446,10 +2427,9 @@
           <div class="pl-card pl-gacha-left">
             <div class="pl-card-head">
               <div>
-                <div class="z-kicker">24 REAL CANDID CAPSULES</div>
-                <h3 class="pl-card-title">Snowy Fortune Dispenser</h3>
+                <h3 class="pl-card-title">Fortune Dispenser</h3>
               </div>
-              <span id="pl-gacha-count" class="pl-pill-mono">Collected ${unlockedSet.size} / ${gacha.length}</span>
+              <span id="pl-gacha-count" class="pl-pill-mono">${unlockedSet.size} / ${gacha.length}</span>
             </div>
             <div id="pl-gacha-machine" class="pl-gacha-machine ${state.plGachaSpinning ? "shaking" : ""}">
               <div class="pl-dome">
@@ -2460,10 +2440,9 @@
                 <span class="pl-cap c5"></span>
                 <span class="pl-cap c6"></span>
               </div>
-              <button id="btn-pl-pull" class="btn btn-tangerine" type="button" ${state.plGachaSpinning ? "disabled" : ""}>🎰 Pull Today's Snowy</button>
+              <button id="btn-pl-pull" class="btn btn-tangerine" type="button" ${state.plGachaSpinning ? "disabled" : ""}>Pull Capsule</button>
             </div>
             <div>
-              <div style="font-family:var(--font-mono); font-size:10.5px; font-weight:700; color:var(--ink-muted); margin-bottom:7px;">COLLECTED ALBUM (${unlockedSet.size}/${gacha.length})</div>
               <div class="pl-album-grid">
                 ${gacha
                   .map((c) => {
@@ -2483,7 +2462,7 @@
 
           <div class="pl-fortune-card ${rarityLower}">
             <div class="pl-fortune-top">
-              <span class="pl-rarity-badge ${rarityLower}">${card.rarity === "SSR" ? "✦ SSR" : card.rarity === "SR" ? "★ SR" : "● R"} · ${escapeHtml(card.id.toUpperCase())}</span>
+              <span class="pl-rarity-badge ${rarityLower}">${card.rarity === "SSR" ? "✦ SSR" : card.rarity === "SR" ? "★ SR" : "● R"}</span>
               <span class="pl-pill-mono">VIBE ${card.vibe_pct}%</span>
             </div>
             <div class="pl-fortune-img-wrap" data-lightbox="${escapeHtml(assetUrl(card.src))}" data-caption="${escapeHtml(card.title + " · " + card.date + " (" + card.age_label + ") · " + card.place)}">
@@ -2495,8 +2474,8 @@
               <p class="pl-fortune-mood">${escapeHtml(card.mood)}</p>
               <div class="pl-fortune-quote">“${escapeHtml(card.fortune)}”</div>
               <div class="pl-fortune-foot">
-                <span class="pl-lucky-pill">🎁 Lucky Item: <strong>${escapeHtml(card.lucky_item)}</strong></span>
-                <button id="btn-pl-save-fortune" class="btn btn-primary btn-sm" type="button">⬇ Save Fortune PNG</button>
+                <span class="pl-lucky-pill">Lucky: <strong>${escapeHtml(card.lucky_item)}</strong></span>
+                <button id="btn-pl-save-fortune" class="btn btn-primary btn-sm" type="button">Save PNG</button>
               </div>
             </div>
           </div>
@@ -2519,17 +2498,15 @@
       const rank = state.plGameScore >= maxPts * 0.85 ? "🏆 Certified Snowy Mom/Dad!" : state.plGameScore >= maxPts * 0.55 ? "🐾 Sharp-Eyed Buddy!" : "👀 Cozy Casual Viewer!";
       rightPanelHtml = `
         <div class="pl-game-done">
-          <div class="z-kicker">5-ROUND COMPLETE</div>
           <h3 style="margin:6px 0; font-family:var(--font-display); font-size:32px;">${state.plGameScore} / ${maxPts} pts</h3>
           <p style="font-size:15px; font-weight:700; color:#b43e0d; margin:0 0 14px;">${rank}</p>
-          <button id="btn-pl-game-restart" class="btn btn-primary" type="button">Play Fresh 5-Round Set ↻</button>
+          <button id="btn-pl-game-restart" class="btn btn-primary" type="button">Play Again ↻</button>
         </div>`;
     } else if (isBreed) {
       const answered = state.plGameAnswered;
       rightPanelHtml = `
         <div>
-          <div class="z-kicker">APPLE VISION AI MISCLASSIFICATION</div>
-          <h3 class="pl-card-title" style="margin:4px 0 8px;">What breed did Apple Photos think Snowy was here?</h3>
+          <h3 class="pl-card-title" style="margin:4px 0 8px;">What breed did Apple Photos guess?</h3>
           <div class="pl-breed-opts">
             ${(curQ.options || [])
               .map((opt) => {
@@ -2546,11 +2523,11 @@
           ${
             answered
               ? `<div class="pl-reveal-box">
-                  <strong>${state.plGamePickedBreed === curQ.ai_breed ? "✅ Nailed it! (+100 pts)" : `🐾 Actually tagged: ${escapeHtml(curQ.ai_breed)}`}</strong>
-                  <p>${escapeHtml(curQ.quip)} · Captured ${escapeHtml(curQ.date)} (${escapeHtml(curQ.place)})</p>
-                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "See Final Score →" : "Next Photo →"}</button>
+                  <strong>${state.plGamePickedBreed === curQ.ai_breed ? "✅ Nailed it! (+100 pts)" : `Tagged: ${escapeHtml(curQ.ai_breed)}`}</strong>
+                  <p>${escapeHtml(curQ.quip)} · ${escapeHtml(curQ.date)} (${escapeHtml(curQ.place)})</p>
+                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "Finish →" : "Next →"}</button>
                 </div>`
-              : `<p style="font-size:12.5px; color:var(--ink-muted); margin-top:10px;">Every tag comes directly from macOS Photos' real Vision index (not guessed!).</p>`
+              : ``
           }
         </div>`;
     } else {
@@ -2559,21 +2536,20 @@
       const ptsEarned = diff <= 1 ? 100 : diff <= 3 ? 75 : diff <= 6 ? 45 : 15;
       rightPanelHtml = `
         <div>
-          <div class="z-kicker">BORN APR 25, 2024 · GUESS THE TIMELINE</div>
-          <h3 class="pl-card-title" style="margin:4px 0 10px;">How old was Snowy in this photo?</h3>
+          <h3 class="pl-card-title" style="margin:4px 0 10px;">How old was Snowy here?</h3>
           <div class="pl-age-readout">${formatAgeMonths(state.plGameGuessAge)} <span style="opacity:0.6; font-size:13px;">(${state.plGameGuessAge} months)</span></div>
           <input id="pl-age-guess" class="pl-range" type="range" min="3" max="32" value="${state.plGameGuessAge}" ${answered ? "disabled" : ""} aria-label="Guess Snowy's age in months" />
           <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); margin:4px 0 14px;">
-            <span>3 mo (Tiny Bean)</span><span>1.5 yr</span><span>2y 8m (Now)</span>
+            <span>3 mo</span><span>1.5 yr</span><span>2y 8m</span>
           </div>
           ${
             answered
               ? `<div class="pl-reveal-box">
-                  <strong>${diff <= 1 ? `🎯 Spot on! Off by ${diff} mo (+${ptsEarned} pts)` : `📅 Actual age: ${escapeHtml(curQ.age_label)} (off by ${diff} mo · +${ptsEarned} pts)`}</strong>
-                  <p>Taken ${escapeHtml(curQ.date)} · ${escapeHtml(curQ.place)}</p>
-                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "See Final Score →" : "Next Photo →"}</button>
+                  <strong>${diff <= 1 ? `🎯 Spot on! Off by ${diff} mo (+${ptsEarned} pts)` : `Actual: ${escapeHtml(curQ.age_label)} (off by ${diff} mo · +${ptsEarned} pts)`}</strong>
+                  <p>${escapeHtml(curQ.date)} · ${escapeHtml(curQ.place)}</p>
+                  <button id="btn-pl-game-next" class="btn btn-primary btn-sm" type="button">${state.plGameRound + 1 >= deck.length ? "Finish →" : "Next →"}</button>
                 </div>`
-              : `<button id="btn-pl-lock-age" class="btn btn-primary" type="button">Lock In Guess ✓</button>`
+              : `<button id="btn-pl-lock-age" class="btn btn-primary" type="button">Guess</button>`
           }
         </div>`;
     }
@@ -2582,19 +2558,17 @@
       <div class="pl-card">
         <div class="pl-game-bar">
           <div class="filter-pills">
-            <button id="btn-pl-mode-age" class="pill ${!isBreed ? "active" : ""}" type="button">🎂 Guess Snowy's Age</button>
-            <button id="btn-pl-mode-breed" class="pill ${isBreed ? "active" : ""}" type="button">🤖 AI Breed Mix-Up</button>
+            <button id="btn-pl-mode-age" class="pill ${!isBreed ? "active" : ""}" type="button">Age</button>
+            <button id="btn-pl-mode-breed" class="pill ${isBreed ? "active" : ""}" type="button">AI Breed</button>
           </div>
           <div class="pl-game-stats">
-            <span class="pl-pill-mono">Round ${Math.min(state.plGameRound + 1, deck.length)} / ${deck.length}</span>
-            <span class="pl-pill-mono" id="pl-game-score">Score ${state.plGameScore}</span>
-            <span class="pl-pill-mono">Streak 🔥 ${state.plGameStreak}</span>
+            <span class="pl-pill-mono" id="pl-game-score">Round ${Math.min(state.plGameRound + 1, deck.length)}/${deck.length} · ${state.plGameScore} pts</span>
           </div>
         </div>
         <div class="pl-game-grid">
           <div class="pl-mystery-frame">
             ${curQ.src ? `<img src="${escapeHtml(assetUrl(curQ.src))}" style="object-position:${escapeHtml(curQ.pos || "50% 45%")};" alt="Mystery Snowy snap" />` : ""}
-            ${!state.plGameAnswered && !isFinished ? `<span class="pl-float-tag top">CLASSIFIED · NO SPOILERS</span>` : curQ.date ? `<span class="pl-float-tag top">${escapeHtml(curQ.date)} · ${escapeHtml(curQ.age_label)}</span>` : ""}
+            ${!state.plGameAnswered && !isFinished ? `<span class="pl-float-tag top">?</span>` : curQ.date ? `<span class="pl-float-tag top">${escapeHtml(curQ.date)} · ${escapeHtml(curQ.age_label)}</span>` : ""}
           </div>
           <div class="pl-game-side">${rightPanelHtml}</div>
         </div>
@@ -2628,8 +2602,10 @@
             : info.hp < 35
             ? "#d64536"
             : "linear-gradient(90deg, var(--gigwi-purple), var(--gigwi-lime-deep))";
-        $("#arena-rallies").textContent = info.rallies;
-        $("#arena-air-catches").textContent = info.airCatches;
+        const ralliesEl = $("#arena-rallies");
+        if (ralliesEl) ralliesEl.textContent = info.rallies;
+        const airEl = $("#arena-air-catches");
+        if (airEl) airEl.textContent = info.airCatches;
         const neckEl = $("#neck-ring-count");
         if (neckEl) neckEl.textContent = info.neckRingCount ?? 0;
       },
@@ -2654,14 +2630,7 @@
       $("#ring-subbar").style.display = toy === "ring" ? "flex" : "none";
       const handBar = $("#hand-subbar");
       if (handBar) handBar.style.display = toy === "hand" ? "flex" : "none";
-      $("#btn-quick-throw").textContent =
-        toy === "hand"
-          ? "💕 Squish & Pet (Space)"
-          : toy === "ring"
-          ? "Toss Rings (Space) →"
-          : toy === "frisbee"
-          ? "Toss Frisbee (Space) →"
-          : "Toss Ball (Space) →";
+      $("#btn-quick-throw").textContent = toy === "hand" ? "Squish" : "Toss";
       const newBtn = $("#btn-new-ball");
       if (newBtn) newBtn.style.display = toy === "hand" ? "none" : "inline-flex";
     };
@@ -2700,11 +2669,11 @@
       if (!pill) return;
       state.arena.setMood(pill.dataset.mood);
     });
-    $("#btn-quick-throw").addEventListener("click", () => state.arena.quickThrow());
-    $("#btn-new-ball").addEventListener("click", () => state.arena.spawnFreshToy());
-    $("#btn-sound-toggle").addEventListener("click", (e) => {
+    $("#btn-quick-throw")?.addEventListener("click", () => state.arena.quickThrow());
+    $("#btn-new-ball")?.addEventListener("click", () => state.arena.spawnFreshToy());
+    $("#btn-sound-toggle")?.addEventListener("click", (e) => {
       const on = state.arena.toggleSound();
-      e.currentTarget.textContent = on ? "Sound: On" : "Sound: Off";
+      e.currentTarget.textContent = on ? "🔊" : "🔇";
       e.currentTarget.setAttribute("aria-pressed", String(on));
     });
   }
@@ -2904,8 +2873,8 @@
       $("#story-modal").classList.add("open");
       $("#ms-place").focus();
     };
-    $("#btn-open-story").addEventListener("click", openStoryModal);
-    $("#btn-open-story-2").addEventListener("click", openStoryModal);
+    $("#btn-open-story")?.addEventListener("click", openStoryModal);
+    $("#btn-open-story-2")?.addEventListener("click", openStoryModal);
     $("#btn-close-story").addEventListener("click", () => $("#story-modal").classList.remove("open"));
     $("#story-modal").addEventListener("click", (e) => {
       if (e.target.id === "story-modal") $("#story-modal").classList.remove("open");
@@ -3061,7 +3030,7 @@
         stopGrowPlayback();
         state.plGrowSpeed = state.plGrowSpeed === 380 ? 200 : state.plGrowSpeed === 200 ? 640 : 380;
         const speedBtn = $("#btn-pl-grow-speed");
-        if (speedBtn) speedBtn.textContent = state.plGrowSpeed <= 220 ? "2× Fast" : state.plGrowSpeed >= 600 ? "0.6× Slow" : "1× Normal";
+        if (speedBtn) speedBtn.textContent = state.plGrowSpeed <= 220 ? "2×" : state.plGrowSpeed >= 600 ? "0.6×" : "1×";
         if (wasPlaying) {
           state.plGrowPlaying = true;
           const pBtn = $("#btn-pl-grow-play");
@@ -3166,7 +3135,7 @@
     $("#btn-wrapped-vibe")?.addEventListener("click", (e) => {
       state.wrappedVibeOn = !state.wrappedVibeOn;
       const btn = e.currentTarget;
-      btn.textContent = state.wrappedVibeOn ? "🎵 Sound: On" : "🎵 Sound: Off";
+      btn.textContent = state.wrappedVibeOn ? "🔊" : "🔇";
       btn.setAttribute("aria-pressed", String(state.wrappedVibeOn));
       if (state.wrappedVibeOn) playWrappedChime("flip");
     });
@@ -3368,21 +3337,21 @@
       });
     }
 
-    $("#btn-sync").addEventListener("click", async (e) => {
+    $("#btn-sync")?.addEventListener("click", async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
       const prev = btn.textContent;
-      btn.textContent = "Syncing...";
+      btn.textContent = "…";
       try {
         const res = await apiJson("/api/sync", { method: "POST" });
         state.data = res.data;
         renderAll();
-        showToast(`iCloud synced in ${res.summary.elapsed_sec}s (${res.summary.total_outings_detected} outings)`);
+        showToast(`Synced in ${res.summary.elapsed_sec}s`);
       } catch (err) {
         showToast("Sync failed: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = prev;
+        btn.textContent = prev || "↻";
       }
     });
   }

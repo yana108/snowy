@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=19" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <header class="topbar">
@@ -24,23 +24,22 @@
         <span class="brand-mark" aria-hidden="true"><img src="./media/sprites/avatar_logo.png?v=1" alt="" /></span>
         <span class="brand-text">
           <strong>SNOWY</strong>
-          <span>BORN APR 25, 2024 · SF → LA ↔ SHANGHAI</span>
+          <span>SF → LA ↔ SHANGHAI</span>
         </span>
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#arena">Play Yard</a>
-        <a href="#archive">Stats</a>
+        <a href="#arena">Play</a>
         <a href="#outings">Journal</a>
         <a href="#territory">Map</a>
         <a href="#selfies">Selfies</a>
-        <a href="#photolab">Photo Lab</a>
-        <a href="#wrapped" class="nav-wrapped-link">✨ 2026 Wrapped</a>
+        <a href="#photolab">Lab</a>
+        <a href="#wrapped" class="nav-wrapped-link">Wrapped</a>
       </nav>
 
       <div class="nav-actions">
-        <button id="btn-open-story" class="btn btn-primary btn-sm" type="button">+ Add Story</button>
-        <button id="btn-sync" class="btn btn-sm" type="button" title="Sync latest Snowy photos from Mac iCloud">Sync iCloud</button>
+        <button id="btn-open-story" class="btn btn-primary btn-sm" type="button">+ Story</button>
+        <button id="btn-sync" class="btn btn-sm btn-icon" type="button" aria-label="Sync iCloud" title="Sync latest Snowy photos from Mac iCloud">↻</button>
       </div>
     </div>
   </header>
@@ -59,7 +58,7 @@
             <div class="hero-copy">
               <div class="eyebrow">
                 <span class="eyebrow-dot"></span>
-                <span>AUSTRALIAN LABRADOODLE ♂ · BORN APR 25, 2024 (<span id="snowy-age-label">2Y 7M</span>)</span>
+                <span>AUSTRALIAN LABRADOODLE · APR 25, 2024 · <span id="snowy-age-label">2Y 7M</span></span>
               </div>
 
               <h1 class="rameerez-title">
@@ -68,33 +67,30 @@
               </h1>
 
               <div class="rameerez-prose">
-                <p>Born in San Francisco, picked up in Los Angeles, now splitting life between <strong>Shanghai &amp; LA</strong>.</p>
-                <p>My rules are simple: <strong>the ball always comes first.</strong> No ball? Fine, I'll settle for a <strong>frisbee</strong>. Indoors, toss me <strong>plastic rings</strong> — I'll catch 'em, stack 'em on my neck, and still grab the next one.</p>
+                <p>SF → LA ↔ Shanghai. Ball always comes first — move around or toss it.</p>
               </div>
 
               <div class="toy-controls-wrap">
                 <div id="toy-switcher" class="toy-switcher" role="tablist" aria-label="Choose Snowy's toy or pet him">
-                  <button class="toy-tab active" data-toy="ball" type="button" role="tab" aria-selected="true">🎾 Ball · #1 always</button>
-                  <button class="toy-tab" data-toy="frisbee" type="button" role="tab" aria-selected="false">🥏 Frisbee · backup</button>
-                  <button class="toy-tab" data-toy="ring" type="button" role="tab" aria-selected="false">⭕ Rings · indoor pro</button>
-                  <button class="toy-tab" data-toy="hand" type="button" role="tab" aria-selected="false">✋ Pet &amp; Squish</button>
+                  <button class="toy-tab active" data-toy="ball" type="button" role="tab" aria-selected="true">🎾 Ball</button>
+                  <button class="toy-tab" data-toy="frisbee" type="button" role="tab" aria-selected="false">🥏 Frisbee</button>
+                  <button class="toy-tab" data-toy="ring" type="button" role="tab" aria-selected="false">⭕ Rings</button>
+                  <button class="toy-tab" data-toy="hand" type="button" role="tab" aria-selected="false">✋ Pet</button>
                 </div>
 
                 <!-- Pet & Squish hand subbar -->
                 <div id="hand-subbar" class="toy-subbar" style="display: none;">
-                  <span class="subbar-hint">🤏 Grab &amp; pull his cheeks or ears to stretch · ✋ Rub his fluffy head for pure bliss!</span>
+                  <span class="subbar-hint">Pull cheeks · rub head</span>
                 </div>
 
                 <!-- Frisbee priority gag bar -->
                 <div id="frisbee-subbar" class="toy-subbar" style="display: none;">
-                  <span class="subbar-hint">No ball around... guess this'll do.</span>
-                  <button id="btn-reveal-ball" class="btn btn-sm btn-tangerine" type="button">🎾 Wait, I have a ball!</button>
+                  <button id="btn-reveal-ball" class="btn btn-sm btn-tangerine" type="button">🎾 Pull out a ball</button>
                 </div>
 
                 <!-- Ring color & multi-throw count bar -->
                 <div id="ring-subbar" class="toy-subbar" style="display: none;">
                   <div class="subbar-group">
-                    <span class="subbar-label">COLOR</span>
                     <div id="ring-color-dots" class="ring-dots">
                       <button class="ring-dot active mix" data-rcolor="ring-mix" title="Rainbow Mix" type="button"></button>
                       <button class="ring-dot" style="background:#F03E3E" data-rcolor="ring-red" title="Red" type="button"></button>
@@ -105,7 +101,6 @@
                     </div>
                   </div>
                   <div class="subbar-group">
-                    <span class="subbar-label">TOSS</span>
                     <div id="ring-count-btns" class="ring-count-btns">
                       <button class="rc-btn active" data-rcount="1" type="button">1</button>
                       <button class="rc-btn" data-rcount="2" type="button">2</button>
@@ -114,14 +109,13 @@
                       <button class="rc-btn" data-rcount="5" type="button">5</button>
                     </div>
                   </div>
-                  <button id="btn-shake-rings" class="btn btn-sm btn-ghost" type="button">Shake neck (<b id="neck-ring-count">0</b>)</button>
+                  <button id="btn-shake-rings" class="btn btn-sm btn-ghost" type="button">Clear (<b id="neck-ring-count">0</b>)</button>
                 </div>
               </div>
 
               <div class="hero-actions">
-                <button id="btn-quick-throw" class="btn btn-tangerine" type="button">Toss Ball (Space) →</button>
-                <button id="btn-new-ball" class="btn" type="button">Fresh Toy</button>
-                <button id="btn-sound-toggle" class="btn" type="button" aria-pressed="false">Sound: Off</button>
+                <button id="btn-quick-throw" class="btn btn-tangerine" type="button">Toss</button>
+                <button id="btn-sound-toggle" class="btn btn-icon" type="button" aria-pressed="false" aria-label="Toggle sound" title="Toggle sound">🔇</button>
               </div>
             </div>
 
@@ -133,24 +127,23 @@
 
           <!-- Real iCloud album Snowy expression switcher tucked cleanly below the orange portrait -->
           <div class="mood-bar-wrap" aria-label="Switch Snowy's real expressions">
-            <span class="mood-bar-label">SNOWY MOODS</span>
             <div id="mood-pills" class="mood-pills">
-              <button class="mood-pill active" data-mood="gaze" type="button">👀 Gaze</button>
-              <button class="mood-pill" data-mood="wink" type="button">😉 Wink</button>
-              <button class="mood-pill" data-mood="laugh" type="button">😜 Laugh</button>
-              <button class="mood-pill" data-mood="tilt" type="button">🤨 Tilt</button>
-              <button class="mood-pill" data-mood="sideeye" type="button">😒 Side-Eye</button>
-              <button class="mood-pill" data-mood="bedhead" type="button">⚡ Bedhead</button>
-              <button class="mood-pill" data-mood="sleepy" type="button">😴 Sleepy</button>
-              <button class="mood-pill" data-mood="puppy" type="button">🥺 Puppy</button>
-              <button class="mood-pill" data-mood="ski" type="button">😎 Ski</button>
+              <button class="mood-pill active" data-mood="gaze" type="button">Gaze</button>
+              <button class="mood-pill" data-mood="wink" type="button">Wink</button>
+              <button class="mood-pill" data-mood="laugh" type="button">Laugh</button>
+              <button class="mood-pill" data-mood="tilt" type="button">Tilt</button>
+              <button class="mood-pill" data-mood="sideeye" type="button">Side-Eye</button>
+              <button class="mood-pill" data-mood="bedhead" type="button">Bedhead</button>
+              <button class="mood-pill" data-mood="sleepy" type="button">Sleepy</button>
+              <button class="mood-pill" data-mood="puppy" type="button">Puppy</button>
+              <button class="mood-pill" data-mood="ski" type="button">Ski</button>
             </div>
           </div>
 
           <div class="hero-hud-bar">
             <div class="arena-state-pill" aria-live="polite">
               <span id="arena-state-dot" class="state-dot"></span>
-              <span id="arena-state-text">👀 Eyes locked on the ball · flick to toss, or squish Snowy's cheeks!</span>
+              <span id="arena-state-text">Eyes on the ball</span>
             </div>
 
             <div class="hero-hud-right">
@@ -159,9 +152,7 @@
                 <div class="hp-bar"><div id="ball-hp-fill" class="hp-fill"></div></div>
                 <span id="ball-hp-text">100%</span>
               </div>
-              <a href="#wrapped" class="wrapped-hud-pill">✨ 2026 Wrapped · <b id="hero-wrapped-share">25.8%</b></a>
-              <span class="hud-mini-stat">Rallies <strong id="arena-rallies">0</strong> · Air <strong id="arena-air-catches">0</strong></span>
-              <span id="sync-status-label" class="hud-mini-stat">Synced</span>
+              <span class="hud-mini-stat">Rallies <strong id="arena-rallies">0</strong></span>
             </div>
           </div>
         </div>
@@ -173,9 +164,7 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">LIVE ICLOUD DATA · APRIL 25, 2024 – PRESENT</div>
-            <h2 class="section-title">Snowy by the Numbers</h2>
-            <p class="section-desc">Pulled read-only straight from iCloud Photos: every outing, GPS hangout, human-dog selfie, and peak golden-hour zoomie window.</p>
+            <h2 class="section-title">By the Numbers</h2>
           </div>
         </div>
 
@@ -185,9 +174,7 @@
           <div id="highlights-strip" class="highlights-strip"></div>
           <div class="rhythm-box">
             <div>
-              <div class="section-kicker">MONTHLY CAMERA ROLL</div>
-              <h3 style="margin: 2px 0 4px; font-size: 19px;">Photo Streak by Month</h3>
-              <p style="margin: 0; font-size: 13px; color: var(--ink-muted);">Every bar is a real month of Snowy living his best fluffy life.</p>
+              <h3 style="margin: 0 0 6px; font-size: 18px;">Monthly Photos</h3>
             </div>
             <div>
               <div id="rhythm-bars" class="rhythm-bars"></div>
@@ -206,13 +193,10 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">OUTINGS · DAILY PICKS · LITTLE STORIES</div>
-            <h2 class="section-title">Snowy's Journal</h2>
-            <p class="section-desc">Outings, cozy home days, and nightly iCloud picks — all in one timeline. Tap any photo to browse the full set, or jot down a quick note.</p>
+            <h2 class="section-title">Journal</h2>
           </div>
           <div class="section-head-actions">
-            <button id="btn-run-curate" class="btn btn-sm" type="button">✨ Curate One More Day</button>
-            <button id="btn-open-story-2" class="btn btn-ink btn-sm" type="button">+ Log a New Story</button>
+            <button id="btn-run-curate" class="btn btn-sm" type="button">Curate +1</button>
           </div>
         </div>
 
@@ -221,13 +205,12 @@
         <div class="toolbar">
           <div id="outing-filters" class="filter-pills">
             <button class="pill active" data-filter="all" type="button">All</button>
-            <button class="pill" data-filter="daily" type="button">🏠 Home &amp; Daily</button>
-            <button class="pill" data-filter="park" type="button">Parks &amp; Lawns</button>
+            <button class="pill" data-filter="daily" type="button">Daily</button>
+            <button class="pill" data-filter="park" type="button">Parks</button>
             <button class="pill" data-filter="travel" type="button">Trips</button>
-            <button class="pill" data-filter="selfie" type="button">With Selfies</button>
-            <button class="pill" data-filter="story" type="button">With Notes</button>
+            <button class="pill" data-filter="selfie" type="button">Selfies</button>
           </div>
-          <input id="outing-search" class="search-input" type="search" placeholder="Search places, dates, or stories..." />
+          <input id="outing-search" class="search-input" type="search" placeholder="Search…" />
         </div>
 
         <div id="outing-active-filter" class="active-filter-bar" style="display: none;"></div>
@@ -243,23 +226,19 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">SF → LA ↔ SHANGHAI · GPS TERRITORY ATLAS</div>
-            <h2 class="section-title">Passport Stamps &amp; Turf Map</h2>
-            <p class="section-desc">Left: Snowy's journey from San Francisco to LA, Shanghai, Suzhou, and Bangkok. Right: Shanghai GPS spots — tap any bubble to peek inside.</p>
+            <h2 class="section-title">Places</h2>
           </div>
         </div>
 
         <div class="map-grid">
           <div class="map-panel">
-            <h3>Transpacific Passport</h3>
-            <p class="map-panel-sub">San Francisco → Los Angeles → Shanghai → Suzhou → Bangkok</p>
+            <h3>Passport</h3>
             <svg id="route-svg" viewBox="0 0 520 155" style="width:100%; height:auto; border-radius:12px; border:1px solid var(--line); background:#f1ece0;"></svg>
             <div id="route-list" class="route-list"></div>
           </div>
 
           <div class="map-panel">
-            <h3>Shanghai Turf Radar</h3>
-            <p class="map-panel-sub">Bubble size = real photo count. Tap any spot for visit days &amp; snapshots.</p>
+            <h3>Shanghai Map</h3>
             <div class="sh-map-wrap">
               <svg id="shanghai-map-svg" viewBox="0 0 600 360" role="img" aria-label="Snowy's Shanghai GPS territory map"></svg>
             </div>
@@ -275,13 +254,11 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">HUMAN × DOG CO-STAR ARCHIVE</div>
-            <h2 class="section-title">Yana &amp; Snowy Selfie Vault</h2>
-            <p class="section-desc">Curated seasonal highlights pulled from 800+ real Yana &amp; Snowy co-appearance snaps across parks, walks, and cozy days.</p>
+            <h2 class="section-title">Yana &amp; Snowy</h2>
           </div>
           <div id="selfie-filters" class="filter-pills">
-            <button class="pill active" data-sfilter="all" type="button">All Picks</button>
-            <button class="pill" data-sfilter="fav" type="button">Favorites ★</button>
+            <button class="pill active" data-sfilter="all" type="button">All</button>
+            <button class="pill" data-sfilter="fav" type="button">Favorites</button>
             <button class="pill" data-sfilter="outdoor" type="button">Outdoors</button>
           </div>
         </div>
@@ -295,14 +272,12 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">INTERACTIVE PHOTO LAB · REAL ICLOUD ARCHIVE</div>
-            <h2 class="section-title">Snowy Photo Lab</h2>
-            <p class="section-desc">Watch Snowy grow from a 3-month puppy to today, pull a daily fortune capsule, or test your Snowy instincts.</p>
+            <h2 class="section-title">Photo Lab</h2>
           </div>
           <div id="photolab-tabs" class="filter-pills" role="tablist" aria-label="Photo Lab Modes">
-            <button class="pill active" data-pltab="grow" type="button">🎞️ Grow-Up Time-Lapse</button>
-            <button class="pill" data-pltab="gacha" type="button">🎰 Fortune Gacha</button>
-            <button class="pill" data-pltab="detective" type="button">🕵️ Photo Detective</button>
+            <button class="pill active" data-pltab="grow" type="button">Grow-Up</button>
+            <button class="pill" data-pltab="gacha" type="button">Fortune</button>
+            <button class="pill" data-pltab="detective" type="button">Detective</button>
           </div>
         </div>
 
@@ -315,18 +290,16 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <div class="section-kicker">ANNUAL ICLOUD REPORT · READ-ONLY CAMERA ROLL DATA</div>
-            <h2 class="section-title">Snowy <span id="wrapped-title-year">2026</span> Wrapped</h2>
-            <p class="section-desc">Built straight from real EXIF lenses, video runtimes, GPS turf, and photo tags — drag the slider or click pages to flip through Snowy's 3D print zine.</p>
+            <h2 class="section-title"><span id="wrapped-title-year">2026</span> Wrapped</h2>
           </div>
           <div class="wrapped-controls">
             <div id="wrapped-year-tabs" class="filter-pills" role="tablist" aria-label="Select Wrapped Period">
-              <button class="pill active" data-wyear="2026" type="button">2026 Wrapped</button>
+              <button class="pill active" data-wyear="2026" type="button">2026</button>
               <button class="pill" data-wyear="2025" type="button">2025</button>
-              <button class="pill" data-wyear="all" type="button">All-Time</button>
+              <button class="pill" data-wyear="all" type="button">All</button>
             </div>
-            <button id="btn-wrapped-vibe" class="btn btn-sm" type="button" aria-pressed="false">🎵 Sound: Off</button>
-            <button id="btn-wrapped-mode" class="btn btn-sm" type="button">▤ Flat Sheet</button>
+            <button id="btn-wrapped-vibe" class="btn btn-sm btn-icon" type="button" aria-pressed="false" aria-label="Toggle wrapped sound" title="Toggle wrapped sound">🔇</button>
+            <button id="btn-wrapped-mode" class="btn btn-sm" type="button">Grid</button>
           </div>
         </div>
 
@@ -337,8 +310,7 @@
   </main>
 
   <footer class="container footer">
-    <div>SNOWY ♂ · Born Apr 25, 2024 · Australian Labradoodle · SF → LA ↔ Shanghai</div>
-    <div>Read-only iCloud Photos sync · Zero originals modified</div>
+    <div>Snowy · Born Apr 25, 2024 · SF → LA ↔ Shanghai</div>
   </footer>
 
   <!-- Manual Story Modal -->
@@ -389,16 +361,16 @@
       <div class="lightbox-bar">
         <span id="lightbox-counter" class="lightbox-counter">1 / 1</span>
         <div id="lightbox-caption" class="lightbox-caption"></div>
-        <button id="lightbox-close" class="btn btn-sm" type="button">Close (Esc)</button>
+        <button id="lightbox-close" class="btn btn-sm btn-icon" type="button" aria-label="Close lightbox">×</button>
       </div>
     </div>
     <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo (Right Arrow)">›</button>
   </div>
 
-  <button id="btn-back-top" class="back-top-btn" type="button" aria-label="Back to top" title="Back to top">↑ Top</button>
+  <button id="btn-back-top" class="back-top-btn" type="button" aria-label="Back to top" title="Back to top">↑</button>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./gigwi-arena.js?v=19"></script>
-  <script src="./app.js?v=19"></script>
+  <script src="./gigwi-arena.js?v=20"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>
