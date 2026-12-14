@@ -303,6 +303,111 @@ a {
   transition: opacity 0.16s ease;
 }
 
+.rameerez-card.is-ring-game .rameerez-body,
+.rameerez-card.is-ring-game .mood-bar-wrap {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (max-width: 900px) {
+  .rameerez-card.is-ring-game .rameerez-body {
+    min-height: clamp(460px, 68vh, 560px);
+    padding: 0;
+  }
+  .rameerez-card.is-ring-game .hero-portrait-spacer {
+    display: none;
+    min-height: 0;
+  }
+}
+
+.ring-game-hud {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.ring-game-hud button {
+  pointer-events: auto;
+}
+
+.ring-hud-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rg-combo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f06423;
+  color: #fffdf8;
+  border: 1.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.ring-gameover-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%);
+  z-index: 10;
+  width: min(320px, calc(100% - 36px));
+  padding: 24px 22px;
+  border-radius: 20px;
+  border: 2px solid var(--ink);
+  background: rgba(255, 253, 248, 0.96);
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: center;
+}
+
+.rg-over-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gigwi-lime);
+  border: 1.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.rg-over-score {
+  margin: 4px 0 4px;
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.05;
+}
+
+.rg-over-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-bottom: 16px;
+}
+
+.rg-over-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
 .pin-dot {
   position: absolute;
   width: 14px;

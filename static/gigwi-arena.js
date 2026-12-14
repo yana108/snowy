@@ -60,6 +60,22 @@
     "ring-pink": { id: "ring-pink", label: "Pink Ring", fill: "#F06595", dark: "#B52E5D", light: "#FFBDD4" },
   };
   const RING_ORDER = ["ring-red", "ring-yellow", "ring-blue", "ring-green", "ring-pink"];
+  const RING_GOLD_STYLE = { id: "ring-gold", label: "Gold Ring", fill: "#F5B700", dark: "#A67300", light: "#FFF6B8" };
+  const RING_BEST_KEY = "snowy_ring_best_v1";
+
+  function loadRingBest() {
+    try {
+      return Math.max(0, Number(localStorage.getItem(RING_BEST_KEY) || "0") || 0);
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveRingBest(val) {
+    try {
+      localStorage.setItem(RING_BEST_KEY, String(Math.max(0, Math.round(val))));
+    } catch {}
+  }
 
   class ToyAudio {
     constructor() {
@@ -156,6 +172,40 @@
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.19);
+    }
+    goldChime() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [980, 1480].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t0 = now + idx * 0.055;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.09, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.17);
+      });
+    }
+    bombBoom() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.36);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.39);
     }
   }
 
@@ -269,11 +319,28 @@
         toyType: "ball",
       };
 
-      // Active airborne/bouncing carnival rings in Ring mode (1..5 simultaneous!)
+      // Active airborne/bouncing carnival rings in Ring mode
       this.activeRings = [];
       this.ringRoundTotal = 0;
       this.ringRoundCaught = 0;
       this.ringCatchPause = 0;
+
+      // Arcade Ring Catch mini-game state
+      this.ringGame = {
+        active: false,
+        over: false,
+        score: 0,
+        best: loadRingBest(),
+        caught: 0,
+        combo: 0,
+        elapsed: 0,
+        spawnTimer: 0.4,
+        items: [],
+        popups: [],
+        keys: { left: false, right: false },
+        isNewBest: false,
+        flash: 0,
+      };
 
       // Dropped frisbee gag when switching from Frisbee -> Ball (#1 priority!)
       this.droppedToy = null;
@@ -386,7 +453,15 @@
         };
       }
 
-      this.stageEl.classList.remove("is-dragging", "dog-over-controls");
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls", "is-ring-game");
+      if (this.ringGame.active || this.ringGame.over) {
+        this.ringGame.active = false;
+        this.ringGame.over = false;
+        this.ringGame.items = [];
+        this.ringGame.popups = [];
+        this.ringGame.flash = 0;
+        this.emitRingGameUpdate();
+      }
       this.toyMode = mode;
       this.activeRings = [];
       this.proj.toyType = mode;
@@ -426,9 +501,82 @@
         this.setSpeech("No ball? Ugh... fine, frisbee it is!", 2.3);
       } else if (mode === "ring") {
         this.audio.ringClink(1.1);
-        this.setSpeech("Ring toss time! Throw 1 to 5 — bring it on!", 2.3);
+        this.setSpeech("Ready to catch rings? Watch out for bombs!", 2.3);
       }
       this.setState("STALKING");
+    }
+
+    emitRingGameUpdate() {
+      if (this.opts.onRingGameUpdate) {
+        this.opts.onRingGameUpdate({
+          active: this.ringGame.active,
+          over: this.ringGame.over,
+          score: this.ringGame.score,
+          best: this.ringGame.best,
+          caught: this.ringGame.caught,
+          combo: this.ringGame.combo,
+          isNewBest: this.ringGame.isNewBest,
+        });
+      }
+    }
+
+    startRingGame() {
+      this.toyMode = "ring";
+      this.activeRings = [];
+      this.stageEl.classList.remove("is-dragging", "dog-over-controls", "cursor-gigwi");
+      this.stageEl.classList.add("is-ring-game");
+      this.resize();
+      const rg = this.ringGame;
+      rg.active = true;
+      rg.over = false;
+      rg.score = 0;
+      rg.caught = 0;
+      rg.combo = 0;
+      rg.elapsed = 0;
+      rg.spawnTimer = 0.25;
+      rg.items = [];
+      rg.popups = [];
+      rg.isNewBest = false;
+      rg.flash = 0;
+
+      this.dog.portraitMode = false;
+      this.dog.moodLock = null;
+      this.dog.cheekGrabbed = false;
+      this.dog.x = this.W * 0.5;
+      this.dog.y = this.groundY - 110;
+      this.dog.vx = 0;
+      this.dog.vy = 0;
+      this.dog.neckRings = [];
+      this.dog.tilt = 0;
+      this.dog.speech = "";
+      this.dog.speechTimer = 0;
+      this.proj.heldBy = "pointer";
+
+      this.setState("RING_GAME");
+      this.audio.ringClink(1.15);
+      this.emitRingGameUpdate();
+    }
+
+    exitRingGame() {
+      const rg = this.ringGame;
+      rg.active = false;
+      rg.over = false;
+      rg.items = [];
+      rg.popups = [];
+      rg.flash = 0;
+      this.stageEl.classList.remove("is-ring-game", "is-dragging", "dog-over-controls");
+      this.resize();
+      this.dog.portraitMode = true;
+      this.dog.x = this.homeX;
+      this.dog.y = this.homeY;
+      this.dog.vx = 0;
+      this.dog.vy = 0;
+      this.dog.neckRings = [];
+      this.dog.tilt = 0;
+      this.dog.speech = "";
+      this.dog.speechTimer = 0;
+      this.setState("STALKING");
+      this.emitRingGameUpdate();
     }
 
     triggerAutoPet() {
@@ -587,7 +735,7 @@
                 ? "Pure bliss"
                 : "Pull cheeks · rub head"
               : this.toyMode === "ring"
-              ? `Rings ×${this.ringCount}`
+              ? `Ring Catch · Best ${this.ringGame.best}`
               : this.toyMode === "frisbee"
               ? "Frisbee · backup"
               : "Eyes on the ball",
@@ -602,6 +750,8 @@
         DROP_TEASE: { text: "Fine, dropping it here", color: "#8fb30f" },
         RING_PLAY: { text: `${this.ringRoundCaught}/${this.ringRoundTotal} caught · ${this.dog.neckRings.length} on neck`, color: "#2FB344" },
         RING_SHOWOFF: { text: `${this.dog.neckRings.length} ring${this.dog.neckRings.length === 1 ? "" : "s"} stacked`, color: "#2FB344" },
+        RING_GAME: { text: `Score ${this.ringGame.score} · ${this.ringGame.caught === 1 ? "1 ring" : `${this.ringGame.caught} rings`}`, color: "#2FB344" },
+        RING_GAME_OVER: { text: `Game Over · ${this.ringGame.score} pts`, color: "#d64536" },
         TOY_BROKEN: { text: "Popped! Fresh one ready", color: "#d64536" },
       };
       const info = stateMap[this.state] || stateMap.STALKING;
@@ -621,7 +771,11 @@
       }
       const holdingStates = ["KEEP_AWAY", "TROTTING_BACK", "LEAP_HOLD", "DROP_TEASE"];
       const nearDogForGrab = holdingStates.includes(this.state) && dist(this.pointer.x, this.pointer.y, this.dog.x, this.dog.y) < 195;
-      const showCustomCursor = !this.pointer.overInteractive && this.pointer.insideStage && (this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR");
+      const showCustomCursor =
+        this.toyMode !== "ring" &&
+        !this.pointer.overInteractive &&
+        this.pointer.insideStage &&
+        (this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR");
       if (showCustomCursor) {
         this.stageEl.classList.add("cursor-gigwi");
       } else {
@@ -650,7 +804,7 @@
       return !!(
         target &&
         target.closest &&
-        target.closest("button, a, input, select, textarea, .hero-hud-bar, .mood-pills, .toy-subbar")
+        target.closest("button, a, input, select, textarea, .hero-hud-bar, .mood-pills, .toy-subbar, .ring-game-hud, .ring-gameover-card")
       );
     }
 
@@ -697,7 +851,7 @@
         if (nearDogForGrab) {
           this.pointer.overInteractive = false;
         }
-        if ((this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR") && !this.pointer.overInteractive && pt.inside) {
+        if (this.toyMode !== "ring" && (this.proj.heldBy === "pointer" || nearDogForGrab || this.state === "TUG_OF_WAR") && !this.pointer.overInteractive && pt.inside) {
           this.stageEl.classList.add("cursor-gigwi");
         } else {
           this.stageEl.classList.remove("cursor-gigwi");
@@ -713,6 +867,20 @@
           const grabBeatControl = (holdingStates.includes(this.state) || this.state === "TUG_OF_WAR") && dDog < 195;
 
           if (!grabBeatControl && this.isOverControl(e.target)) return;
+
+          if (this.state === "RING_GAME") {
+            e.preventDefault();
+            this.pointer.x = pt.x;
+            this.pointer.y = pt.y;
+            this.pointer.insideStage = true;
+            this.pointer.down = true;
+            return;
+          }
+          if (this.state === "RING_GAME_OVER") return;
+          if (this.toyMode === "ring" && this.state === "STALKING") {
+            this.startRingGame();
+            return;
+          }
 
           if (grabBeatControl) {
             e.preventDefault();
@@ -848,10 +1016,33 @@
         this.pointer.down = false;
         this.pointer.pullSpeed = 0;
         this.dog.cheekGrabbed = false;
+        this.ringGame.keys.left = false;
+        this.ringGame.keys.right = false;
       });
 
       window.addEventListener("keydown", (e) => {
         if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+        if (this.state === "RING_GAME") {
+          if (e.code === "ArrowLeft" || e.code === "KeyA") {
+            e.preventDefault();
+            this.ringGame.keys.left = true;
+            return;
+          }
+          if (e.code === "ArrowRight" || e.code === "KeyD") {
+            e.preventDefault();
+            this.ringGame.keys.right = true;
+            return;
+          }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            this.exitRingGame();
+            return;
+          }
+        } else if (this.state === "RING_GAME_OVER" && e.key === "Escape") {
+          e.preventDefault();
+          this.exitRingGame();
+          return;
+        }
         if (e.code === "Space") {
           const rect = this.stageEl.getBoundingClientRect();
           if (rect.bottom > 80 && rect.top < window.innerHeight) {
@@ -859,6 +1050,11 @@
             this.quickThrow();
           }
         }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "ArrowLeft" || e.code === "KeyA") this.ringGame.keys.left = false;
+        if (e.code === "ArrowRight" || e.code === "KeyD") this.ringGame.keys.right = false;
       });
     }
 
@@ -937,9 +1133,8 @@
         return;
       }
       if (this.toyMode === "ring") {
-        const sx = this.W * 0.22;
-        const sy = this.H * 0.52;
-        this.launchRings(sx, sy, 460 + Math.random() * 140, -(440 + Math.random() * 110));
+        if (this.state === "RING_GAME") return;
+        this.startRingGame();
         return;
       }
       if (this.proj.heldBy !== "pointer") {
@@ -1816,6 +2011,8 @@
           if (ring.status === "missed") ring.missTimer += dt;
         }
         this.activeRings = this.activeRings.filter((r) => r.status === "missed" && r.missTimer < 2.2);
+      } else if (this.state === "RING_GAME" || this.state === "RING_GAME_OVER") {
+        this.updateRingGame(dt);
       } else if (this.state === "TOY_BROKEN") {
         this.dog.x = lerp(this.dog.x, this.homeX, clamp(dt * 5, 0, 1));
         this.dog.y = lerp(this.dog.y, this.homeY, clamp(dt * 5, 0, 1));
@@ -1897,11 +2094,222 @@
       this.syncHud();
     }
 
+    spawnRingGameItem() {
+      const rg = this.ringGame;
+      const t = rg.elapsed;
+      const speedBoost = clamp(t * 2.6, 0, 125);
+      const bombChance = clamp(0.14 + t * 0.0035, 0.14, 0.30);
+      const isBomb = Math.random() < bombChance;
+      let x = clamp(64 + Math.random() * Math.max(40, this.W - 128), 64, this.W - 64);
+
+      if (isBomb) {
+        const recentBomb = rg.items.find((it) => it.kind === "bomb" && it.y < 140);
+        if (recentBomb && Math.abs(x - recentBomb.x) < 95) {
+          x = clamp(recentBomb.x + (recentBomb.x > this.W * 0.5 ? -130 : 130), 64, this.W - 64);
+        }
+        rg.items.push({
+          kind: "bomb",
+          x,
+          y: -26,
+          r: 20,
+          vx: (Math.random() - 0.5) * 45,
+          vy: 215 + Math.random() * 75 + speedBoost,
+          rot: (Math.random() - 0.5) * 0.25,
+          sparkPhase: Math.random() * 6.28,
+        });
+        return;
+      }
+
+      const u = Math.random();
+      let tier = "big";
+      let r = 31;
+      let points = 10;
+      let vy = 165 + Math.random() * 50 + speedBoost;
+      let style = RING_PALETTE[RING_ORDER[Math.floor(Math.random() * RING_ORDER.length)]];
+
+      if (u < 0.18) {
+        tier = "gold";
+        r = 15;
+        points = 50;
+        vy = 295 + Math.random() * 85 + speedBoost;
+        style = RING_GOLD_STYLE;
+      } else if (u < 0.58) {
+        tier = "med";
+        r = 22;
+        points = 25;
+        vy = 225 + Math.random() * 65 + speedBoost;
+      }
+
+      rg.items.push({
+        kind: "ring",
+        tier,
+        x,
+        y: -r - 12,
+        r,
+        points,
+        style,
+        vx: (Math.random() - 0.5) * 32,
+        vy,
+        rot: (Math.random() - 0.5) * 0.35,
+        vrot: (Math.random() - 0.5) * 1.4,
+        tiltPhase: Math.random() * Math.PI,
+      });
+    }
+
+    updateRingGame(dt) {
+      const rg = this.ringGame;
+      rg.flash = Math.max(0, rg.flash - dt);
+
+      for (let i = rg.popups.length - 1; i >= 0; i--) {
+        const pop = rg.popups[i];
+        pop.y -= 42 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) rg.popups.splice(i, 1);
+      }
+
+      if (rg.over) {
+        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 8, 0, 1));
+        return;
+      }
+
+      rg.elapsed += dt;
+      rg.spawnTimer -= dt;
+      if (rg.spawnTimer <= 0) {
+        this.spawnRingGameItem();
+        rg.spawnTimer = clamp(0.88 - rg.elapsed * 0.011, 0.34, 0.88);
+      }
+
+      const dir = (rg.keys.right ? 1 : 0) - (rg.keys.left ? 1 : 0);
+      if (dir !== 0) {
+        this.dog.vx = dir * 680;
+      } else if (this.pointer.insideStage) {
+        const targetX = clamp(this.pointer.x, 68, this.W - 68);
+        this.dog.vx = clamp((targetX - this.dog.x) * 13.5, -760, 760);
+      } else {
+        this.dog.vx = lerp(this.dog.vx, 0, clamp(dt * 10, 0, 1));
+      }
+
+      this.dog.x = clamp(this.dog.x + this.dog.vx * dt, 68, this.W - 68);
+      this.dog.y = this.groundY - 110;
+      this.dog.runPhase += dt * Math.min(20, Math.abs(this.dog.vx) * 0.045);
+
+      const catchCx = this.dog.x + 10;
+      const catchCy = this.dog.y - 34;
+      const bombCx = this.dog.x + 6;
+      const bombCy = this.dog.y - 6;
+
+      for (let i = rg.items.length - 1; i >= 0; i--) {
+        const item = rg.items[i];
+        item.x += item.vx * dt;
+        item.y += item.vy * dt;
+        if (item.x < 36) {
+          item.x = 36;
+          item.vx = Math.abs(item.vx);
+        } else if (item.x > this.W - 36) {
+          item.x = this.W - 36;
+          item.vx = -Math.abs(item.vx);
+        }
+        if (item.kind === "ring") {
+          item.rot += item.vrot * dt;
+          item.tiltPhase += dt * 3.8;
+        } else {
+          item.sparkPhase += dt * 16;
+        }
+
+        if (item.kind === "bomb") {
+          if (Math.hypot((item.x - bombCx) / 48, (item.y - bombCy) / 62) < 1) {
+            rg.items.splice(i, 1);
+            rg.over = true;
+            rg.flash = 0.45;
+            this.screenShake = 15;
+            this.audio.bombBoom();
+            this.spawnBurst(item.x, item.y, ["#F03E3E", "#FF8C00", "#FFD43B", "#191614"], 28);
+            if (rg.score > rg.best) {
+              rg.best = rg.score;
+              rg.isNewBest = true;
+              saveRingBest(rg.best);
+            }
+            this.setState("RING_GAME_OVER");
+            this.emitRingGameUpdate();
+            return;
+          }
+          if (item.y > this.groundY + 34) {
+            rg.items.splice(i, 1);
+          }
+          continue;
+        }
+
+        // Ring catch test around Snowy's head/neck
+        const rx = 66 + item.r * 0.55;
+        const ry = 58 + item.r * 0.45;
+        if (Math.hypot((item.x - catchCx) / rx, (item.y - catchCy) / ry) < 1) {
+          rg.items.splice(i, 1);
+          rg.caught += 1;
+          rg.combo += 1;
+          const mult = rg.combo >= 5 ? 2 : 1;
+          const gained = item.points * mult;
+          rg.score += gained;
+          if (rg.score > rg.best) {
+            rg.best = rg.score;
+            rg.isNewBest = true;
+            saveRingBest(rg.best);
+          }
+          if (this.dog.neckRings.length >= 14) {
+            this.dog.neckRings.shift();
+          }
+          this.dog.neckRings.push({
+            fill: item.style.fill,
+            dark: item.style.dark,
+            light: item.style.light,
+            tilt: (Math.random() - 0.5) * 0.14,
+            dropT: 0,
+          });
+          rg.popups.push({
+            x: item.x,
+            y: catchCy - 24,
+            text: `+${gained}${mult > 1 ? " ×2" : ""}`,
+            color: item.tier === "gold" ? "#C98900" : "#191614",
+            life: 0.85,
+            maxLife: 0.85,
+          });
+          if (item.tier === "gold") {
+            this.audio.goldChime();
+          } else {
+            this.audio.ringClink(1 + Math.min(0.45, rg.combo * 0.04));
+          }
+          this.spawnBurst(catchCx, catchCy, [item.style.fill, item.style.light, "#fffdf8"], item.tier === "gold" ? 16 : 9);
+          this.dog.squishX = 1.12;
+          this.dog.squishY = 0.88;
+          this.emitRingGameUpdate();
+          continue;
+        }
+
+        if (item.y > this.groundY + 24) {
+          rg.items.splice(i, 1);
+          if (rg.combo > 0) {
+            rg.combo = 0;
+            this.emitRingGameUpdate();
+          }
+        }
+      }
+    }
+
     getCircleRadius() {
       return this.circleR + (this.dog.portraitMode && !this.reducedMotion ? Math.sin(this.time * 2.2) * 2 : 0);
     }
 
     drawHomeCircle(ctx) {
+      if (this.state === "RING_GAME" || this.state === "RING_GAME_OVER") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(25, 22, 20, 0.12)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, this.groundY - 4);
+        ctx.lineTo(this.W - 40, this.groundY - 4);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
       // Bold rameerez tangerine circle ONLY sits as the resting portrait backdrop on the right (NEVER follows Snowy when running/catching!)
       ctx.save();
       const r = this.getCircleRadius();
@@ -2161,7 +2569,9 @@
             img = this.imgs.petBliss;
             petYOffset = this.circleR * 1.98 * 0.02;
           }
-        } else if (this.state === "TOY_BROKEN") {
+        } else if (this.state === "RING_GAME" || this.state === "RING_GAME_OVER") {
+        this.updateRingGame(dt);
+      } else if (this.state === "TOY_BROKEN") {
           img = this.imgs.gaze[2][1];
         }
         img = this.resolveReadyPortrait(img);
@@ -2248,7 +2658,7 @@
         img = this.proj.toyType === "frisbee" ? this.imgs.bodyHoldFrisbee : this.imgs.bodyTugBall;
         baseMirror = -1; // bodyTugBall faces left natively
         targetH = 214;
-      } else if (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF") {
+      } else if (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF" || this.state === "RING_GAME" || this.state === "RING_GAME_OVER") {
         const runningFast = Math.abs(d.vx) > 140 && this.ringCatchPause <= 0 && this.state === "RING_PLAY";
         if (runningFast) {
           img = this.imgs.bodyRun;
@@ -2257,7 +2667,7 @@
         } else {
           img = this.imgs.bodyRingReady;
           baseMirror = 1;
-          targetH = 250;
+          targetH = this.state === "RING_GAME" || this.state === "RING_GAME_OVER" ? 220 : 250;
           isUprightRing = true;
         }
       }
@@ -2285,7 +2695,9 @@
       ctx.fill();
       ctx.restore();
 
-      const showNeckRings = (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF") && d.neckRings.length > 0;
+      const showNeckRings =
+        (this.state === "RING_PLAY" || this.state === "RING_SHOWOFF" || this.state === "RING_GAME" || this.state === "RING_GAME_OVER") &&
+        d.neckRings.length > 0;
       const ringGeoms = showNeckRings
         ? d.neckRings.map((nr, idx) => ({
             nr,
@@ -2669,6 +3081,7 @@
       }
 
       // Cursor or primary airborne toy (Ball / Frisbee / Ring stack / Petting Hand cursor)
+      if (this.state === "RING_GAME" || this.state === "RING_GAME_OVER") return;
       if (this.proj.heldBy === "snowy" || this.proj.heldBy === "broken") return;
       if (this.proj.heldBy === "pointer" && this.pointer.overInteractive) return;
       if (this.toyMode === "ring" && this.proj.heldBy === "air") return;
@@ -2716,12 +3129,8 @@
       }
 
       if (this.toyMode === "ring") {
-        // Show crisp stack of 1..5 colorful carnival rings right on the cursor!
-        const showN = Math.min(this.ringCount, 5);
-        for (let i = showN - 1; i >= 0; i--) {
-          const style = this.getRingStyle(i);
-          this.drawPlasticRing(ctx, i * 4, -i * 5, 25, style, 0.65, -0.15, this.currentHp, 1);
-        }
+        // Show 1 clean ring on the cursor when idle in Ring Catch mode
+        this.drawPlasticRing(ctx, 0, 0, 23, RING_PALETTE["ring-blue"], 0.65, -0.15, 100, 1);
       } else if (this.toyMode === "frisbee") {
         ctx.rotate(b.rot * 0.45 - 0.18);
         ctx.scale(b.scaleX, b.scaleY);
@@ -2822,6 +3231,106 @@
       }
     }
 
+    drawBomb(ctx, item) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.rot);
+      const pulse = 0.25 + Math.abs(Math.sin(item.sparkPhase * 0.45)) * 0.22;
+      ctx.strokeStyle = `rgba(214, 69, 54, ${pulse})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 2, item.r + 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Bomb cap + fuse
+      ctx.fillStyle = "#3a3530";
+      ctx.strokeStyle = "#191614";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-6, -item.r - 4, 12, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#8B5A2B";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, -item.r - 4);
+      ctx.quadraticCurveTo(6, -item.r - 14, 12, -item.r - 13);
+      ctx.stroke();
+
+      // Matte-black cartoon sphere + highlight
+      ctx.fillStyle = "#221F1D";
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 2, item.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(-7, -5, 5, 3, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warning icon on bomb body
+      ctx.fillStyle = "#FF6B4A";
+      ctx.font = "800 13px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("×", 0, 3);
+
+      // Flickering fuse spark star
+      const sR = 4.5 + Math.sin(item.sparkPhase) * 1.8;
+      ctx.fillStyle = Math.sin(item.sparkPhase * 1.7) > 0 ? "#FFD43B" : "#FF6B2B";
+      ctx.beginPath();
+      ctx.arc(12, -item.r - 13, sR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawRingGameItems(ctx) {
+      const rg = this.ringGame;
+      if (this.state !== "RING_GAME" && this.state !== "RING_GAME_OVER") return;
+
+      for (const item of rg.items) {
+        if (item.kind === "bomb") {
+          this.drawBomb(ctx, item);
+        } else {
+          this.drawPlasticRing(ctx, item.x, item.y, item.r, item.style, item.tiltPhase, item.rot, 100, 1);
+          if (item.tier === "gold") {
+            ctx.save();
+            ctx.fillStyle = "#FFF9C4";
+            ctx.font = "800 10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("★", item.x, item.y + 3.5);
+            ctx.restore();
+          }
+        }
+      }
+
+      for (const pop of rg.popups) {
+        const a = clamp(pop.life / pop.maxLife, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.font = "800 18px 'Fredoka', sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#fffdf8";
+        ctx.lineWidth = 4;
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      if (rg.flash > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(214, 69, 54, ${clamp(rg.flash * 0.55, 0, 0.35)})`;
+        ctx.fillRect(0, 0, this.W, this.H);
+        ctx.restore();
+      }
+    }
+
     render() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.W, this.H);
@@ -2843,6 +3352,7 @@
         this.drawBrokenPieces(ctx);
       }
       this.drawActiveToys(ctx);
+      this.drawRingGameItems(ctx);
       this.drawParticles(ctx);
       ctx.restore();
     }

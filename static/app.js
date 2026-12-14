@@ -2334,6 +2334,129 @@
     }, "image/png");
   }
 
+  async function downloadComparePoster(leftG, rightG) {
+    if (!leftG || !rightG) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 820;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#fbf8f1";
+    ctx.fillRect(0, 0, 1200, 820);
+    ctx.strokeStyle = "#191614";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(24, 24, 1152, 772);
+
+    ctx.fillStyle = "#191614";
+    ctx.font = "700 32px 'Fredoka', sans-serif";
+    ctx.fillText("SNOWY · THEN & NOW", 56, 86);
+    ctx.fillStyle = "#6f655c";
+    ctx.font = "700 18px 'JetBrains Mono', monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("SF → LA ↔ SHANGHAI", 1144, 84);
+    ctx.textAlign = "left";
+
+    const loadImg = (src) =>
+      new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = assetUrl(src);
+      });
+
+    const slots = [
+      { g: leftG, x: 56, y: 124, pillBg: "#f06423", pillFg: "#fffdf8" },
+      { g: rightG, x: 634, y: 124, pillBg: "#191614", pillFg: "#c7ea2f" },
+    ];
+    const size = 510;
+
+    for (const s of slots) {
+      ctx.fillStyle = "#191614";
+      ctx.beginPath();
+      ctx.roundRect(s.x + 6, s.y + 6, size, size, 22);
+      ctx.fill();
+
+      ctx.fillStyle = "#ebe3d3";
+      ctx.beginPath();
+      ctx.roundRect(s.x, s.y, size, size, 22);
+      ctx.fill();
+
+      try {
+        const img = await loadImg(s.g.src);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(s.x, s.y, size, size, 22);
+        ctx.clip();
+        const sc = Math.max(size / img.width, size / img.height);
+        const dw = img.width * sc;
+        const dh = img.height * sc;
+        ctx.drawImage(img, s.x + (size - dw) / 2, s.y + (size - dh) / 2, dw, dh);
+        ctx.restore();
+      } catch {}
+
+      ctx.strokeStyle = "#191614";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(s.x, s.y, size, size, 22);
+      ctx.stroke();
+
+      // Age pill at top-left
+      const label = String(s.g.age_label || "");
+      ctx.font = "700 18px 'JetBrains Mono', monospace";
+      const tw = ctx.measureText(label).width + 28;
+      ctx.fillStyle = s.pillBg;
+      ctx.beginPath();
+      ctx.roundRect(s.x + 18, s.y + 18, tw, 36, 18);
+      ctx.fill();
+      ctx.strokeStyle = "#191614";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = s.pillFg;
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, s.x + 32, s.y + 37);
+      ctx.textBaseline = "alphabetic";
+
+      // Date & place caption below photo
+      ctx.fillStyle = "#191614";
+      ctx.font = "700 22px 'Fredoka', sans-serif";
+      ctx.fillText(s.g.date || "", s.x + 4, s.y + size + 44);
+      ctx.fillStyle = "#5f564d";
+      ctx.font = "600 17px 'Nunito', sans-serif";
+      ctx.fillText(s.g.place || "", s.x + 4, s.y + size + 74);
+    }
+
+    // Center tangerine bridge badge
+    ctx.fillStyle = "#f06423";
+    ctx.beginPath();
+    ctx.arc(600, 379, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#191614";
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+    ctx.fillStyle = "#fffdf8";
+    ctx.font = "700 24px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("→", 600, 380);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillStyle = "#8c8176";
+    ctx.font = "700 15px 'JetBrains Mono', monospace";
+    ctx.fillText("yana108.github.io/snowy/#photolab", 56, 766);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `snowy-then-vs-now-${leftG.month || "a"}-${rightG.month || "b"}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast("Saved Then & Now PNG ✨");
+    }, "image/png");
+  }
+
   function renderPhotoLab() {
     const lab = state.data?.photolab;
     const stage = $("#photolab-stage");
@@ -2407,7 +2530,10 @@
            <input id="pl-grow-range" class="pl-range" type="range" min="0" max="${growth.length - 1}" value="${gIdx}" aria-label="Scrub Snowy's growth timeline" />
            <span class="pl-foot-mono">${escapeHtml(growth[growth.length - 1].month)}</span>`
         : `<span class="pl-foot-mono">${escapeHtml(leftG.date)} vs ${escapeHtml(rightG.date)}</span>
-           <button id="btn-pl-split-reset" class="btn-note-quiet" type="button">50/50</button>`;
+           <div style="display:flex; align-items:center; gap:8px;">
+             <button id="btn-pl-split-reset" class="btn-note-quiet" type="button">50/50</button>
+             <button id="btn-pl-save-compare" class="btn btn-primary btn-sm" type="button">Save PNG</button>
+           </div>`;
 
       stage.innerHTML = `
         <div class="pl-studio pl-studio-grow">
@@ -2661,7 +2787,36 @@
         const tName = toyType === "ring" ? "plastic ring" : toyType === "frisbee" ? "frisbee" : "ball";
         showToast(`💥 Snowy chewed right through that ${tName}! Dropping a fresh one!`);
       },
+      onRingGameUpdate(rg) {
+        const hud = $("#ring-game-hud");
+        const overCard = $("#ring-gameover-card");
+        const bestTop = $("#ring-best-score");
+        if (bestTop) bestTop.textContent = String(rg.best || 0);
+        if (hud) hud.style.display = rg.active && !rg.over ? "flex" : "none";
+        if (overCard) overCard.style.display = rg.over ? "block" : "none";
+        const scEl = $("#rg-score");
+        if (scEl) scEl.textContent = String(rg.score || 0);
+        const rnEl = $("#rg-rings");
+        if (rnEl) rnEl.textContent = String(rg.caught || 0);
+        const bsEl = $("#rg-best");
+        if (bsEl) bsEl.textContent = String(rg.best || 0);
+        const cbEl = $("#rg-combo");
+        if (cbEl) cbEl.style.display = rg.combo >= 5 ? "inline-flex" : "none";
+        if (rg.over) {
+          const badge = $("#rg-over-badge");
+          if (badge) badge.textContent = rg.isNewBest ? "NEW BEST 🏆" : "BOOM 💣";
+          const oSc = $("#rg-over-score");
+          if (oSc) oSc.textContent = `${rg.score} pts`;
+          const oMeta = $("#rg-over-meta");
+          if (oMeta) oMeta.textContent = `${rg.caught === 1 ? "1 ring" : `${rg.caught} rings`} stacked · Best ${rg.best}`;
+        }
+      },
     });
+
+    const bestInit = $("#ring-best-score");
+    if (bestInit && state.arena?.ringGame) {
+      bestInit.textContent = String(state.arena.ringGame.best || 0);
+    }
 
     const syncToyUI = (toy) => {
       $$("#toy-switcher .toy-tab").forEach((b) => {
@@ -2673,7 +2828,7 @@
       $("#ring-subbar").style.display = toy === "ring" ? "flex" : "none";
       const handBar = $("#hand-subbar");
       if (handBar) handBar.style.display = toy === "hand" ? "flex" : "none";
-      $("#btn-quick-throw").textContent = toy === "hand" ? "Squish" : "Toss";
+      $("#btn-quick-throw").textContent = toy === "hand" ? "Squish" : toy === "ring" ? "Start Game" : "Toss";
       const newBtn = $("#btn-new-ball");
       if (newBtn) newBtn.style.display = toy === "hand" ? "none" : "inline-flex";
     };
@@ -2691,21 +2846,24 @@
       syncToyUI("ball");
     });
 
-    $("#ring-color-dots").addEventListener("click", (e) => {
+    $("#ring-color-dots")?.addEventListener("click", (e) => {
       const dot = e.target.closest(".ring-dot");
       if (!dot) return;
       $$("#ring-color-dots .ring-dot").forEach((d) => d.classList.toggle("active", d === dot));
       state.arena.setRingColor(dot.dataset.rcolor);
     });
 
-    $("#ring-count-btns").addEventListener("click", (e) => {
+    $("#ring-count-btns")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".rc-btn");
       if (!btn) return;
       $$("#ring-count-btns .rc-btn").forEach((b) => b.classList.toggle("active", b === btn));
       state.arena.setRingCount(Number(btn.dataset.rcount));
     });
 
-    $("#btn-shake-rings").addEventListener("click", () => state.arena.shakeOffNeckRings());
+    $("#btn-shake-rings")?.addEventListener("click", () => state.arena.shakeOffNeckRings());
+    $("#btn-ring-exit")?.addEventListener("click", () => state.arena.exitRingGame());
+    $("#btn-ring-exit-over")?.addEventListener("click", () => state.arena.exitRingGame());
+    $("#btn-ring-restart")?.addEventListener("click", () => state.arena.startRingGame());
     $("#btn-auto-pet")?.addEventListener("click", () => state.arena.triggerAutoPet());
     $("#mood-pills")?.addEventListener("click", (e) => {
       const pill = e.target.closest(".mood-pill");
@@ -3085,6 +3243,13 @@
       }
       if (e.target.closest("#btn-pl-split-reset")) {
         setCurtainSplit(50);
+        return;
+      }
+      if (e.target.closest("#btn-pl-save-compare")) {
+        const growth = state.data?.photolab?.growth || [];
+        const lIdx = Math.max(0, Math.min(growth.length - 1, state.plCompareL));
+        const rIdx = state.plCompareR < 0 ? growth.length - 1 : Math.max(0, Math.min(growth.length - 1, state.plCompareR));
+        downloadComparePoster(growth[lIdx], growth[rIdx]);
         return;
       }
       if (e.target.closest(".pl-cinema-box") && state.plTab === "grow" && state.plGrowView === "timelapse") {
