@@ -4,48 +4,20 @@
   const IS_LOCAL_HOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
   const STATIC_OVERLAY_KEY = "snowy_static_overlay_v1";
   const GACHA_STORAGE_KEY = "snowy_gacha_v1";
-  const WRAPPED_STICKERS_KEY = "snowy_wrapped_stickers_v1";
-  const WRAPPED_BOOPED_KEY = "snowy_wrapped_booped_v1";
-  const WRAPPED_VOTES_KEY = "snowy_wrapped_votes_v1";
 
-  function loadJsonStorage(key, fallback) {
+  function loadGachaUnlocked() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(key) || "null");
-      return parsed ?? fallback;
+      const arr = JSON.parse(localStorage.getItem(GACHA_STORAGE_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
     } catch {
-      return fallback;
+      return [];
     }
   }
 
-  function saveJsonStorage(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch {}
-  }
-
-  function loadGachaUnlocked() {
-    const arr = loadJsonStorage(GACHA_STORAGE_KEY, []);
-    return Array.isArray(arr) ? arr : [];
-  }
-
   function saveGachaUnlocked(ids) {
-    saveJsonStorage(GACHA_STORAGE_KEY, ids);
-  }
-
-  function loadWrappedStickers() {
-    const obj = loadJsonStorage(WRAPPED_STICKERS_KEY, {});
-    return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
-  }
-
-  function loadWrappedBooped() {
-    const arr = loadJsonStorage(WRAPPED_BOOPED_KEY, []);
-    return Array.isArray(arr) ? arr : [];
-  }
-
-  function loadWrappedVotes() {
-    const obj = loadJsonStorage(WRAPPED_VOTES_KEY, null);
-    if (obj && typeof obj.vogue === "number" && typeof obj.zoomies === "number") return obj;
-    return { vogue: 12, zoomies: 15 };
+    try {
+      localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(ids));
+    } catch {}
   }
 
   const state = {
@@ -60,20 +32,18 @@
     lightboxItems: [],
     lightboxIndex: 0,
     wrappedYear: "2026",
-    wrappedProgress: 0,
-    wrappedAnimRaf: null,
-    wrappedMode: "story",
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
-    wrappedStamp: null,
-    wrappedStickers: loadWrappedStickers(),
-    wrappedBooped: loadWrappedBooped(),
-    wrappedSeasonFilter: null,
-    wrappedVotes: loadWrappedVotes(),
-    wrappedReceiptStamped: false,
-    wrappedPassportStamped: false,
-    wrappedTilt: { tx: 2.5, ty: 0, px: 0, py: 0, cx: 2.5, cy: 0, cpx: 0, cpy: 0, raf: null },
-    wrappedDrag: { active: false, startX: 0, startY: 0, startP: 0, suppressUntil: 0 },
+    wrappedEnvOpen: false,
+    wrappedSelectedObj: null,
+    wrappedArcIdx: 0,
+    wrappedArcCurrent: 0,
+    wrappedArcVel: 0,
+    wrappedArcRaf: null,
+    wrappedFwRaf: null,
+    wrappedFwShells: [],
+    wrappedFwParticles: [],
+    wrappedFwImgs: [],
     plTab: "grow",
     plGrowView: "timelapse",
     plGrowIdx: 0,
@@ -971,22 +941,6 @@
       .join("");
   }
 
-  const ZINE_SPREADS = [
-    { id: "cover", num: "COVER", label: "Cover · 2026 Scrapbook" },
-    { id: "s1", num: "p.01–02", label: "Camera Roll Takeover & Receipt" },
-    { id: "s2", num: "p.03–04", label: "12-Month Scrapbook" },
-    { id: "s3", num: "p.05–06", label: "365-Day Rhythm & Biggest Day" },
-    { id: "s4", num: "p.07–08", label: "Night Owl & Early Bird" },
-    { id: "s5", num: "p.09–10", label: "Yana × Snowy & Passport Turf" },
-    { id: "s6", num: "p.11–12", label: "Vogue Doodle vs. Zoomies" },
-    { id: "back", num: "BACK", label: "Storybook Finale" },
-  ];
-
-  function zineSpreadLabel(spreadIdx, yrLabel) {
-    if (spreadIdx === 0) return `Cover · ${yrLabel} Scrapbook`;
-    return ZINE_SPREADS[spreadIdx]?.label || "";
-  }
-
   function playWrappedChime(kind = "step") {
     if (!state.wrappedVibeOn) return;
     try {
@@ -1041,849 +995,596 @@
     } catch {}
   }
 
-  function buildWeekdayBarsHtml(cal) {
-    const counts = cal?.weekday_counts || [0, 0, 0, 0, 0, 0, 0];
-    const labels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-    const maxC = Math.max(1, ...counts);
-    const peakIdx = counts.indexOf(Math.max(...counts));
-    return `
-      <div class="w-weekday-strip">
-        <div class="w-wd-head">
-          <span>WEEKLY RHYTHM · Peak: <strong style="color:#b43e0d;">${escapeHtml(cal?.peak_weekday || "Saturday")}</strong></span>
-          <span>Weekend Share: <strong>${cal?.weekend_pct ?? 0}%</strong></span>
-        </div>
-        <div class="w-wd-bars">
-          ${counts
-            .map((cnt, idx) => {
-              const hPct = Math.max(10, Math.round((cnt / maxC) * 100));
-              const cls = [idx === peakIdx ? "peak" : "", idx >= 5 ? "weekend" : ""].filter(Boolean).join(" ");
-              return `
-                <div class="w-wd-col ${cls}" title="${labels[idx]}: ${cnt.toLocaleString()} snaps">
-                  <div class="w-wd-track"><div class="w-wd-fill" style="height:${hPct}%"></div></div>
-                  <span class="w-wd-lbl">${labels[idx]}</span>
-                </div>`;
-            })
-            .join("")}
-        </div>
-      </div>`;
-  }
-
-  function triggerWrappedConfetti() {
-    if (state.wrappedMode !== "story") return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bodyEl = $("#wrapped-stage .zine-viewport");
-    if (!bodyEl) return;
-    const layer = document.createElement("div");
-    layer.className = "w-confetti-layer";
-    const colors = ["#f06423", "#c9f269", "#5b3ce8", "#ffd166", "#ff6b9a"];
-    for (let i = 0; i < 22; i++) {
-      const dot = document.createElement("span");
-      dot.className = "w-confetti-dot";
-      dot.style.left = `${4 + (i * 4.3 + (i % 3) * 2) % 92}%`;
-      dot.style.background = colors[i % colors.length];
-      dot.style.animationDelay = `${(i % 6) * 0.06}s`;
-      layer.appendChild(dot);
+  function stopWrappedLoops() {
+    if (state.wrappedArcRaf) {
+      cancelAnimationFrame(state.wrappedArcRaf);
+      state.wrappedArcRaf = null;
     }
-    bodyEl.appendChild(layer);
-    setTimeout(() => layer.remove(), 1850);
-  }
-
-  function buildHeatmapSvg(cal) {
-    const daysMap = cal?.days || {};
-    const dates = Object.keys(daysMap).sort();
-    let startDate;
-    let endDate;
-    if (state.wrappedYear === "2026" || state.wrappedYear === "2025") {
-      startDate = new Date(`${state.wrappedYear}-01-01T12:00:00Z`);
-      endDate = new Date(`${state.wrappedYear}-12-31T12:00:00Z`);
-    } else {
-      endDate = dates.length ? new Date(`${dates[dates.length - 1]}T12:00:00Z`) : new Date("2026-12-31T12:00:00Z");
-      startDate = new Date(endDate);
-      startDate.setUTCDate(startDate.getUTCDate() - 364);
+    if (state.wrappedFwRaf) {
+      cancelAnimationFrame(state.wrappedFwRaf);
+      state.wrappedFwRaf = null;
     }
-
-    const startDow = startDate.getUTCDay();
-    const cell = 11;
-    const gap = 3;
-    const pitch = cell + gap;
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const rects = [];
-    const monthLabels = [];
-    let lastMonth = -1;
-    let lastLabelCol = -4;
-    let maxCol = 0;
-
-    const cursor = new Date(startDate);
-    let dayIdx = 0;
-    while (cursor <= endDate) {
-      const col = Math.floor((dayIdx + startDow) / 7);
-      const row = cursor.getUTCDay();
-      if (col > maxCol) maxCol = col;
-      const m = cursor.getUTCMonth();
-      if (m !== lastMonth) {
-        if (col - lastLabelCol >= 3 && col < 52) {
-          monthLabels.push(`<text x="${col * pitch}" y="10" fill="#70665e" font-size="9" font-family="JetBrains Mono, monospace">${months[m]}</text>`);
-          lastLabelCol = col;
-        }
-        lastMonth = m;
-      }
-      const iso = cursor.toISOString().slice(0, 10);
-      const cnt = daysMap[iso] || 0;
-      const fill = cnt === 0 ? "#ece6d9" : cnt <= 5 ? "#fdd1b8" : cnt <= 20 ? "#fb9b6b" : cnt <= 50 ? "#f06423" : "#a83607";
-      rects.push(`<rect x="${col * pitch}" y="${16 + row * pitch}" width="${cell}" height="${cell}" rx="2.5" fill="${fill}" data-hdate="${iso}" data-hcnt="${cnt}"><title>${iso}: ${cnt} snaps</title></rect>`);
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-      dayIdx += 1;
-    }
-    const w = Math.max((maxCol + 1) * pitch, 720);
-    return `<svg viewBox="0 0 ${w} 118" style="width:100%; height:auto; display:block;" role="img" aria-label="Snowy daily camera activity heatmap">${monthLabels.join("")}${rects.join("")}</svg>`;
   }
 
-  function buildClockSvg(clock) {
-    const hourly = clock?.hourly || Array(24).fill(0);
-    const maxH = Math.max(1, ...hourly);
-    const cx = 120;
-    const cy = 120;
-    const rInner = 34;
-    const rOuterMax = 96;
-    const spokes = hourly.map((cnt, h) => {
-      const a0 = ((h - 0.38) / 24) * Math.PI * 2 - Math.PI / 2;
-      const a1 = ((h + 0.38) / 24) * Math.PI * 2 - Math.PI / 2;
-      const r1 = rInner + Math.max(4, (cnt / maxH) * (rOuterMax - rInner));
-      const x1 = cx + Math.cos(a0) * rInner;
-      const y1 = cy + Math.sin(a0) * rInner;
-      const x2 = cx + Math.cos(a0) * r1;
-      const y2 = cy + Math.sin(a0) * r1;
-      const x3 = cx + Math.cos(a1) * r1;
-      const y3 = cy + Math.sin(a1) * r1;
-      const x4 = cx + Math.cos(a1) * rInner;
-      const y4 = cy + Math.sin(a1) * rInner;
-      const isPeak = h === clock?.peak_hour;
-      const isNight = h < 5;
-      const fill = isPeak ? "#f06423" : isNight ? "#5d46e8" : cnt > maxH * 0.45 ? "#e09f3e" : "#d8cfc1";
-      return `<path data-hour="${h}" data-hcnt="${cnt}" d="M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} L${x4.toFixed(1)},${y4.toFixed(1)} Z" fill="${fill}"><title>${String(h).padStart(2, "0")}:00 — ${cnt} snaps</title></path>`;
-    });
-    return `
-      <svg viewBox="0 0 240 240" style="width:100%; max-width:230px; margin:0 auto; display:block;" role="img" aria-label="24 hour Snowy photo clock">
-        <circle cx="120" cy="120" r="102" fill="none" stroke="rgba(25,22,20,0.08)" stroke-dasharray="3 3"/>
-        <circle cx="120" cy="120" r="66" fill="none" stroke="rgba(25,22,20,0.06)"/>
-        ${spokes.join("")}
-        <circle cx="120" cy="120" r="28" fill="#fbf8f1" stroke="#191614" stroke-width="1.5"/>
-        <text x="120" y="118" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#191614">${escapeHtml(String(clock?.peak_hour ?? 15).padStart(2, "0"))}:00</text>
-        <text x="120" y="131" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="#6f655c">PEAK</text>
-        <text x="120" y="12" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#5d46e8">00:00 🌙</text>
-        <text x="224" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#6f655c">06</text>
-        <text x="120" y="235" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#6f655c">12:00 ☀️</text>
-        <text x="16" y="123" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#f06423">18</text>
-      </svg>`;
-  }
-
-  const WRAPPED_STAMPS = [
-    { id: "paw", emoji: "🐾", label: "Paw" },
-    { id: "ball", emoji: "🎾", label: "Ball" },
-    { id: "heart", emoji: "🫶", label: "Love" },
-    { id: "star", emoji: "⭐", label: "Star" },
-    { id: "bone", emoji: "🦴", label: "Treat" },
-    { id: "plane", emoji: "✈️", label: "Trip" },
-  ];
-
-  const WRAPPED_STANDEES = {
-    1: { src: "/media/sprites/body_hold_ball.png", burst: ["🎾", "🐾", "✨"], msg: "Ball is life! 🎾" },
-    2: { src: "/media/sprites/expr_laugh.png", burst: ["🌸", "☀️", "🍂", "❄️"], msg: "12 months of smiles!" },
-    3: { src: "/media/sprites/body_run.png", burst: ["💨", "🔥", "🎈"], msg: "Full-speed streak!" },
-    4: { src: "/media/sprites/expr_wink.png", burst: ["🌙", "✨", "☀️"], msg: "Wink! Cozy clock check" },
-    5: { src: "/media/sprites/expr_puppy.png", burst: ["🫶", "❤️", "🐾"], msg: "Best duo forever 🫶" },
-    6: { src: "/media/sprites/body_ring_ready.png", burst: ["🌀", "⚡", "👑"], msg: "Vogue & Zoomies champion!" },
-  };
-
-  function seasonOfMonth(monthKey) {
-    const m = parseInt(String(monthKey || "").split("-")[1], 10);
-    if (m >= 3 && m <= 5) return "spring";
-    if (m >= 6 && m <= 8) return "summer";
-    if (m >= 9 && m <= 11) return "autumn";
-    return "winter";
-  }
-
-  function clockMoodNote(h) {
-    if (h < 5) return "🌙 Midnight cuddle check";
-    if (h < 10) return "☀️ Early morning stretch";
-    if (h < 14) return "🎾 Midday walk & fetch";
-    if (h < 18) return "⚡ Golden-hour peak zoomies!";
-    if (h < 21) return "🌆 Sunset stroll";
-    return "🛋️ Evening belly rubs";
-  }
-
-  function renderFaceStickersHtml(yr, faceId) {
-    const list = state.wrappedStickers[`${yr}:${faceId}`] || [];
-    return list
+  function buildBeadWordHtml(word) {
+    const rots = [-6, 4, -3, 5, -5, 4];
+    const ys = [0, -3, 2, -2, 1, -3];
+    return String(word)
+      .split("")
       .map(
-        (s, idx) =>
-          `<button class="z-placed-sticker" type="button" data-sticker-idx="${idx}" style="left:${s.x}%; top:${s.y}%; --srot:${s.rot}deg;" aria-label="Sticker ${escapeHtml(s.emoji)}">${escapeHtml(s.emoji)}</button>`
+        (ch, i) =>
+          `<span class="sw-bead" style="--brot:${rots[i % rots.length]}deg; --by:${ys[i % ys.length]}px;">${escapeHtml(ch)}</span>`
       )
       .join("");
   }
 
-  function spawnWrappedBurst(clientX, clientY, emojis) {
-    const theater = $("#wrapped-stage .zine-theater");
-    if (!theater) return;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = theater.getBoundingClientRect();
-    const ox = clientX - rect.left;
-    const oy = clientY - rect.top;
-    const pool = emojis && emojis.length ? emojis : ["🐾", "✨"];
-    for (let i = 0; i < 7; i++) {
-      const sp = document.createElement("span");
-      sp.className = "z-burst-particle";
-      sp.textContent = pool[i % pool.length];
-      const ang = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.4;
-      const dist = 34 + Math.random() * 44;
-      sp.style.left = `${ox.toFixed(1)}px`;
-      sp.style.top = `${oy.toFixed(1)}px`;
-      sp.style.setProperty("--bx", `${(Math.cos(ang) * dist).toFixed(1)}px`);
-      sp.style.setProperty("--by", `${(Math.sin(ang) * dist - 24).toFixed(1)}px`);
-      sp.style.setProperty("--br", `${Math.round((Math.random() - 0.5) * 46)}deg`);
-      theater.appendChild(sp);
-      setTimeout(() => sp.remove(), 860);
-    }
-  }
-
-  function renderZineSheets(d, yrLabel) {
+  function buildMeadowObjects(d, yrLabel) {
     const t = d.takeover || {};
     const cal = d.calendar || {};
     const clk = d.clock || {};
-    const turf = d.turf || {};
     const duo = d.duo || {};
+    const turf = d.turf || {};
     const gvc = d.glamour_vs_chaos || {};
-    const per = d.persona || {};
-    const awards = (d.awards || []).slice(0, 4);
     const big = cal.biggest_day || {};
-    const pm = cal.peak_month || {};
-    const votes = state.wrappedVotes || { vogue: 12, zoomies: 15 };
-
-    // Sheet 0 Front: Full-Bleed Indie Zine Cover
-    const coverSrc = big.src || per.cover_src || "";
-    const coverPos = big.pos || per.cover_pos || "50% 45%";
-    const f0Front = `
-      <div class="zine-face front z-stock-cover" data-face="0-front">
-        <div class="z-cover-wrap">
-          ${coverSrc ? `<img class="z-cover-photo" src="${escapeHtml(assetUrl(coverSrc))}" style="object-position:${escapeHtml(coverPos)};" alt="Snowy ${escapeHtml(yrLabel)} Zine Cover"/>` : ""}
-          <div class="z-cover-vignette" aria-hidden="true"></div>
-          <div class="z-cover-top">
-            <span class="z-cover-tag dark">ISSUE NO. 01 · ${escapeHtml(yrLabel.toUpperCase())}</span>
-            <span class="z-cover-tag lime">ICLOUD ARCHIVE</span>
-          </div>
-          <div class="z-cover-stickers">
-            <div class="z-dymo big">SNOWY</div>
-            <div class="z-dymo accent" style="--rot:-2.8deg;">${escapeHtml(yrLabel.toUpperCase())} SCRAPBOOK</div>
-            <div class="z-dymo" style="--rot:2deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS · ${escapeHtml(t.share_pct)}% OF ROLL</div>
-            <div class="z-cover-colophon">
-              <span>SF → LA ↔ SHANGHAI · AUSTRALIAN LABRADOODLE</span>
-              <span class="z-cover-cta">OPEN 🐾</span>
-            </div>
-          </div>
-        </div>
-      </div>`;
-
-    // Page 01 (Sheet 0 Back): Camera Roll Takeover
-    const r = 36;
-    const circ = 2 * Math.PI * r;
-    const dash = ((t.share_pct || 0) / 100) * circ;
-    const yoyHtml = t.yoy_growth_pct != null
-      ? `<span class="w-yoy-pill">📈 ${t.yoy_growth_pct >= 0 ? "+" : ""}${t.yoy_growth_pct}% vs prior year (${t.yoy_multiplier}×)</span>`
-      : "";
-    const f0Back = `
-      <div class="zine-face back z-stock-espresso" data-face="0-back">
-        <div class="zine-page-inner z-gutter-right z-col-between">
-          <div>
-            <div class="z-kicker">01 · CAMERA ROLL TAKEOVER · ${escapeHtml(yrLabel)}</div>
-            <div class="z-hero-num"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span></div>
-            <h3 class="z-h3">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
-            <p class="z-lead">
-              Out of <strong>${(t.library_total || 0).toLocaleString()}</strong> total items in Yana's ${escapeHtml(yrLabel)} iCloud library,
-              <strong data-countup="${t.snowy_total || 0}">${(t.snowy_total || 0).toLocaleString()}</strong> starred Snowy — plus
-              <strong>${escapeHtml(t.video_minutes)} minutes</strong> of video (≈ ${escapeHtml(t.movies_equiv)} feature films).
-            </p>
-          </div>
-          <div class="z-takeover-foot">
-            <div class="z-donut-row">
-              <svg viewBox="0 0 92 92" style="width:82px; height:82px; flex-shrink:0;" aria-hidden="true">
-                <circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(166, 108, 62, 0.16)" stroke-width="10"/>
-                <circle cx="46" cy="46" r="${r}" fill="none" stroke="#f06423" stroke-width="10" stroke-linecap="round"
-                  stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 46 46)"/>
-                <text x="46" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#3b2e26">${escapeHtml(t.share_pct)}%</text>
-                <text x="46" y="56" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#8a6c56">SHARE</text>
-              </svg>
-              <div style="display:flex; flex-direction:column; gap:7px;">
-                ${yoyHtml}
-                <div style="font-size:12px; color:#5f4b3e;">
-                  ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
-                </div>
-              </div>
-            </div>
-            <div class="z-folio">01</div>
-          </div>
-        </div>
-      </div>`;
-
-    // Page 02 (Sheet 1 Front): Year Receipt
-    const receiptRows = [
-      ["Photos Snapped", `${(t.photos || 0).toLocaleString()} shots`],
-      ["Video Moments", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
-      ["Hearted Favorites", `★ ${(t.favorites || 0).toLocaleString()}`],
-      ["Yana × Snowy", `${(t.yana_co_count || 0).toLocaleString()} frames`],
-      ["Places Explored", `${(turf.unique_spots || 0).toLocaleString()} pins`],
-      ["iCloud Space Taken", `${escapeHtml(t.storage_gb || 0)} GB`],
-    ];
-    const f1Front = `
-      <div class="zine-face front z-stock-cream" data-face="1-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div class="z-kicker">01 · ITEMIZED CAMERA ROLL AUDIT</div>
-          <aside class="w-receipt-slip z-receipt-center" data-receipt-interactive="1" title="Tap to stamp receipt" aria-label="Snowy iCloud itemized audit receipt">
-            <div class="w-rcpt-head">
-              <div style="font-weight:700; font-size:13px; letter-spacing:0.06em;">SNOWY CAM STUDIO</div>
-              <div style="font-size:10px; opacity:0.68;">ICLOUD AUDIT · ${escapeHtml(yrLabel)} EDITION</div>
-            </div>
-            ${receiptRows
-              .map(
-                ([lbl, val]) => `
-              <div class="w-rcpt-row">
-                <span>${lbl}</span>
-                <span class="w-rcpt-dots" aria-hidden="true"></span>
-                <strong>${val}</strong>
-              </div>`
-              )
-              .join("")}
-            <div class="w-rcpt-total">
-              <span>TOTAL SNOWY ASSETS</span>
-              <span>${(t.snowy_total || 0).toLocaleString()}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; font-size:9.5px; opacity:0.65; margin-top:4px;">
-              <span>HEARTED ITEMS: ★ ${(t.favorites || 0).toLocaleString()}</span>
-              <span>${escapeHtml(yrLabel)} ARCHIVE</span>
-            </div>
-            <div class="w-rcpt-barcode" aria-hidden="true"></div>
-            <span class="z-ink-seal ${state.wrappedReceiptStamped ? "stamped" : ""}" id="z-receipt-seal">PAID IN BELLY RUBS 🐾</span>
-          </aside>
-          <div class="z-folio right">02</div>
-        </div>
-      </div>`;
-
-    // Pages 03 & 04: 12-Month Reel split cleanly across Left Page (JAN-JUN) & Right Page (JUL-DEC)
-    const covers = cal.monthly_covers || [];
-    const seasons = cal.seasons || [];
-    const halfCut = Math.ceil(covers.length / 2);
-    const firstHalf = covers.slice(0, halfCut);
-    const secondHalf = covers.slice(halfCut);
-    const renderMonthCell = (m) => {
-      const sId = seasonOfMonth(m.month);
-      const sCls = state.wrappedSeasonFilter ? (state.wrappedSeasonFilter === sId ? "season-hi" : "season-dim") : "";
-      return `
-      <div class="z-reel-card ${sCls}" data-season="${sId}" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
-        <div class="z-reel-thumb">
-          ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
-          <span class="w-reel-cnt">${m.count}</span>
-        </div>
-        <div class="z-reel-cap">
-          <strong>${escapeHtml(m.short_label)}</strong>
-          <span>${escapeHtml(m.place || "")}</span>
-        </div>
-      </div>`;
-    };
-
-    const sFirst = seasons.slice(0, 2);
-    const sSecond = seasons.slice(2, 4);
-    const renderSeasonBtn = (s) =>
-      `<button class="z-season-btn ${state.wrappedSeasonFilter === s.id ? "active" : ""}" data-season-pick="${escapeHtml(s.id)}" type="button">${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></button>`;
-    const f1Back = `
-      <div class="zine-face back z-stock-film" data-face="1-back">
-        <div class="zine-page-inner z-gutter-right z-col-between">
-          <div>
-            <div class="z-kicker">02 · CONTACT SHEET · PART I</div>
-            <h3 class="z-h3">${escapeHtml(firstHalf[0]?.short_label || "JAN")} — ${escapeHtml(firstHalf[firstHalf.length - 1]?.short_label || "JUN")}</h3>
-            <div class="z-reel-grid wrapped-photo-group">
-              ${firstHalf.map(renderMonthCell).join("")}
-            </div>
-          </div>
-          <div>
-            <div class="z-season-mini">
-              ${sFirst.map(renderSeasonBtn).join("")}
-            </div>
-            <div class="z-folio">03</div>
-          </div>
-        </div>
-      </div>`;
-
-    const f2Front = `
-      <div class="zine-face front z-stock-film" data-face="2-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div>
-            <div class="z-kicker">02 · CONTACT SHEET · PART II</div>
-            <h3 class="z-h3">${escapeHtml(secondHalf[0]?.short_label || "JUL")} — ${escapeHtml(secondHalf[secondHalf.length - 1]?.short_label || "DEC")}</h3>
-            <div class="z-reel-grid wrapped-photo-group">
-              ${secondHalf.map(renderMonthCell).join("")}
-            </div>
-          </div>
-          <div>
-            <div class="z-season-mini">
-              ${sSecond.map(renderSeasonBtn).join("")}
-            </div>
-            <div class="z-folio right">04</div>
-          </div>
-        </div>
-      </div>`;
-
-    // Page 05 (Sheet 2 Back): 365-Day Field Log Heatmap + Weekly Rhythm
-    const f2Back = `
-      <div class="zine-face back z-stock-grid" data-face="2-back">
-        <div class="zine-page-inner z-gutter-right z-col-between">
-          <div>
-            <div class="z-kicker">03 · FIELD NOTEBOOK · 365 DAYS</div>
-            <h3 class="z-h3"><span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> active days · ${cal.longest_streak || 0}d streak</h3>
-            ${pm.label ? `<div style="margin-top:6px;"><button class="w-peak-month-pill z-peak-btn" data-peak-burst="1" type="button">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</button></div>` : ""}
-            <div class="z-heat-box">
-              <div class="w-heat-grid">${buildHeatmapSvg(cal)}</div>
-              <div class="w-heat-legend">
-                <span class="w-heat-readout" id="w-heat-readout">Hover any square · ${escapeHtml(cal.label || "")}</span>
-                <div class="w-heat-scale">
-                  <span>Less</span>
-                  <span class="w-heat-swatch" style="background:#ece6d9;"></span>
-                  <span class="w-heat-swatch" style="background:#fdd1b8;"></span>
-                  <span class="w-heat-swatch" style="background:#fb9b6b;"></span>
-                  <span class="w-heat-swatch" style="background:#f06423;"></span>
-                  <span class="w-heat-swatch" style="background:#a83607;"></span>
-                  <span>More</span>
-                </div>
-              </div>
-              ${buildWeekdayBarsHtml(cal)}
-            </div>
-          </div>
-          <div class="z-folio">05</div>
-        </div>
-      </div>`;
-
-    // Page 06 (Sheet 3 Front): Biggest Shoot Day Polaroid
-    const f3Front = `
-      <div class="zine-face front z-stock-cream" data-face="3-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div class="z-kicker">03 · BIGGEST SHOOT OF ${escapeHtml(yrLabel)}</div>
-          <div class="z-feature-polaroid wrapped-photo-group" ${big.src ? `data-lightbox="${escapeHtml(assetUrl(big.src))}" data-caption="${escapeHtml((big.date || "") + " — Biggest Shoot Day (" + (big.count || 0) + " snaps)")}"` : ""}>
-            ${big.src ? `<img src="${escapeHtml(assetUrl(big.src))}" style="object-position:${escapeHtml(big.pos || "50% 45%")};" alt="Biggest shoot day Snowy" loading="lazy"/>` : ""}
-            <div style="font-family:var(--font-mono); font-size:11px; color:var(--caramel); font-weight:700; margin-top:4px;">👑 ${escapeHtml(big.date || "")} · ${(big.count || 0)} SNAPS IN ONE DAY</div>
-            <strong style="font-size:16px; color:#191614;">${escapeHtml(big.label || "")}</strong>
-          </div>
-          <p class="z-note">The single busiest shutter day across all ${cal.active_days || 0} active days in ${escapeHtml(yrLabel)} — tap print to inspect full size.</p>
-          <div class="z-folio right">06</div>
-        </div>
-      </div>`;
-
-    // Page 07 (Sheet 3 Back): Night Owl + 24h Dial (Pure Deep Midnight Indigo Page)
-    const night = clk.night_owl;
-    const early = clk.early_bird;
-    const f3Back = `
-      <div class="zine-face back z-stock-midnight" data-face="3-back">
-        <div class="zine-page-inner z-gutter-right z-col-between">
-          <div>
-            <div class="z-kicker" style="color:#b197fc;">04 · AFTER HOURS · 24H CLOCK</div>
-            ${
-              night
-                ? `<div class="z-night-card wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(night.src))}" data-caption="${escapeHtml(night.date + " " + night.time + " · Latest Night Owl Snap (" + night.place + ")")}">
-                    <div class="z-photo-meta"><span>🌙 NIGHT OWL · ${escapeHtml(night.time)}</span><strong>${escapeHtml(night.date)} · ${escapeHtml(night.place)}</strong></div>
-                    <img src="${escapeHtml(assetUrl(night.src))}" style="object-position:${escapeHtml(night.pos || "50% 45%")};" alt="Late night Snowy" loading="lazy"/>
-                  </div>`
-                : `<div class="z-night-card">No midnight camera shots in ${escapeHtml(yrLabel)} — good sleep discipline!</div>`
-            }
-          </div>
-          <div class="z-clock-compact">
-            ${buildClockSvg(clk)}
-            <div class="w-clock-readout z-clock-readout" id="w-clock-readout">Peak: ${escapeHtml(clk.peak_hour_label || "")} · Hover spokes</div>
-          </div>
-          <div class="z-folio light">07</div>
-        </div>
-      </div>`;
-
-    // Page 08 (Sheet 4 Front): Early Bird Portrait (Pure Warm Dawn Cream Page)
-    const f4Front = `
-      <div class="zine-face front z-stock-dawn" data-face="4-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div>
-            <div class="z-kicker">04 · FIRST LIGHT · PEAK ZOOMIES</div>
-            ${
-              early
-                ? `<div class="z-dawn-card wrapped-photo-group" data-lightbox="${escapeHtml(assetUrl(early.src))}" data-caption="${escapeHtml(early.date + " " + early.time + " · Earliest Morning Snap (" + early.place + ")")}">
-                    <div class="z-photo-meta dark"><span>☀️ EARLY BIRD · ${escapeHtml(early.time)}</span><strong>${escapeHtml(early.date)} · ${escapeHtml(early.place)}</strong></div>
-                    <img src="${escapeHtml(assetUrl(early.src))}" style="object-position:${escapeHtml(early.pos || "50% 45%")};" alt="Early morning Snowy" loading="lazy"/>
-                  </div>`
-                : `<div class="z-dawn-card">No crack-of-dawn camera shots in ${escapeHtml(yrLabel)}.</div>`
-            }
-          </div>
-          <div class="z-dawn-callout">
-            <span style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:#b43e0d;">PRIME ZOOMIE WINDOW</span>
-            <strong style="font-family:var(--font-display); font-size:24px; color:#191614;">${escapeHtml(clk.peak_hour_label || "15:00–16:00")}</strong>
-            <span style="font-size:12px; color:#6f655c;">Golden-hour walks &amp; after-nap energy peak.</span>
-          </div>
-          <div class="z-folio right">08</div>
-        </div>
-      </div>`;
-
-    const renderEditorialShot = (item, idxShot, badgeTxt, clsName = "") => `
-      <div class="z-ed-shot ${clsName}" data-lightbox="${escapeHtml(assetUrl(item.src))}" data-caption="${escapeHtml(badgeTxt + " · " + item.date + " · " + item.place)}">
-        <img src="${escapeHtml(assetUrl(item.src))}" style="object-position:${escapeHtml(item.pos || "50% 45%")};" alt="Snowy editorial ${idxShot + 1}" loading="lazy"/>
-        <div class="z-ed-foot">
-          <div><strong>${escapeHtml(item.date)}</strong> · ${escapeHtml(item.place)}</div>
-          <span class="w-gvc-badge" style="margin-top:2px;">${escapeHtml(badgeTxt)}</span>
-        </div>
-      </div>`;
-
-    // Page 09 (Sheet 4 Back): Yana x Snowy · Best Duo Collage
-    const duoPhotos = duo.photos || [];
-    const f4Back = `
-      <div class="zine-face back z-stock-duo" data-face="4-back">
-        <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
-          <div>
-            <div class="z-kicker">05 · YANA × SNOWY · BEST DUO</div>
-            <h3 class="z-h3"><span data-countup="${duo.count || t.yana_co_count || 0}">${(duo.count || t.yana_co_count || 0).toLocaleString()}</span> moments together</h3>
-            <div class="z-duo-stats">
-              <span class="z-duo-pill">🫶 ${duo.days || 0} days side by side</span>
-              <span class="z-duo-pill mint">📸 ${duo.pct || 0}% of Snowy's roll</span>
-            </div>
-            <div class="z-ed-collage duo" style="margin-top:10px;">
-              ${duoPhotos
-                .map((p, k) => renderEditorialShot(p, k, p.fav ? "★ Hearted" : "Together", k === 0 ? "hero" : ""))
-                .join("")}
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <p class="z-note" style="margin:0;">Walks, park breaks &amp; couch cuddles — always in the same frame.</p>
-            <div class="z-folio">09</div>
-          </div>
-        </div>
-      </div>`;
-
-    // Page 10 (Sheet 5 Front): Boarding Pass & Visa Page
-    const spots = (turf.top_spots || []).slice(0, 5);
-    const maxSpot = Math.max(1, ...spots.map((s) => s.photos || 0));
-    const farKm = turf.furthest_trip?.km || 0;
-    const farCode = (turf.cities || []).includes("Bangkok") ? "BKK" : "AWAY";
-    const f5Front = `
-      <div class="zine-face front z-stock-sage" data-face="5-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div>
-            <div class="z-kicker">06 · PASSPORT &amp; TURF · ${turf.unique_spots || 0} PINS</div>
-            <div class="z-ticket-card" data-passport-interactive="1" title="Tap to stamp passport">
-              <div class="w-bp-head" style="padding:7px 12px;">
-                <span>✈ SNOWY AIRWAYS</span>
-                <span>${farKm.toLocaleString()} KM TRIP</span>
-              </div>
-              <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px; position:relative;">
-                <div class="w-boarding-route" style="padding:7px 10px;">
-                  <div><div style="font-size:9px; opacity:0.65;">BASE</div><strong style="font-size:18px;">SHA</strong></div>
-                  <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
-                    <path d="M 6 22 Q 80 0 154 22" fill="none" stroke="#ff8c55" stroke-width="2" stroke-dasharray="4 3"/>
-                    <text x="80" y="29" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8c55">✈ ${farKm.toLocaleString()} KM</text>
-                  </svg>
-                  <div style="text-align:right;"><div style="font-size:9px; opacity:0.65;">FARTHEST</div><strong style="font-size:18px;">${farCode}</strong></div>
-                </div>
-                <div class="w-stamp-row" style="gap:6px;">
-                  ${(turf.cities || []).map((c) => `<span class="w-passport-stamp" style="padding:4px 9px; font-size:11px;">✈ ${escapeHtml(c)}</span>`).join("")}
-                </div>
-                <span class="z-ink-seal passport ${state.wrappedPassportStamped ? "stamped" : ""}" id="z-passport-seal">GOOD BOY CLEARED ✈</span>
-              </div>
-            </div>
-            <div style="font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); font-weight:700; margin:12px 0 6px;">TOP OUTDOOR TURF (EXCL. HOME)</div>
-            <div style="display:flex; flex-direction:column; gap:7px;">
-              ${spots
-                .map(
-                  (sp, i) => `
-                <div class="w-turf-item" style="font-size:12px;">
-                  <span style="font-family:var(--font-mono); font-weight:700; color:#f06423;">#${i + 1}</span>
-                  <div>
-                    <div style="font-weight:700;">${escapeHtml(sp.name)}</div>
-                    <div class="w-lens-bar-bg" style="height:5px; margin-top:2px;"><div class="w-lens-bar-fill" style="width:${Math.max(8, Math.round(((sp.photos || 0) / maxSpot) * 100))}%"></div></div>
-                  </div>
-                  <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-muted);">${sp.days}d · ${sp.photos}</span>
-                </div>`
-                )
-                .join("")}
-            </div>
-          </div>
-          <div class="z-folio right">10</div>
-        </div>
-      </div>`;
-
-    // Pages 11 & 12: VOGUE DOODLE vs ZOOMIES TABLOID
-    const glam = gvc.glamour || [];
-    const chs = gvc.chaos || [];
-
-    const f5Back = `
-      <div class="zine-face back z-stock-gallery" data-face="5-back">
-        <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
-          <div>
-            <div class="z-kicker">07 · COVER STAR EDITION</div>
-            <div class="w-vogue-masthead" style="font-size:18px; margin-bottom:8px;">VOGUE DOODLE · TOP 3</div>
-            <div class="z-ed-collage">
-              ${glam.map((g, k) => renderEditorialShot(g, k, g.fav ? "★ Hearted" : `Score ${g.score}`, k === 0 ? "hero" : "")).join("")}
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <button class="z-vote-btn vogue" data-vote="vogue" type="button">✨ Team Vogue <strong data-vcount="vogue">${votes.vogue}</strong></button>
-            <div class="z-folio" style="margin:0;">11</div>
-          </div>
-        </div>
-      </div>`;
-
-    const f6Front = `
-      <div class="zine-face front z-stock-kraft" data-face="6-front">
-        <div class="zine-page-inner z-gutter-left z-col-between wrapped-photo-group">
-          <div>
-            <span class="w-tabloid-stamp" style="margin-bottom:8px;">💨 SHUTTER COULDN'T KEEP UP</span>
-            <div class="z-ed-collage chaos">
-              ${chs
-                .map((c, k) =>
-                  renderEditorialShot(
-                    c,
-                    k,
-                    c.caption.replace(/\s*[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}\uFE0F]+$/gu, ""),
-                    k === 0 ? "hero" : ""
-                  )
-                )
-                .join("")}
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <button class="z-vote-btn zoomies" data-vote="zoomies" type="button">💨 Team Zoomies <strong data-vcount="zoomies">${votes.zoomies}</strong></button>
-            <div class="z-folio right" style="margin:0;">12</div>
-          </div>
-        </div>
-      </div>`;
-
-    // Sheet 6 Back: Back Cover (Storybook Finale & 2x2 Superlative Stickers)
-    const superBooper = state.wrappedBooped.length >= 6;
-    const f6Back = `
-      <div class="zine-face back z-stock-velvet" data-face="6-back" data-cover="back">
-        <div class="zine-page-inner z-col-between">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="z-kicker">08 · STORYBOOK FINALE &amp; SUPERLATIVES</div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                ${superBooper ? `<span class="z-boop-trophy">🏆 Super Booper 6/6</span>` : ""}
-                <button class="z-tag-celebrate" data-celebrate="1" type="button" title="Launch celebration confetti">#0425-SNOWY 🎉</button>
-              </div>
-            </div>
-            <div class="w-holo-card z-back-holo" id="w-holo-card">
-              <span class="w-holo-sheen" aria-hidden="true"></span>
-              ${
-                per.cover_src
-                  ? `<img class="w-persona-cover z-back-cover-img wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Storybook Cover")}"/>`
-                  : ""
-              }
-              <div style="position:relative; z-index:1; min-width:0;">
-                <span class="w-holo-foil-bar" style="font-size:9px;">✦ ${escapeHtml(yrLabel.toUpperCase())} EDITION · GOOD BOY SCRAPBOOK</span>
-                <h4 style="margin:5px 0 3px; font-family:var(--font-display); font-size:19px; line-height:1.1; color:#3b2e26;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
-                <p style="margin:0; font-size:11.5px; color:#6b5749; line-height:1.38;">${escapeHtml(per.subtitle || "")}</p>
-                <div class="z-back-badges">
-                  ${(per.badges || []).map((b) => `<div class="w-pbadge" style="padding:4px 7px; font-size:10.5px;">${escapeHtml(b)}</div>`).join("")}
-                </div>
-              </div>
-            </div>
-            <div class="z-awards-grid">
-              ${awards
-                .map(
-                  (aw, idx) => `
-                <button class="z-award-sticker" type="button" data-award-idx="${idx}" data-award-icon="${aw.icon}" title="Tap to pop!">
-                  <div class="z-aw-top">
-                    <span class="z-aw-icon">${aw.icon}</span>
-                    <span class="z-aw-title">${escapeHtml(aw.title)}</span>
-                  </div>
-                  <div class="z-aw-stat">${escapeHtml(aw.stat)}</div>
-                  <div class="z-aw-detail">${escapeHtml(aw.detail)}</div>
-                </button>`
-                )
-                .join("")}
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">Save Poster</button>
-              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">Copy</button>
-            </div>
-            <div class="z-folio">FIN 🐾</div>
-          </div>
-        </div>
-      </div>`;
-
-    const decorateFace = (faceHtml, faceId, addCurl = false) => {
-      const curlHtml = addCurl ? `<span class="z-page-curl" aria-hidden="true"></span>` : "";
-      const stickerLayer = `<div class="z-sticker-layer" data-sticker-face="${faceId}">${renderFaceStickersHtml(state.wrappedYear, faceId)}</div>`;
-      return faceHtml.replace(/<\/div>\s*$/, `${curlHtml}${stickerLayer}</div>`);
-    };
+    const topSpots = (turf.top_spots || []).slice(0, 3).map((s) => s.name).join(" · ");
+    const glam = gvc.glamour?.[0] || {};
+    const night = clk.night_owl || {};
+    const duoLead = duo.photos?.[1] || duo.photos?.[0] || {};
 
     return [
-      [decorateFace(f0Front, "0-front"), decorateFace(f0Back, "0-back")],
-      [decorateFace(f1Front, "1-front", true), decorateFace(f1Back, "1-back")],
-      [decorateFace(f2Front, "2-front", true), decorateFace(f2Back, "2-back")],
-      [decorateFace(f3Front, "3-front", true), decorateFace(f3Back, "3-back")],
-      [decorateFace(f4Front, "4-front", true), decorateFace(f4Back, "4-back")],
-      [decorateFace(f5Front, "5-front", true), decorateFace(f5Back, "5-back")],
-      [decorateFace(f6Front, "6-front", true), decorateFace(f6Back, "6-back")],
+      {
+        id: "ball",
+        label: "Ball #1",
+        kicker: "CAMERA ROLL TAKEOVER",
+        title: `${t.share_pct || 0}% of Yana's ${yrLabel} Library`,
+        copy: `Out of ${(t.library_total || 0).toLocaleString()} items, ${(t.snowy_total || 0).toLocaleString()} starred Snowy (${(t.photos || 0).toLocaleString()} photos, ${t.video_minutes || 0}m video, ${t.storage_gb || 0} GB).`,
+        thumb: big.src || glam.src || "",
+        thumbPos: big.pos || "50% 45%",
+        renderThumb: `<img class="sw-obj-img" src="./media/sprites/gigwi_ball_real.png" alt="Snowy's favorite ball" />`,
+      },
+      {
+        id: "streak",
+        label: "Biggest Day",
+        kicker: `${cal.active_days || 0} ACTIVE DAYS · ${cal.longest_streak || 0}D STREAK`,
+        title: `${big.date || ""} — ${big.count || 0} snaps`,
+        copy: `${big.label || "Record shutter day!"} Peak month was ${cal.peak_month?.label || "June"} with ${(cal.peak_month?.count || 0).toLocaleString()} moments.`,
+        thumb: big.src || "",
+        thumbPos: big.pos || "50% 45%",
+        renderThumb: `<img class="sw-obj-img" src="./media/sprites/body_hold_ball.png" alt="Snowy holding ball" />`,
+      },
+      {
+        id: "rhythm",
+        label: "Zoomies Hour",
+        kicker: "24H RHYTHM",
+        title: `Prime window: ${clk.peak_hour_label || "15:00–16:00"}`,
+        copy: `${night.time ? `Night owl check-in at ${night.time} (${night.date}). ` : ""}Early bird wake-up at ${clk.early_bird?.time || "08:00"} — happiest on golden-hour walks.`,
+        thumb: clk.early_bird?.src || night.src || "",
+        thumbPos: clk.early_bird?.pos || "50% 45%",
+        renderThumb: `<img class="sw-obj-img" src="./media/sprites/frisbee_real.png" alt="Backup frisbee" />`,
+      },
+      {
+        id: "duo",
+        label: "Yana × Snowy",
+        kicker: "BEST DUO",
+        title: `${(duo.count || t.yana_co_count || 0).toLocaleString()} frames together`,
+        copy: `${duo.days || 0} days side by side (${duo.pct || 0}% of Snowy's entire roll). Walks, park naps, and couch selfies in the same frame.`,
+        thumb: duoLead.src || "",
+        thumbPos: duoLead.pos || "50% 42%",
+        renderThumb: `
+          <div class="sw-obj-polaroid">
+            ${duoLead.src ? `<img src="${escapeHtml(assetUrl(duoLead.src))}" style="object-position:${escapeHtml(duoLead.pos || "50% 42%")};" alt="Yana and Snowy" />` : ""}
+          </div>`,
+      },
+      {
+        id: "passport",
+        label: "Passport",
+        kicker: `${turf.unique_spots || 0} GPS PINS · ${(turf.cities || []).join(" · ")}`,
+        title: `${(turf.furthest_trip?.km || 0).toLocaleString()} km to ${turf.furthest_trip?.name || "Bangkok"}`,
+        copy: `Top outdoor lawns (excluding home): ${topSpots || "Shanghai Riverside"}.`,
+        thumb: glam.src || "",
+        thumbPos: glam.pos || "50% 45%",
+        renderThumb: `
+          <div class="sw-obj-ticket">
+            <div style="font-family:var(--font-mono); font-size:9px; color:#f06423; font-weight:700;">SNOWY AIR</div>
+            <div style="font-family:var(--font-display); font-size:16px; margin:2px 0;">SHA → BKK</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:#6c6359;">${(turf.furthest_trip?.km || 0).toLocaleString()} KM</div>
+          </div>`,
+      },
+      {
+        id: "editorial",
+        label: "Moods",
+        kicker: "VOGUE VS. ZOOMIES",
+        title: `${(gvc.glamour || []).length} Cover Stars vs. ${(gvc.chaos || []).length} Blurs`,
+        copy: `Collected ★ ${(t.favorites || 0).toLocaleString()} hearted portraits alongside chaotic mid-sprint shutter blurs.`,
+        thumb: gvc.chaos?.[0]?.src || glam.src || "",
+        thumbPos: gvc.chaos?.[0]?.pos || "50% 45%",
+        renderThumb: `<img class="sw-obj-img" src="./media/sprites/expr_laugh.png" alt="Laughing Snowy" />`,
+      },
     ];
   }
 
-  function animateWrappedCounters() {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    $$("#wrapped-stage [data-countup]").forEach((el) => {
-      const target = parseFloat(el.dataset.countup);
-      if (!Number.isFinite(target) || target <= 0) return;
-      const dec = Number(el.dataset.decimals || 0);
-      const suffix = el.dataset.suffix || "";
-      const start = performance.now();
-      const dur = 480;
-      const step = (now) => {
-        const p = Math.min(1, (now - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const val = target * eased;
-        el.textContent = (dec > 0 ? val.toFixed(dec) : Math.round(val).toLocaleString()) + suffix;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+  function renderSwEnvelope(d, yrLabel) {
+    const t = d.takeover || {};
+    return `
+      <div class="sw-envelope" id="sw-envelope" style="--tear-pct:0;">
+        <div class="sw-env-top">
+          <span class="sw-env-chip coral" style="--srot:-5deg;">EDITION ${escapeHtml(yrLabel.toUpperCase())}</span>
+          <img class="sw-env-sticker" src="./media/sprites/body_hold_ball.png" style="--srot:3deg;" alt="Snowy sticker" />
+          <span class="sw-env-chip lime" style="--srot:4deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS</span>
+        </div>
+        <div class="sw-tear-band" id="sw-tear-band" role="button" tabindex="0" aria-label="Pull or click to open Snowy's year in review">
+          <div class="sw-tear-fill"></div>
+          <span class="sw-pull-handle" id="sw-pull-handle">→ Pull to open ${escapeHtml(yrLabel)}</span>
+          <span class="sw-tear-hint">Drag across or tap to open</span>
+        </div>
+        <div class="sw-env-bottom">
+          <img class="sw-env-sticker" src="./media/sprites/gigwi_ball_real.png" style="--srot:-10deg; height:84px;" alt="Ball sticker" />
+          <span class="sw-env-chip" style="--srot:2deg;">SF → LA ↔ SHANGHAI</span>
+          <img class="sw-env-sticker" src="./media/sprites/expr_laugh.png" style="--srot:6deg;" alt="Happy Snowy sticker" />
+        </div>
+      </div>`;
   }
 
-  function applyZineProgress(rawP) {
-    const maxP = ZINE_SPREADS.length - 1;
-    const p = Math.max(0, Math.min(maxP, Number.isFinite(rawP) ? rawP : 0));
-    state.wrappedProgress = p;
-    const book = $("#zine-book");
-    if (!book) return;
+  function renderSwMeadow(d, yrLabel) {
+    const t = d.takeover || {};
+    const cal = d.calendar || {};
+    const duo = d.duo || {};
+    const objects = buildMeadowObjects(d, yrLabel);
+    const activeObj = objects.find((o) => o.id === state.wrappedSelectedObj) || null;
+    const beadYr = state.wrappedYear === "all" ? "ALL" : state.wrappedYear;
 
-    const lastInner = maxP - 1;
-    const tx = p < 1 ? -25 * (1 - p) : p > lastInner ? 25 * (p - lastInner) : 0;
-    book.style.setProperty("--book-tx", `${tx.toFixed(3)}%`);
+    const hillsSvg = `
+      <svg class="sw-meadow-svg" viewBox="0 0 1120 560" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,180 Q180,90 420,160 T880,140 T1120,170 L1120,560 L0,560 Z" fill="#92ba5b"/>
+        <path d="M0,250 Q290,150 610,235 T1120,210 L1120,560 L0,560 Z" fill="#84ad4f"/>
+        <path d="M0,330 Q220,250 520,310 T960,290 T1120,330 L1120,560 L0,560 Z" fill="#9ec568"/>
+        <path d="M0,415 Q380,360 760,420 T1120,395 L1120,560 L0,560 Z" fill="#8ab353"/>
+        <g stroke="rgba(42,60,18,0.22)" stroke-width="2" stroke-linecap="round">
+          <line x1="92" y1="210" x2="88" y2="196"/><line x1="240" y1="145" x2="245" y2="131"/>
+          <line x1="410" y1="280" x2="404" y2="266"/><line x1="680" y1="190" x2="686" y2="176"/>
+          <line x1="890" y1="260" x2="896" y2="246"/><line x1="1010" y1="365" x2="1004" y2="352"/>
+          <line x1="160" y1="380" x2="165" y2="366"/><line x1="560" y1="400" x2="554" y2="386"/>
+        </g>
+      </svg>`;
 
-    const leftStack = p < 0.35 ? 0 : Math.max(0, Math.min(6, p - 0.3));
-    const rightStack = p > maxP - 0.35 ? 0 : Math.max(0, Math.min(6, (maxP - 0.7) - p));
-    book.style.setProperty("--left-stack", leftStack.toFixed(2));
-    book.style.setProperty("--right-stack", rightStack.toFixed(2));
+    const bubbleHtml = activeObj
+      ? `
+        <div class="sw-paper-bubble">
+          ${
+            activeObj.thumb
+              ? `<img class="sw-bubble-thumb" src="${escapeHtml(assetUrl(activeObj.thumb))}" style="object-position:${escapeHtml(activeObj.thumbPos)};" data-lightbox="${escapeHtml(assetUrl(activeObj.thumb))}" data-caption="${escapeHtml(activeObj.title)}" alt="${escapeHtml(activeObj.title)}" />`
+              : ""
+          }
+          <div class="sw-bubble-body">
+            <div class="sw-bubble-kicker">${escapeHtml(activeObj.kicker)}</div>
+            <h3 class="sw-bubble-title">${escapeHtml(activeObj.title)}</h3>
+            <p class="sw-bubble-copy">${escapeHtml(activeObj.copy)}</p>
+          </div>
+          <button class="sw-bubble-close" id="sw-bubble-close" type="button" aria-label="Close note">×</button>
+        </div>`
+      : `<p class="sw-meadow-prompt">click on each object below to explore snowy's ${escapeHtml(yrLabel)} ↓</p>`;
 
-    const sheets = Array.from(book.querySelectorAll(".zine-sheet"));
-    const N = sheets.length;
-    const settled = Math.max(0, Math.min(maxP, Math.round(p)));
-    const pop = Math.max(0, 1 - Math.abs(p - settled) * 2.2);
-    book.dataset.spread = String(settled);
-    book.style.setProperty("--pop", pop.toFixed(3));
+    return `
+      <section class="sw-meadow" aria-label="Snowy meadow object collage">
+        ${hillsSvg}
+        <button class="sw-reseal-btn" id="btn-sw-reseal" type="button">Reseal envelope</button>
 
-    const standee = $("#zine-popup-standee");
-    const standeeImg = $("#zine-standee-img");
-    const standeeTip = $("#zine-standee-tip");
-    const standeeData = WRAPPED_STANDEES[settled];
-    if (standee && standeeImg) {
-      if (standeeData && pop > 0.12) {
-        const targetSrc = assetUrl(standeeData.src);
-        if (standeeImg.getAttribute("src") !== targetSrc) {
-          standeeImg.setAttribute("src", targetSrc);
-        }
-        if (standeeTip) {
-          const isBooped = state.wrappedBooped.includes(settled);
-          standeeTip.textContent = isBooped ? "Booped! 🐾" : "Boop me!";
-          standee.classList.toggle("booped", isBooped);
-        }
-        standee.classList.remove("hidden");
-        standee.style.setProperty("--standee-pop", pop.toFixed(3));
+        <div class="sw-meadow-head">
+          <div class="sw-bead-row">
+            ${buildBeadWordHtml("SNOWY")}
+            <span class="sw-bead-gap" aria-hidden="true"></span>
+            ${buildBeadWordHtml(beadYr)}
+          </div>
+          <p class="sw-meadow-lead">
+            hi! snowy claimed <strong>${escapeHtml(t.share_pct)}%</strong> of yana's ${escapeHtml(yrLabel.toLowerCase())} camera roll —
+            ${(t.snowy_total || 0).toLocaleString()} moments, ${cal.active_days || 0} active days,
+            and ${(duo.count || t.yana_co_count || 0).toLocaleString()} frames together :)
+          </p>
+        </div>
+
+        <div class="sw-bubble-stage" id="sw-bubble-slot">
+          ${bubbleHtml}
+        </div>
+
+        <div class="sw-objects-shelf">
+          ${objects
+            .map(
+              (o) => `
+            <button class="sw-obj-btn ${state.wrappedSelectedObj === o.id ? "active" : ""}" data-sw-obj="${o.id}" type="button">
+              ${o.renderThumb}
+              <span class="sw-obj-label">${escapeHtml(o.label)}</span>
+            </button>`
+            )
+            .join("")}
+        </div>
+      </section>`;
+  }
+
+  function renderSwArcCarousel(d) {
+    const cal = d.calendar || {};
+    const covers = cal.monthly_covers || [];
+    if (state.wrappedArcIdx >= covers.length) state.wrappedArcIdx = Math.max(0, Math.floor(covers.length / 2));
+    state.wrappedArcCurrent = state.wrappedArcIdx;
+    const focusM = covers[state.wrappedArcIdx] || {};
+
+    const cloudsSvg = `
+      <svg class="sw-cloud-top-left" viewBox="0 0 220 120" aria-hidden="true">
+        <path d="M0,0 L205,0 Q208,42 170,56 Q162,90 120,86 Q95,112 52,98 Q18,105 0,78 Z" fill="#f7f4eb"/>
+      </svg>
+      <svg class="sw-cloud-top-right" viewBox="0 0 230 120" aria-hidden="true">
+        <path d="M230,0 L24,0 Q20,46 60,58 Q74,94 118,86 Q152,110 192,94 Q220,98 230,72 Z" fill="#f7f4eb"/>
+      </svg>
+      <svg class="sw-cloud-bottom" viewBox="0 0 1120 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,100 L0,44 Q48,8 108,38 Q170,2 246,42 Q324,8 408,44 Q488,10 568,46 Q646,12 728,44 Q810,6 894,42 Q978,10 1054,40 Q1090,26 1120,46 L1120,100 Z" fill="#f7f4eb"/>
+      </svg>`;
+
+    return `
+      <section class="sw-arc-section" aria-label="12-month watercolor 3D arc gallery">
+        ${cloudsSvg}
+        <div class="sw-arc-head">
+          <div class="sw-arc-kicker">12 MONTHS OF SNOWY · DRAG THE ARCH</div>
+          <h3 class="sw-arc-title" id="sw-arc-title">${escapeHtml(focusM.short_label || "2026")}</h3>
+          <p class="sw-arc-sub" id="sw-arc-sub">${focusM.count || 0} snaps · ${escapeHtml(focusM.place || "Shanghai")} · ${escapeHtml(focusM.date || "")}</p>
+        </div>
+
+        <div class="sw-arc-viewport" id="sw-arc-viewport">
+          ${covers
+            .map(
+              (m, i) => `
+            <div class="sw-arc-card" data-sw-card="${i}">
+              <img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy" />
+              <div class="sw-arc-cap">
+                <strong>${escapeHtml(m.short_label)}</strong>
+                <span>${m.count} snaps</span>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+
+        <div class="sw-arc-nav">
+          <button class="sw-nav-pill" id="btn-sw-prev" type="button">← Prev</button>
+          <span class="sw-arc-counter" id="sw-arc-counter">${state.wrappedArcIdx + 1} / ${covers.length}</span>
+          <button class="sw-nav-pill" id="btn-sw-next" type="button">Next →</button>
+        </div>
+      </section>`;
+  }
+
+  function renderSwFireworks(d, yrLabel) {
+    const per = d.persona || {};
+    const duo = d.duo || {};
+    const t = d.takeover || {};
+    const cal = d.calendar || {};
+    return `
+      <section class="sw-fireworks-section" aria-label="Snowy photo fireworks finale">
+        <div class="sw-fw-sky">
+          <div class="sw-fw-hud">
+            <div>
+              <div class="sw-fw-title">${escapeHtml(yrLabel)} Photo Fireworks</div>
+              <div class="sw-fw-sub">Every burst blooms from Snowy's real camera roll — click anywhere in the sky</div>
+            </div>
+            <button class="sw-fw-btn" id="btn-sw-fireworks" type="button">Launch Fireworks</button>
+          </div>
+          <canvas id="sw-fireworks" aria-label="Interactive Snowy photo fireworks canvas"></canvas>
+        </div>
+
+        <div class="sw-finale-foot">
+          <div>
+            <div class="sw-finale-kicker">STORYBOOK FINALE · ${escapeHtml(yrLabel.toUpperCase())}</div>
+            <h3 class="sw-finale-title">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h3>
+            <p class="sw-finale-sub">${escapeHtml(per.subtitle || "")}</p>
+            <div class="sw-finale-stats">
+              <span>${escapeHtml(t.share_pct)}% Camera Roll</span>
+              <span>${t.video_minutes || 0}m Video</span>
+              <span>${(duo.count || t.yana_co_count || 0).toLocaleString()} With Yana</span>
+              <span>${cal.longest_streak || 0}d Streak</span>
+            </div>
+          </div>
+          <div class="sw-finale-actions">
+            <button id="btn-download-wrapped" class="btn btn-primary" type="button">Save Poster</button>
+            <button id="btn-copy-wrapped" class="btn btn-tangerine" type="button">Copy</button>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function updateSwArcPositions(d) {
+    const covers = d.calendar?.monthly_covers || [];
+    const cards = $$("#sw-arc-viewport .sw-arc-card");
+    if (!cards.length) return;
+    const stepDeg = window.innerWidth <= 860 ? 15 : 13.5;
+
+    cards.forEach((el, i) => {
+      const off = i - state.wrappedArcCurrent;
+      const abs = Math.abs(off);
+      const ang = off * stepDeg;
+      const sc = abs < 0.8 ? 1.07 - abs * 0.1 : Math.max(0.84, 0.99 - abs * 0.045);
+      const ty = abs * abs * 4.5;
+      const sat = abs < 0.6 ? 1 : Math.max(0.32, 0.75 - abs * 0.14);
+      el.style.transform = `translateY(${ty.toFixed(1)}px) rotate(${ang.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      el.style.zIndex = String(100 - Math.round(abs * 10));
+      el.style.opacity = abs > 4.4 ? "0" : "1";
+      el.style.pointerEvents = abs > 4.2 ? "none" : "auto";
+      el.style.filter = `saturate(${sat.toFixed(2)})`;
+    });
+
+    const settled = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
+    const m = covers[settled];
+    if (m) {
+      const titleEl = $("#sw-arc-title");
+      const subEl = $("#sw-arc-sub");
+      const cntEl = $("#sw-arc-counter");
+      if (titleEl) titleEl.textContent = m.short_label || "";
+      if (subEl) subEl.textContent = `${m.count} snaps · ${m.place || "Shanghai"} · ${m.date || ""}`;
+      if (cntEl) cntEl.textContent = `${settled + 1} / ${covers.length}`;
+    }
+  }
+
+  function startSwArcLoop(d) {
+    const covers = d.calendar?.monthly_covers || [];
+    if (state.wrappedArcRaf || !covers.length) return;
+    const step = () => {
+      if (!$("#sw-arc-viewport")) {
+        state.wrappedArcRaf = null;
+        return;
+      }
+      if (Math.abs(state.wrappedArcVel) > 0.002) {
+        state.wrappedArcCurrent = Math.max(-0.2, Math.min(covers.length - 0.8, state.wrappedArcCurrent + state.wrappedArcVel));
+        state.wrappedArcVel *= 0.88;
+        state.wrappedArcIdx = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
       } else {
-        standee.classList.add("hidden");
-        standee.style.setProperty("--standee-pop", "0");
-      }
-    }
-
-    sheets.forEach((sh, i) => {
-      const t = Math.max(0, Math.min(1, p - i));
-      const angle = -180 * t;
-      const shade = Math.sin(t * Math.PI) * 0.22;
-      sh.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
-      sh.style.zIndex = String(t <= 0.5 ? N - i + 10 : i + 11);
-      sh.style.setProperty("--turn-shade", shade.toFixed(3));
-
-      const front = sh.querySelector(".zine-face.front");
-      const back = sh.querySelector(".zine-face.back");
-      const fActive = i === settled;
-      const bActive = i === settled - 1;
-      if (front) {
-        front.dataset.active = fActive ? "true" : "false";
-        front.style.pointerEvents = fActive && t < 0.05 ? "auto" : "none";
-      }
-      if (back) {
-        back.dataset.active = bActive ? "true" : "false";
-        back.style.pointerEvents = bActive && t > 0.95 ? "auto" : "none";
-      }
-    });
-
-    const yr = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
-    const cap = $("#zine-caption");
-    const numEl = $("#zine-spread-num");
-    if (cap) cap.textContent = zineSpreadLabel(settled, yr);
-    if (numEl) numEl.textContent = ZINE_SPREADS[settled]?.num || "";
-
-    const rng = $("#w-zine-scrubber");
-    if (rng && Math.abs(parseFloat(rng.value) - p) > 0.002) {
-      rng.value = p.toFixed(3);
-    }
-    const prevBtn = $("#btn-w-prev");
-    const nextBtn = $("#btn-w-next");
-    if (prevBtn) prevBtn.disabled = settled === 0;
-    if (nextBtn) nextBtn.textContent = settled === maxP ? "↺ Cover" : "Next →";
-
-    $$(".zine-tick").forEach((dot, i) => {
-      dot.classList.toggle("active", i === settled);
-    });
-  }
-
-  function cancelZineAnim() {
-    if (state.wrappedAnimRaf) {
-      cancelAnimationFrame(state.wrappedAnimRaf);
-      state.wrappedAnimRaf = null;
-    }
-  }
-
-  function animateZineTo(targetIdx, { playSound = true } = {}) {
-    const maxP = ZINE_SPREADS.length - 1;
-    const clampedTarget = Math.max(0, Math.min(maxP, Math.round(targetIdx)));
-    const startP = state.wrappedProgress;
-    if (Math.abs(clampedTarget - startP) < 0.005) {
-      applyZineProgress(clampedTarget);
-      return;
-    }
-    cancelZineAnim();
-    if (playSound) playWrappedChime("flip");
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      applyZineProgress(clampedTarget);
-      if (clampedTarget === maxP) triggerWrappedConfetti();
-      return;
-    }
-    const dur = Math.max(240, Math.min(620, Math.abs(clampedTarget - startP) * 440));
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const eased = 1 - Math.pow(1 - k, 3);
-      applyZineProgress(startP + (clampedTarget - startP) * eased);
-      if (k < 1) {
-        state.wrappedAnimRaf = requestAnimationFrame(step);
-      } else {
-        state.wrappedAnimRaf = null;
-        applyZineProgress(clampedTarget);
-        if (clampedTarget === maxP) {
-          triggerWrappedConfetti();
-          playWrappedChime("finale");
+        state.wrappedArcVel = 0;
+        const diff = state.wrappedArcIdx - state.wrappedArcCurrent;
+        if (Math.abs(diff) < 0.004) {
+          state.wrappedArcCurrent = state.wrappedArcIdx;
+          updateSwArcPositions(d);
+          state.wrappedArcRaf = null;
+          return;
         }
+        state.wrappedArcCurrent += diff * 0.16;
+      }
+      updateSwArcPositions(d);
+      state.wrappedArcRaf = requestAnimationFrame(step);
+    };
+    state.wrappedArcRaf = requestAnimationFrame(step);
+  }
+
+  function bindSwTearBand() {
+    const band = $("#sw-tear-band");
+    const env = $("#sw-envelope");
+    if (!band || !env) return;
+    let dragging = false;
+    let moved = false;
+    let startX = 0;
+
+    band.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      band.setPointerCapture?.(e.pointerId);
+    });
+    band.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = Math.max(0, e.clientX - startX);
+      if (dx > 6) moved = true;
+      const w = Math.max(180, band.getBoundingClientRect().width * 0.55);
+      const pct = Math.min(100, Math.round((dx / w) * 100));
+      env.style.setProperty("--tear-pct", String(pct));
+      if (pct >= 65) {
+        dragging = false;
+        state.wrappedEnvOpen = true;
+        playWrappedChime("flip");
+        renderWrapped();
+      }
+    });
+    const endPull = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        env.style.setProperty("--tear-pct", "100");
+        playWrappedChime("flip");
+        setTimeout(() => {
+          state.wrappedEnvOpen = true;
+          renderWrapped();
+        }, 160);
+      } else {
+        env.style.setProperty("--tear-pct", "0");
       }
     };
-    state.wrappedAnimRaf = requestAnimationFrame(step);
+    band.addEventListener("pointerup", endPull);
+    band.addEventListener("pointercancel", endPull);
+    band.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        state.wrappedEnvOpen = true;
+        playWrappedChime("flip");
+        renderWrapped();
+      }
+    });
+  }
+
+  function bindSwArcDrag(d) {
+    const covers = d.calendar?.monthly_covers || [];
+    updateSwArcPositions(d);
+    const vp = $("#sw-arc-viewport");
+    if (!vp) return;
+    let dragging = false;
+    let startX = 0;
+    let lastX = 0;
+    let moved = false;
+
+    vp.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      lastX = e.clientX;
+      state.wrappedArcVel = 0;
+      vp.setPointerCapture?.(e.pointerId);
+    });
+    vp.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      if (Math.abs(e.clientX - startX) > 7) moved = true;
+      lastX = e.clientX;
+      state.wrappedArcCurrent = Math.max(-0.3, Math.min(covers.length - 0.7, state.wrappedArcCurrent - dx / 180));
+      state.wrappedArcIdx = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
+      updateSwArcPositions(d);
+    });
+    const release = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        vp.dataset.suppressClick = String(performance.now() + 140);
+        const dx = e.clientX - lastX;
+        state.wrappedArcVel = Math.max(-0.4, Math.min(0.4, -dx / 120));
+        startSwArcLoop(d);
+      }
+    };
+    vp.addEventListener("pointerup", release);
+    vp.addEventListener("pointercancel", release);
+  }
+
+  function initSwFireworks(d) {
+    const canvas = $("#sw-fireworks");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(320, Math.round(rect.width || 1100));
+    const H = Math.max(280, Math.round(rect.height || 430));
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const srcs = [];
+    (d.calendar?.monthly_covers || []).forEach((m) => m.src && srcs.push(assetUrl(m.src)));
+    (d.duo?.photos || []).forEach((p) => p.src && srcs.push(assetUrl(p.src)));
+    (d.glamour_vs_chaos?.glamour || []).forEach((p) => p.src && srcs.push(assetUrl(p.src)));
+    state.wrappedFwImgs = srcs.slice(0, 14).map((s) => {
+      const im = new Image();
+      im.src = s;
+      return im;
+    });
+    state.wrappedFwShells = [];
+    state.wrappedFwParticles = [];
+
+    const explode = (cx, cy) => {
+      const palette = ["#ff8e72", "#d7f486", "#ffd166", "#7cc5f7", "#fffdf8"];
+      const loadedImgs = state.wrappedFwImgs.filter((im) => im.complete && im.naturalWidth > 0);
+      const count = 22;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+        const spd = 2.2 + Math.random() * 4.4;
+        const isPhoto = loadedImgs.length > 0 && i % 2 === 0;
+        state.wrappedFwParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.1,
+          life: 1,
+          decay: 0.011 + Math.random() * 0.008,
+          color: palette[i % palette.length],
+          size: isPhoto ? 24 + Math.random() * 14 : 2.5 + Math.random() * 2.5,
+          rot: (Math.random() - 0.5) * 0.5,
+          img: isPhoto ? loadedImgs[i % loadedImgs.length] : null,
+        });
+      }
+      if (state.wrappedFwParticles.length > 180) {
+        state.wrappedFwParticles = state.wrappedFwParticles.slice(-180);
+      }
+    };
+
+    const launchShell = (tx, ty) => {
+      const startX = W * (0.28 + Math.random() * 0.44);
+      state.wrappedFwShells.push({
+        x: startX,
+        y: H - 10,
+        tx: tx ?? W * (0.2 + Math.random() * 0.6),
+        ty: ty ?? H * (0.2 + Math.random() * 0.34),
+        color: "#ffd166",
+      });
+    };
+    canvas._launchShell = launchShell;
+
+    const tick = () => {
+      if (!$("#sw-fireworks")) {
+        state.wrappedFwRaf = null;
+        return;
+      }
+      ctx.fillStyle = "rgba(7, 8, 13, 0.28)";
+      ctx.fillRect(0, 0, W, H);
+      const grad = ctx.createLinearGradient(0, H - 70, 0, H);
+      grad.addColorStop(0, "transparent");
+      grad.addColorStop(1, "rgba(255, 142, 114, 0.10)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, H - 70, W, 70);
+
+      for (let i = state.wrappedFwShells.length - 1; i >= 0; i--) {
+        const sh = state.wrappedFwShells[i];
+        sh.x += (sh.tx - sh.x) * 0.12;
+        sh.y += (sh.ty - sh.y) * 0.12;
+        ctx.fillStyle = sh.color;
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (Math.hypot(sh.tx - sh.x, sh.ty - sh.y) < 10) {
+          explode(sh.tx, sh.ty);
+          state.wrappedFwShells.splice(i, 1);
+        }
+      }
+
+      for (let i = state.wrappedFwParticles.length - 1; i >= 0; i--) {
+        const pt = state.wrappedFwParticles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.045;
+        pt.vx *= 0.985;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) {
+          state.wrappedFwParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, pt.life * 1.25));
+        if (pt.img) {
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          const s = pt.size;
+          ctx.fillStyle = "#fffdf8";
+          ctx.fillRect(-s / 2 - 2, -s / 2 - 2, s + 4, s + 4);
+          ctx.drawImage(pt.img, -s / 2, -s / 2, s, s);
+        } else {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      state.wrappedFwRaf = requestAnimationFrame(tick);
+    };
+
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      state.wrappedFwRaf = requestAnimationFrame(tick);
+      setTimeout(() => {
+        if ($("#sw-fireworks")) {
+          launchShell(W * 0.36, H * 0.34);
+          setTimeout(() => $("#sw-fireworks") && launchShell(W * 0.64, H * 0.28), 260);
+        }
+      }, 240);
+    } else {
+      ctx.fillStyle = "#07080d";
+      ctx.fillRect(0, 0, W, H);
+    }
   }
 
   function renderWrapped() {
     const wrapped = state.data.wrapped;
     const stage = $("#wrapped-stage");
-    const chaps = $("#wrapped-chapters");
     if (!stage || !wrapped || !wrapped.years) return;
 
+    stopWrappedLoops();
     const yr = wrapped.years[state.wrappedYear] ? state.wrappedYear : wrapped.default_year || "2026";
     state.wrappedYear = yr;
     const d = wrapped.years[yr];
@@ -1892,97 +1593,22 @@
     const titleYr = $("#wrapped-title-year");
     if (titleYr) titleYr.textContent = yrLabel;
     $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
-    const modeBtn = $("#btn-wrapped-mode");
-    if (modeBtn) modeBtn.textContent = state.wrappedMode === "story" ? "Grid" : "Book";
-    if (chaps) chaps.style.display = "none";
 
-    cancelZineAnim();
-    const sheetPairs = renderZineSheets(d, yrLabel);
-
-    if (state.wrappedMode === "all") {
-      const flatRows = [];
-      flatRows.push(`
-        <div class="zine-flat-single">
-          <div class="zine-flat-label">${escapeHtml(zineSpreadLabel(0, yrLabel))}</div>
-          <div class="zine-flat-card single">${sheetPairs[0][0]}</div>
-        </div>`);
-      for (let s = 1; s < sheetPairs.length; s++) {
-        flatRows.push(`
-          <div class="zine-flat-spread-row">
-            <div class="zine-flat-label">${escapeHtml(ZINE_SPREADS[s].num)} · ${escapeHtml(ZINE_SPREADS[s].label)}</div>
-            <div class="zine-flat-pair">
-              <div class="zine-flat-card">${sheetPairs[s - 1][1]}</div>
-              <div class="zine-flat-card">${sheetPairs[s][0]}</div>
-            </div>
-          </div>`);
-      }
-      flatRows.push(`
-        <div class="zine-flat-single">
-          <div class="zine-flat-label">BACK · ${escapeHtml(ZINE_SPREADS[ZINE_SPREADS.length - 1].label)}</div>
-          <div class="zine-flat-card single">${sheetPairs[sheetPairs.length - 1][1]}</div>
-        </div>`);
-      stage.innerHTML = `<div class="zine-theater flat"><div class="zine-flat-grid">${flatRows.join("")}</div></div>`;
-      animateWrappedCounters();
+    if (!state.wrappedEnvOpen) {
+      stage.innerHTML = `<div class="sw-stack">${renderSwEnvelope(d, yrLabel)}</div>`;
+      bindSwTearBand();
       return;
     }
 
-    const p = Math.max(0, Math.min(ZINE_SPREADS.length - 1, state.wrappedProgress || 0));
-    state.wrappedProgress = p;
-    const sheetsHtml = sheetPairs
-      .map(
-        ([frontHtml, backHtml], i) => `
-      <div class="zine-sheet" data-sheet="${i}">
-        ${frontHtml}
-        ${backHtml}
-      </div>`
-      )
-      .join("");
-
-    const boopCnt = state.wrappedBooped.length;
-    const craftStampsHtml = WRAPPED_STAMPS.map(
-      (st) =>
-        `<button class="z-stamp-btn ${state.wrappedStamp === st.id ? "active" : ""}" data-stamp="${st.id}" type="button" title="Stamp ${st.label} onto page">${st.emoji}</button>`
-    ).join("");
-
     stage.innerHTML = `
-      <div class="zine-theater ${state.wrappedStamp ? "stamping" : ""}">
-        <div class="zine-viewport">
-          <div id="zine-book" class="zine-book">
-            <div class="z-book-edge left" aria-hidden="true"></div>
-            <div class="z-book-edge right" aria-hidden="true"></div>
-            ${sheetsHtml}
-            <button id="zine-popup-standee" class="z-popup-standee hidden" type="button" aria-label="Pet pop-up Snowy">
-              <img id="zine-standee-img" src="" alt="Pop-up Snowy" />
-              <span id="zine-standee-tip" class="z-standee-tip">Boop me!</span>
-            </button>
-          </div>
-        </div>
-        <div class="zine-controls">
-          <div class="zine-controls-meta">
-            <span id="zine-spread-num" class="zine-spread-num">COVER</span>
-            <strong id="zine-caption" class="zine-caption">${escapeHtml(zineSpreadLabel(Math.round(p), yrLabel))}</strong>
-          </div>
-          <div class="zine-scrubber-bar">
-            <button id="btn-w-prev" class="zine-nav-btn" type="button" aria-label="Previous spread">← Prev</button>
-            <div class="zine-track-box">
-              <input id="w-zine-scrubber" class="zine-scrubber" type="range" min="0" max="${ZINE_SPREADS.length - 1}" step="0.01" value="${p.toFixed(2)}" aria-label="Turn 3D zine pages" />
-              <div class="zine-ticks" aria-label="Jump to spread">
-                ${ZINE_SPREADS.map((sp, i) => `<button class="zine-tick" data-wtick="${i}" type="button" title="${escapeHtml(sp.num + " · " + sp.label)}"></button>`).join("")}
-              </div>
-            </div>
-            <button id="btn-w-next" class="zine-nav-btn primary" type="button">Next →</button>
-          </div>
-          <div class="z-craft-bar" aria-label="Interactive sticker craft tray and pop-up hunt progress">
-            <span class="z-craft-lbl">Stickers</span>
-            <div class="z-stamp-tray">${craftStampsHtml}</div>
-            <button id="btn-clear-stickers" class="z-craft-clear" type="button" title="Clear stickers on this spread">🧹</button>
-            <span id="z-boop-pill" class="z-boop-pill ${boopCnt >= 6 ? "complete" : ""}" title="Find & boop Pop-Up Snowy across all 6 spreads">🐾 ${boopCnt}/6</span>
-          </div>
-        </div>
+      <div class="sw-stack">
+        ${renderSwMeadow(d, yrLabel)}
+        ${renderSwArcCarousel(d)}
+        ${renderSwFireworks(d, yrLabel)}
       </div>`;
 
-    applyZineProgress(p);
-    animateWrappedCounters();
+    bindSwArcDrag(d);
+    initSwFireworks(d);
   }
 
   async function downloadWrappedPoster() {
@@ -2969,20 +2595,25 @@
           return;
         }
       } else if (
-        state.wrappedMode === "story" &&
+        state.wrappedEnvOpen &&
         !$("#story-modal").classList.contains("open") &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "") &&
         (e.key === "ArrowLeft" || e.key === "ArrowRight")
       ) {
         const wRect = $("#wrapped")?.getBoundingClientRect();
         if (wRect && wRect.top < window.innerHeight * 0.85 && wRect.bottom > window.innerHeight * 0.15) {
-          e.preventDefault();
-          const cur = Math.round(state.wrappedProgress);
-          const nxt = e.key === "ArrowLeft"
-            ? Math.max(0, cur - 1)
-            : (cur + 1) % ZINE_SPREADS.length;
-          animateZineTo(nxt);
-          return;
+          const d = state.data.wrapped?.years?.[state.wrappedYear];
+          const maxC = (d?.calendar?.monthly_covers?.length || 1) - 1;
+          if (d) {
+            e.preventDefault();
+            state.wrappedArcVel = 0;
+            state.wrappedArcIdx = e.key === "ArrowLeft"
+              ? Math.max(0, state.wrappedArcIdx - 1)
+              : Math.min(maxC, state.wrappedArcIdx + 1);
+            playWrappedChime("step");
+            startSwArcLoop(d);
+            return;
+          }
         }
       }
       if (e.key === "Escape") {
@@ -3341,468 +2972,147 @@
     $("#wrapped-year-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
-      cancelZineAnim();
+      stopWrappedLoops();
       state.wrappedYear = btn.dataset.wyear;
-      state.wrappedProgress = 0;
+      state.wrappedSelectedObj = null;
       playWrappedChime("step");
       renderWrapped();
     });
 
-    $("#btn-wrapped-mode")?.addEventListener("click", () => {
-      cancelZineAnim();
-      state.wrappedMode = state.wrappedMode === "story" ? "all" : "story";
-      renderWrapped();
-    });
-
-    $("#wrapped-stage")?.addEventListener("input", (e) => {
-      const rng = e.target.closest("#w-zine-scrubber");
-      if (!rng) return;
-      cancelZineAnim();
-      applyZineProgress(parseFloat(rng.value));
-    });
-
-    $("#wrapped-stage")?.addEventListener("change", (e) => {
-      const rng = e.target.closest("#w-zine-scrubber");
-      if (!rng) return;
-      const raw = parseFloat(rng.value);
-      // Only snap automatically when user ends drag/nudges near an intermediate spread
-      if (Math.abs(raw - Math.round(raw)) > 0.02) {
-        animateZineTo(Math.round(raw), { playSound: false });
-      } else {
-        applyZineProgress(Math.round(raw));
-      }
-    });
-
-    $("#wrapped-stage")?.addEventListener("mouseover", (e) => {
-      const rect = e.target.closest("rect[data-hdate]");
-      if (rect) {
-        const ro = $("#w-heat-readout");
-        if (ro) {
-          const cnt = Number(rect.dataset.hcnt || 0);
-          ro.textContent = `${rect.dataset.hdate} · ${cnt} snap${cnt === 1 ? "" : "s"}${cnt >= 50 ? " 🔥" : ""}`;
-        }
-        return;
-      }
-      const spoke = e.target.closest("path[data-hour]");
-      if (spoke) {
-        const cr = $("#w-clock-readout");
-        if (cr) {
-          const h = Number(spoke.dataset.hour || 0);
-          const nextH = (h + 1) % 24;
-          const cnt = Number(spoke.dataset.hcnt || 0);
-          cr.textContent = `${String(h).padStart(2, "0")}:00–${String(nextH).padStart(2, "0")}:00 · ${cnt} snaps`;
-        }
-      }
-    });
-
-    function startWrappedTiltLoop() {
-      const tilt = state.wrappedTilt;
-      if (tilt.raf) return;
-      const tick = () => {
-        const book = $("#zine-book");
-        if (!book) {
-          tilt.raf = null;
-          return;
-        }
-        tilt.cx += (tilt.tx - tilt.cx) * 0.14;
-        tilt.cy += (tilt.ty - tilt.cy) * 0.14;
-        tilt.cpx += (tilt.px - tilt.cpx) * 0.16;
-        tilt.cpy += (tilt.py - tilt.cpy) * 0.16;
-        book.style.setProperty("--tilt-x", `${tilt.cx.toFixed(2)}deg`);
-        book.style.setProperty("--tilt-y", `${tilt.cy.toFixed(2)}deg`);
-        book.style.setProperty("--px", tilt.cpx.toFixed(3));
-        book.style.setProperty("--py", tilt.cpy.toFixed(3));
-        book.style.setProperty("--book-sx", `${(-tilt.cy * 1.6).toFixed(1)}px`);
-        book.style.setProperty("--book-sy", `${(20 + tilt.cx * 1.4).toFixed(1)}px`);
-        const done =
-          Math.abs(tilt.tx - tilt.cx) < 0.04 &&
-          Math.abs(tilt.ty - tilt.cy) < 0.04 &&
-          Math.abs(tilt.px - tilt.cpx) < 0.005 &&
-          Math.abs(tilt.py - tilt.cpy) < 0.005;
-        if (done) {
-          tilt.raf = null;
-        } else {
-          tilt.raf = requestAnimationFrame(tick);
-        }
-      };
-      tilt.raf = requestAnimationFrame(tick);
-    }
-
-    $("#wrapped-stage")?.addEventListener("mousemove", (e) => {
-      const vp = e.target.closest(".zine-viewport");
-      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (vp && !reduced && window.innerWidth > 860 && !state.wrappedDrag.active) {
-        const vr = vp.getBoundingClientRect();
-        if (vr.width > 0 && vr.height > 0) {
-          const nx = ((e.clientX - vr.left) / vr.width) * 2 - 1;
-          const ny = ((e.clientY - vr.top) / vr.height) * 2 - 1;
-          state.wrappedTilt.tx = 2.5 - ny * 4.2;
-          state.wrappedTilt.ty = nx * 6.2;
-          state.wrappedTilt.px = nx;
-          state.wrappedTilt.py = ny;
-          startWrappedTiltLoop();
-        }
-      }
-
-      const card = e.target.closest("#w-holo-card");
-      if (!card) {
-        const flat = $("#w-holo-card");
-        if (flat) {
-          flat.style.setProperty("--rx", "0deg");
-          flat.style.setProperty("--ry", "0deg");
-        }
-        return;
-      }
-      const rect = card.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      card.style.setProperty("--ry", `${(nx * 11).toFixed(2)}deg`);
-      card.style.setProperty("--rx", `${(-ny * 9).toFixed(2)}deg`);
-      card.style.setProperty("--mx", `${((nx + 0.5) * 100).toFixed(1)}%`);
-      card.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
-    });
-    $("#wrapped-stage")?.addEventListener("mouseleave", () => {
-      state.wrappedTilt.tx = 2.5;
-      state.wrappedTilt.ty = 0;
-      state.wrappedTilt.px = 0;
-      state.wrappedTilt.py = 0;
-      startWrappedTiltLoop();
-      const card = $("#w-holo-card");
-      if (card) {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-      }
-    });
-
-    $("#wrapped-stage")?.addEventListener("pointerdown", (e) => {
-      if (state.wrappedMode !== "story" || state.wrappedStamp || e.button !== 0 || window.innerWidth <= 860) return;
-      if (e.target.closest("button, a, input, [data-lightbox], rect[data-hdate], path[data-hour], .z-popup-standee, .z-placed-sticker, [data-receipt-interactive], [data-passport-interactive]")) {
-        return;
-      }
-      const face = e.target.closest(".zine-face");
-      if (!face) return;
-      state.wrappedDrag = {
-        active: false,
-        pending: true,
-        startX: e.clientX,
-        startY: e.clientY,
-        startP: state.wrappedProgress,
-        suppressUntil: 0,
-      };
-    });
-
-    window.addEventListener("pointermove", (e) => {
-      const dr = state.wrappedDrag;
-      if (!dr || (!dr.pending && !dr.active)) return;
-      const dx = e.clientX - dr.startX;
-      const dy = e.clientY - dr.startY;
-      if (!dr.active) {
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-          dr.active = true;
-          dr.pending = false;
-          cancelZineAnim();
-          $("#zine-book")?.classList.add("is-dragging");
-        } else if (Math.abs(dy) > 12) {
-          dr.pending = false;
-        }
-        return;
-      }
-      const book = $("#zine-book");
-      const bw = Math.max(360, book?.getBoundingClientRect().width || 940);
-      const deltaP = -dx / (bw * 0.45);
-      applyZineProgress(dr.startP + deltaP);
-    });
-
-    const finishWrappedDrag = () => {
-      const dr = state.wrappedDrag;
-      if (!dr) return;
-      const wasActive = dr.active;
-      dr.pending = false;
-      dr.active = false;
-      $("#zine-book")?.classList.remove("is-dragging");
-      if (wasActive) {
-        dr.suppressUntil = performance.now() + 140;
-        const curP = state.wrappedProgress;
-        const delta = curP - dr.startP;
-        const target =
-          delta > 0.22
-            ? Math.ceil(dr.startP + 0.05)
-            : delta < -0.22
-            ? Math.floor(dr.startP - 0.05)
-            : Math.round(dr.startP);
-        animateZineTo(target, { playSound: target !== Math.round(dr.startP) });
-      }
-    };
-    window.addEventListener("pointerup", finishWrappedDrag);
-    window.addEventListener("pointercancel", finishWrappedDrag);
-
     $("#wrapped-stage")?.addEventListener("click", (e) => {
-      if (performance.now() < (state.wrappedDrag?.suppressUntil || 0)) return;
+      const d = state.data.wrapped?.years?.[state.wrappedYear];
+      if (!d) return;
 
-      const stampPick = e.target.closest("[data-stamp]");
-      if (stampPick) {
-        const sid = stampPick.dataset.stamp;
-        state.wrappedStamp = state.wrappedStamp === sid ? null : sid;
-        $$("#wrapped-stage .z-stamp-btn").forEach((b) => b.classList.toggle("active", b.dataset.stamp === state.wrappedStamp));
-        $("#wrapped-stage .zine-theater")?.classList.toggle("stamping", Boolean(state.wrappedStamp));
-        playWrappedChime("step");
+      if (e.target.closest("#btn-sw-reseal")) {
+        state.wrappedEnvOpen = false;
+        state.wrappedSelectedObj = null;
+        playWrappedChime("flip");
+        renderWrapped();
         return;
       }
 
-      if (e.target.closest("#btn-clear-stickers")) {
-        const settled = Math.max(0, Math.min(ZINE_SPREADS.length - 1, Math.round(state.wrappedProgress)));
-        const activeFaces = Array.from($$("#wrapped-stage .zine-face[data-active='true']")).map((f) => f.dataset.face).filter(Boolean);
-        activeFaces.forEach((fid) => {
-          delete state.wrappedStickers[`${state.wrappedYear}:${fid}`];
-          const layer = $(`#wrapped-stage .zine-face[data-face="${fid}"] .z-sticker-layer`);
-          if (layer) layer.innerHTML = "";
-        });
-        saveJsonStorage(WRAPPED_STICKERS_KEY, state.wrappedStickers);
+      if (e.target.closest("#sw-bubble-close")) {
+        state.wrappedSelectedObj = null;
         playWrappedChime("step");
-        showToast(settled === 0 ? "Cleared cover stickers" : "Cleared spread stickers 🧹");
+        renderWrapped();
         return;
       }
 
-      const placedSt = e.target.closest(".z-placed-sticker");
-      if (placedSt && !state.wrappedStamp) {
-        placedSt.classList.remove("wiggle");
-        void placedSt.offsetWidth;
-        placedSt.classList.add("wiggle");
+      const objBtn = e.target.closest("[data-sw-obj]");
+      if (objBtn) {
+        const oid = objBtn.dataset.swObj;
+        state.wrappedSelectedObj = state.wrappedSelectedObj === oid ? null : oid;
         playWrappedChime("step");
-        spawnWrappedBurst(e.clientX, e.clientY, [placedSt.textContent, "✨"]);
-        return;
-      }
-
-      const standeeBtn = e.target.closest("#zine-popup-standee");
-      if (standeeBtn) {
-        const settled = Math.max(0, Math.min(ZINE_SPREADS.length - 1, Math.round(state.wrappedProgress)));
-        const data = WRAPPED_STANDEES[settled];
-        standeeBtn.classList.remove("boop-jump");
-        void standeeBtn.offsetWidth;
-        standeeBtn.classList.add("boop-jump");
-        const firstTime = settled >= 1 && settled <= 6 && !state.wrappedBooped.includes(settled);
-        if (firstTime) {
-          state.wrappedBooped = [...state.wrappedBooped, settled].sort((a, b) => a - b);
-          saveJsonStorage(WRAPPED_BOOPED_KEY, state.wrappedBooped);
-          standeeBtn.classList.add("booped");
-          const tip = $("#zine-standee-tip");
-          if (tip) tip.textContent = "Booped! 🐾";
-          const pill = $("#z-boop-pill");
-          if (pill) {
-            pill.textContent = `🐾 ${state.wrappedBooped.length}/6`;
-            pill.classList.toggle("complete", state.wrappedBooped.length >= 6);
-          }
-        }
-        const rect = standeeBtn.getBoundingClientRect();
-        spawnWrappedBurst(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + 30, data?.burst || ["🐾", "✨"]);
-        if (firstTime && state.wrappedBooped.length >= 6) {
-          playWrappedChime("finale");
-          triggerWrappedConfetti();
-          showToast("🏆 Super Booper! You found Snowy on all 6 spreads!");
+        const slot = $("#sw-bubble-slot");
+        if (slot) {
+          $$("#wrapped-stage [data-sw-obj]").forEach((b) => b.classList.toggle("active", b.dataset.swObj === state.wrappedSelectedObj));
+          const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
+          const activeObj = buildMeadowObjects(d, yrLabel).find((o) => o.id === state.wrappedSelectedObj) || null;
+          slot.innerHTML = activeObj
+            ? `
+              <div class="sw-paper-bubble">
+                ${
+                  activeObj.thumb
+                    ? `<img class="sw-bubble-thumb" src="${escapeHtml(assetUrl(activeObj.thumb))}" style="object-position:${escapeHtml(activeObj.thumbPos)};" data-lightbox="${escapeHtml(assetUrl(activeObj.thumb))}" data-caption="${escapeHtml(activeObj.title)}" alt="${escapeHtml(activeObj.title)}" />`
+                    : ""
+                }
+                <div class="sw-bubble-body">
+                  <div class="sw-bubble-kicker">${escapeHtml(activeObj.kicker)}</div>
+                  <h3 class="sw-bubble-title">${escapeHtml(activeObj.title)}</h3>
+                  <p class="sw-bubble-copy">${escapeHtml(activeObj.copy)}</p>
+                </div>
+                <button class="sw-bubble-close" id="sw-bubble-close" type="button" aria-label="Close note">×</button>
+              </div>`
+            : `<p class="sw-meadow-prompt">click on each object below to explore snowy's ${escapeHtml(yrLabel)} ↓</p>`;
         } else {
+          renderWrapped();
+        }
+        return;
+      }
+
+      if (e.target.closest("#btn-sw-prev")) {
+        state.wrappedArcVel = 0;
+        state.wrappedArcIdx = Math.max(0, state.wrappedArcIdx - 1);
+        playWrappedChime("step");
+        startSwArcLoop(d);
+        return;
+      }
+
+      if (e.target.closest("#btn-sw-next")) {
+        const maxC = (d.calendar?.monthly_covers?.length || 1) - 1;
+        state.wrappedArcVel = 0;
+        state.wrappedArcIdx = Math.min(maxC, state.wrappedArcIdx + 1);
+        playWrappedChime("step");
+        startSwArcLoop(d);
+        return;
+      }
+
+      const arcCard = e.target.closest("[data-sw-card]");
+      if (arcCard) {
+        const vp = $("#sw-arc-viewport");
+        if (vp && Number(vp.dataset.suppressClick || 0) > performance.now()) return;
+        const idx = Number(arcCard.dataset.swCard);
+        const covers = d.calendar?.monthly_covers || [];
+        if (idx === state.wrappedArcIdx && covers[idx]?.src) {
+          const items = covers
+            .filter((c) => c.src)
+            .map((c) => ({
+              src: assetUrl(c.src),
+              caption: `${c.short_label} (${c.date}) · ${c.place} — ${c.count} snaps`,
+            }));
+          const itemIdx = items.findIndex((it) => it.src === assetUrl(covers[idx].src));
+          openLightbox(
+            assetUrl(covers[idx].src),
+            `${covers[idx].short_label} (${covers[idx].date}) · ${covers[idx].place}`,
+            items,
+            Math.max(0, itemIdx)
+          );
+        } else {
+          state.wrappedArcVel = 0;
+          state.wrappedArcIdx = idx;
+          playWrappedChime("step");
+          startSwArcLoop(d);
+        }
+        return;
+      }
+
+      if (e.target.closest("#btn-sw-fireworks")) {
+        const cv = $("#sw-fireworks");
+        if (cv?._launchShell) {
+          const w = cv.getBoundingClientRect().width;
+          const h = cv.getBoundingClientRect().height;
+          playWrappedChime("finale");
+          cv._launchShell(w * 0.28, h * 0.34);
+          setTimeout(() => cv._launchShell(w * 0.52, h * 0.24), 180);
+          setTimeout(() => cv._launchShell(w * 0.74, h * 0.34), 360);
+        }
+        return;
+      }
+
+      if (e.target.id === "sw-fireworks") {
+        const cv = e.target;
+        if (cv._launchShell) {
+          const r = cv.getBoundingClientRect();
           playWrappedChime("correct");
-          showToast(data?.msg || "Woof! 🐾");
+          cv._launchShell(e.clientX - r.left, e.clientY - r.top);
         }
         return;
       }
 
-      const rcptEl = e.target.closest("[data-receipt-interactive]");
-      if (rcptEl && !state.wrappedStamp) {
-        state.wrappedReceiptStamped = true;
-        const seal = $("#z-receipt-seal");
-        if (seal) {
-          seal.classList.remove("stamped");
-          void seal.offsetWidth;
-          seal.classList.add("stamped");
-        }
-        playWrappedChime("correct");
-        spawnWrappedBurst(e.clientX, e.clientY, ["🐾", "🧾", "✨"]);
-        showToast("Receipt stamped: Paid in belly rubs! 🐾");
-        return;
-      }
-
-      const seasonBtn = e.target.closest("[data-season-pick]");
-      if (seasonBtn) {
-        const sId = seasonBtn.dataset.seasonPick;
-        state.wrappedSeasonFilter = state.wrappedSeasonFilter === sId ? null : sId;
-        $$("#wrapped-stage [data-season-pick]").forEach((b) =>
-          b.classList.toggle("active", b.dataset.seasonPick === state.wrappedSeasonFilter)
-        );
-        $$("#wrapped-stage .z-reel-card[data-season]").forEach((card) => {
-          card.classList.toggle("season-hi", Boolean(state.wrappedSeasonFilter) && card.dataset.season === state.wrappedSeasonFilter);
-          card.classList.toggle("season-dim", Boolean(state.wrappedSeasonFilter) && card.dataset.season !== state.wrappedSeasonFilter);
-        });
-        playWrappedChime("step");
-        return;
-      }
-
-      const peakBtn = e.target.closest("[data-peak-burst]");
-      if (peakBtn) {
-        playWrappedChime("correct");
-        spawnWrappedBurst(e.clientX, e.clientY, ["🔥", "🎈", "📸", "🐾"]);
-        return;
-      }
-
-      const heatRect = e.target.closest("rect[data-hdate]");
-      if (heatRect) {
-        const ro = $("#w-heat-readout");
-        if (ro) {
-          const cnt = Number(heatRect.dataset.hcnt || 0);
-          ro.textContent = `${heatRect.dataset.hdate} · ${cnt} snap${cnt === 1 ? "" : "s"}${cnt >= 50 ? " 🔥" : " 🐾"}`;
-        }
-        playWrappedChime("step");
-        return;
-      }
-
-      const spoke = e.target.closest("path[data-hour]");
-      if (spoke) {
-        $$("#wrapped-stage path[data-hour]").forEach((pEl) => pEl.classList.remove("selected"));
-        spoke.classList.add("selected");
-        const h = Number(spoke.dataset.hour || 0);
-        const cnt = Number(spoke.dataset.hcnt || 0);
-        const cr = $("#w-clock-readout");
-        if (cr) {
-          cr.textContent = `${String(h).padStart(2, "0")}:00 (${cnt} snaps) · ${clockMoodNote(h)}`;
-        }
-        playWrappedChime("step");
-        return;
-      }
-
-      const passEl = e.target.closest("[data-passport-interactive]");
-      if (passEl && !state.wrappedStamp) {
-        state.wrappedPassportStamped = true;
-        const seal = $("#z-passport-seal");
-        if (seal) {
-          seal.classList.remove("stamped");
-          void seal.offsetWidth;
-          seal.classList.add("stamped");
-        }
-        playWrappedChime("correct");
-        spawnWrappedBurst(e.clientX, e.clientY, ["✈️", "🐾", "🌍"]);
-        showToast("Passport stamped: Good boy cleared! ✈️");
-        return;
-      }
-
-      const voteBtn = e.target.closest("[data-vote]");
-      if (voteBtn) {
-        const side = voteBtn.dataset.vote;
-        if (side === "vogue" || side === "zoomies") {
-          state.wrappedVotes[side] = (state.wrappedVotes[side] || 0) + 1;
-          saveJsonStorage(WRAPPED_VOTES_KEY, state.wrappedVotes);
-          const cntEl = voteBtn.querySelector(`[data-vcount="${side}"]`);
-          if (cntEl) cntEl.textContent = String(state.wrappedVotes[side]);
-          voteBtn.classList.remove("popped");
-          void voteBtn.offsetWidth;
-          voteBtn.classList.add("popped");
-          playWrappedChime("correct");
-          spawnWrappedBurst(e.clientX, e.clientY, side === "vogue" ? ["✨", "👑", "📸"] : ["💨", "⚡", "🌀"]);
-        }
-        return;
-      }
-
-      const awBtn = e.target.closest("[data-award-idx]");
-      if (awBtn && !state.wrappedStamp) {
-        awBtn.classList.remove("award-pop");
-        void awBtn.offsetWidth;
-        awBtn.classList.add("award-pop");
-        playWrappedChime("correct");
-        spawnWrappedBurst(e.clientX, e.clientY, [awBtn.dataset.awardIcon || "⭐", "✨", "🐾"]);
-        return;
-      }
-
-      if (e.target.closest("[data-celebrate]")) {
-        playWrappedChime("finale");
-        triggerWrappedConfetti();
-        spawnWrappedBurst(e.clientX, e.clientY, ["🎉", "🐾", "🎈", "✨"]);
-        showToast("Happy Snowy Storybook Finale! 🎉");
-        return;
-      }
-
-      const tickBtn = e.target.closest("[data-wtick]");
-      if (tickBtn) {
-        animateZineTo(Number(tickBtn.dataset.wtick));
-        return;
-      }
-      if (e.target.closest("#btn-w-prev")) {
-        animateZineTo(Math.max(0, Math.round(state.wrappedProgress) - 1));
-        return;
-      }
-      if (e.target.closest("#btn-w-next")) {
-        const cur = Math.round(state.wrappedProgress);
-        const nxt = cur === ZINE_SPREADS.length - 1 ? 0 : cur + 1;
-        animateZineTo(nxt);
-        return;
-      }
       if (e.target.closest("#btn-download-wrapped")) {
         downloadWrappedPoster();
         return;
       }
+
       if (e.target.closest("#btn-copy-wrapped")) {
-        const d = state.data.wrapped?.years?.[state.wrappedYear];
-        if (!d) return;
         const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
         const txt = `🐾 Snowy ${yrLabel} Wrapped — ${d.persona?.title}\n${d.persona?.subtitle}\n${(d.persona?.badges || []).join(" · ")}`;
         navigator.clipboard?.writeText(txt).then(
           () => showToast("Copied Snowy Wrapped summary! 📋"),
           () => showToast("Ready to share! 🐾")
         );
-        return;
-      }
-      if (state.wrappedMode === "story") {
-        const face = e.target.closest(".zine-face");
-        if (face && state.wrappedStamp && !e.target.closest("button, a, input")) {
-          const faceId = face.dataset.face;
-          const stampObj = WRAPPED_STAMPS.find((s) => s.id === state.wrappedStamp);
-          if (faceId && stampObj) {
-            const rect = face.getBoundingClientRect();
-            const x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000) / 10));
-            const y = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * 1000) / 10));
-            const rot = Math.round((Math.random() - 0.5) * 32);
-            const key = `${state.wrappedYear}:${faceId}`;
-            const list = [...(state.wrappedStickers[key] || [])].slice(-17);
-            list.push({ id: stampObj.id, emoji: stampObj.emoji, x, y, rot });
-            state.wrappedStickers[key] = list;
-            saveJsonStorage(WRAPPED_STICKERS_KEY, state.wrappedStickers);
-            const layer = face.querySelector(".z-sticker-layer");
-            if (layer) {
-              layer.innerHTML = renderFaceStickersHtml(state.wrappedYear, faceId);
-              const lastEl = layer.lastElementChild;
-              if (lastEl) lastEl.classList.add("pop-in");
-            }
-            playWrappedChime("step");
-            spawnWrappedBurst(e.clientX, e.clientY, [stampObj.emoji, "✨"]);
-          }
-          return;
-        }
-        if (face && !e.target.closest("button, a, input, [data-lightbox], rect[data-hdate], path[data-hour]")) {
-          const cur = Math.round(state.wrappedProgress);
-          if (face.classList.contains("front")) {
-            animateZineTo(Math.min(ZINE_SPREADS.length - 1, cur + 1));
-          } else if (face.classList.contains("back")) {
-            animateZineTo(Math.max(0, cur - 1));
-          }
-        }
       }
     });
-
-    let wTouchX = null;
-    $("#wrapped-stage")?.addEventListener("touchstart", (e) => {
-      if (state.wrappedMode !== "story" || e.target.closest("#w-zine-scrubber")) return;
-      wTouchX = e.touches?.[0]?.clientX ?? null;
-    }, { passive: true });
-    $("#wrapped-stage")?.addEventListener("touchend", (e) => {
-      if (wTouchX === null || state.wrappedMode !== "story") return;
-      const dx = (e.changedTouches?.[0]?.clientX ?? wTouchX) - wTouchX;
-      wTouchX = null;
-      if (Math.abs(dx) > 45) {
-        const cur = Math.round(state.wrappedProgress);
-        const nxt = dx < 0
-          ? Math.min(ZINE_SPREADS.length - 1, cur + 1)
-          : Math.max(0, cur - 1);
-        animateZineTo(nxt);
-      }
-    }, { passive: true });
 
     const curateBtn = $("#btn-run-curate");
     if (curateBtn) {
