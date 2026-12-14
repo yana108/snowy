@@ -15,9 +15,7 @@
       tilt: "./media/sprites/expr_tilt.png?v=6",
       sideeye: "./media/sprites/expr_sideeye.png?v=6",
       bedhead: "./media/sprites/expr_bedhead.png?v=6",
-      sleepy: "./media/sprites/expr_sleepy.png?v=6",
       puppy: "./media/sprites/expr_puppy.png?v=6",
-      ski: "./media/sprites/expr_ski.png?v=6",
     },
     petBliss: "./media/sprites/pet_bliss.png?v=7",
     petSquish: "./media/sprites/pet_squish.png?v=7",
@@ -40,9 +38,7 @@
     tilt: "🤨 Wait... did you just say 'ball'?!",
     sideeye: "😒 Really? No ball? Bold move.",
     bedhead: "⚡ Just woke up. Still ready for fetch.",
-    sleepy: "😴 Five more minutes... unless you have a ball.",
     puppy: "🥺 Pleeease throw it? Just one more toss?",
-    ski: "😎 Alps powder pro — still chasing balls in snow!",
   };
 
   const BALL_COLORWAYS = [
