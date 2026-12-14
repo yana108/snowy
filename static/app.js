@@ -762,8 +762,9 @@
     const maxCnt = Math.max(10, ...spots.filter((s) => s.category !== "home").map((s) => s.photo_count));
     const placedLabels = [];
     const canPlaceLabel = (lx, ly, w) => {
+      if (ly > 310) return false;
       for (const box of placedLabels) {
-        if (Math.abs(lx - box.x) < (w + box.w) * 0.5 + 8 && Math.abs(ly - box.y) < 22) return false;
+        if (Math.abs(lx - box.x) < (w + box.w) * 0.5 + 12 && Math.abs(ly - box.y) < 28) return false;
       }
       placedLabels.push({ x: lx, y: ly, w });
       return true;
@@ -782,23 +783,36 @@
     const labelTags = [];
     const orderedForLabel = [...spotNodes].sort((a, b) => (b.isSel ? 1 : 0) - (a.isSel ? 1 : 0) || b.s.photo_count - a.s.photo_count);
     for (const node of orderedForLabel) {
-      if (labelTags.length >= 6 && !node.isSel) continue;
+      if (labelTags.length >= 5 && !node.isSel) continue;
+      if (!node.isSel && (node.s.en === "Shanghai Outing" || node.s.zh === "上海外出散步")) continue;
       const rawLabel = node.s.category === "home" ? "Home Base" : displayPlace(node.s);
       const text = rawLabel.length > 22 ? rawLabel.slice(0, 21) + "…" : rawLabel;
-      const estW = text.length * 6.5 + 18;
+      const estW = text.length * 7.2 + 24;
       const candidates = [
-        [node.x, node.y - node.r - 12],
-        [node.x, node.y + node.r + 16],
-        [node.x + node.r + estW * 0.45 + 6, node.y + 3],
-        [node.x - node.r - estW * 0.45 - 6, node.y + 3],
+        [node.x, node.y - node.r - 14],
+        [node.x, node.y + node.r + 18],
+        [node.x + node.r + estW * 0.5 + 8, node.y + 3],
+        [node.x - node.r - estW * 0.5 - 8, node.y + 3],
+        [node.x + node.r + estW * 0.35 + 6, node.y - node.r - 14],
+        [node.x - node.r - estW * 0.35 - 6, node.y - node.r - 14],
+        [node.x + node.r + estW * 0.35 + 6, node.y + node.r + 18],
+        [node.x - node.r - estW * 0.35 - 6, node.y + node.r + 18],
       ];
+      let placed = false;
       for (const [cx, cy] of candidates) {
-        const clampedX = Math.max(estW * 0.5 + 8, Math.min(592 - estW * 0.5, cx));
-        const clampedY = Math.max(38, Math.min(344, cy));
-        if (canPlaceLabel(clampedX, clampedY, estW) || node.isSel) {
+        const clampedX = Math.max(estW * 0.5 + 10, Math.min(590 - estW * 0.5, cx));
+        const clampedY = Math.max(38, Math.min(310, cy));
+        if (canPlaceLabel(clampedX, clampedY, estW)) {
           labelTags.push({ ...node, lx: clampedX, ly: clampedY, estW, text });
+          placed = true;
           break;
         }
+      }
+      if (!placed && node.isSel) {
+        const fx = Math.max(estW * 0.5 + 10, Math.min(590 - estW * 0.5, candidates[0][0]));
+        const fy = Math.max(38, Math.min(310, candidates[0][1]));
+        placedLabels.push({ x: fx, y: fy, w: estW });
+        labelTags.push({ ...node, lx: fx, ly: fy, estW, text });
       }
     }
 
@@ -924,7 +938,7 @@
           <img src="${escapeHtml(selfieSrc)}" alt="Yana & Snowy Selfie ${escapeHtml(s.date)}" loading="lazy" />
           <div class="polaroid-meta">
             <span>${escapeHtml(s.date)}</span>
-            <span>${s.fav ? "★" : s.is_front_cam ? "FRONT" : "CO"}</span>
+            ${s.fav ? `<span class="polaroid-star">★</span>` : ""}
           </div>
           <div class="polaroid-place">${escapeHtml(placeLabel)}</div>
         </article>`;
@@ -1110,7 +1124,7 @@
     }
 
     return `
-      ${bodyHtml}
+      <div class="c-spread-anim">${bodyHtml}</div>
       <div class="c-poster-foot">
         <div class="c-poster-persona">
           <span class="c-tag">WRAPPED ARCHETYPE · ${escapeHtml(yrLabel.toUpperCase())}</span>
@@ -1172,12 +1186,14 @@
         </section>
 
         <nav class="c-chap-bar" aria-label="Torn Zine Chapters">
+          <button class="c-chap-arrow" id="btn-c-prev" type="button" aria-label="Previous chapter">←</button>
           ${chapLabels
             .map(
               (lbl, idx) =>
                 `<button class="c-chap-btn ${state.wrappedChap === idx ? "active" : ""}" data-c-chap="${idx}" type="button">${lbl}</button>`
             )
             .join("")}
+          <button class="c-chap-arrow" id="btn-c-next" type="button" aria-label="Next chapter">→</button>
         </nav>
 
         <section class="c-poster" id="c-poster">
@@ -2568,9 +2584,8 @@
       const d = state.data.wrapped?.years?.[state.wrappedYear];
       if (!d) return;
 
-      const cBtn = e.target.closest("[data-c-chap]");
-      if (cBtn) {
-        state.wrappedChap = Number(cBtn.dataset.cChap);
+      const setWrappedChap = (nextIdx) => {
+        state.wrappedChap = ((nextIdx % 5) + 5) % 5;
         playWrappedChime("step");
         $$("#wrapped-stage .c-emerge-obj, #wrapped-stage .c-chap-btn").forEach((el) =>
           el.classList.toggle("active", Number(el.dataset.cChap) === state.wrappedChap)
@@ -2578,6 +2593,21 @@
         const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
         const poster = $("#c-poster");
         if (poster) poster.innerHTML = renderWrappedCChapterHtml(d, yrLabel);
+      };
+
+      if (e.target.closest("#btn-c-prev")) {
+        setWrappedChap(state.wrappedChap - 1);
+        return;
+      }
+
+      if (e.target.closest("#btn-c-next")) {
+        setWrappedChap(state.wrappedChap + 1);
+        return;
+      }
+
+      const cBtn = e.target.closest("[data-c-chap]");
+      if (cBtn) {
+        setWrappedChap(Number(cBtn.dataset.cChap));
         return;
       }
 
