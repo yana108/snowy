@@ -1052,11 +1052,11 @@
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         return `${(cx + Math.cos(a) * rMax * frac).toFixed(1)},${(cy + Math.sin(a) * rMax * frac).toFixed(1)}`;
       });
-      return `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(245,243,236,0.16)" stroke-width="1"/>`;
+      return `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(122, 84, 54, 0.18)" stroke-width="1"/>`;
     });
     const axes = stats.map((_, i) => {
       const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * rMax).toFixed(1)}" y2="${(cy + Math.sin(a) * rMax).toFixed(1)}" stroke="rgba(245,243,236,0.14)" stroke-width="1"/>`;
+      return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * rMax).toFixed(1)}" y2="${(cy + Math.sin(a) * rMax).toFixed(1)}" stroke="rgba(122, 84, 54, 0.16)" stroke-width="1"/>`;
     });
     const dataPts = stats.map((st, i) => {
       const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
@@ -1064,22 +1064,22 @@
       return [cx + Math.cos(a) * rMax * frac, cy + Math.sin(a) * rMax * frac];
     });
     const polyStr = dataPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-    const dots = dataPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#c9f269" stroke="#191614" stroke-width="1.5"/>`);
+    const dots = dataPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" fill="#ffe47a" stroke="#f06423" stroke-width="2"/>`);
     const labels = stats.map((st, i) => {
       const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
       const lx = cx + Math.cos(a) * (rMax + 24);
       const ly = cy + Math.sin(a) * (rMax + 20);
-      return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#d3c7b8">${shortLabels[i]} ${st.value}</text>`;
+      return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#4b382c">${shortLabels[i]} ${st.value}</text>`;
     });
     const ovr = Math.round(stats.reduce((s, r) => s + (r.value || 85), 0) / stats.length);
     return `
       <svg viewBox="0 0 240 225" style="width:100%; max-width:225px; margin:0 auto; display:block;" role="img" aria-label="Snowy 5-axis collector stats radar">
         ${rings.join("")}${axes.join("")}
-        <polygon points="${polyStr}" fill="rgba(255,140,85,0.34)" stroke="#ff8c55" stroke-width="2.2"/>
+        <polygon points="${polyStr}" fill="rgba(244, 122, 56, 0.34)" stroke="#f06423" stroke-width="2.4"/>
         ${dots.join("")}${labels.join("")}
-        <circle cx="${cx}" cy="${cy}" r="18" fill="#191614" stroke="#c9f269" stroke-width="1.5"/>
-        <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#c9f269">${ovr}</text>
-        <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#d3c7b8">OVR</text>
+        <circle cx="${cx}" cy="${cy}" r="19" fill="#ffe47a" stroke="none"/>
+        <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#3b2e26">${ovr}</text>
+        <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#9a5a32">OVR</text>
       </svg>`;
   }
 
@@ -1256,11 +1256,11 @@
           </div>
           <div class="z-cover-stickers">
             <div class="z-dymo big">SNOWY</div>
-            <div class="z-dymo accent" style="--rot:-2.4deg;">${escapeHtml(yrLabel.toUpperCase())} PRINT ZINE</div>
-            <div class="z-dymo" style="--rot:1.8deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS · ${escapeHtml(t.share_pct)}% OF ROLL</div>
+            <div class="z-dymo accent" style="--rot:-2.8deg;">${escapeHtml(yrLabel.toUpperCase())} SCRAPBOOK</div>
+            <div class="z-dymo" style="--rot:2deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS · ${escapeHtml(t.share_pct)}% OF ROLL</div>
             <div class="z-cover-colophon">
               <span>SF → LA ↔ SHANGHAI · AUSTRALIAN LABRADOODLE</span>
-              <span class="z-cover-cta">OPEN →</span>
+              <span class="z-cover-cta">OPEN 🐾</span>
             </div>
           </div>
         </div>
@@ -1277,10 +1277,10 @@
       <div class="zine-face back z-stock-espresso" data-face="0-back">
         <div class="zine-page-inner z-gutter-right z-col-between">
           <div>
-            <div class="z-kicker light">01 · CAMERA ROLL TAKEOVER · ${escapeHtml(yrLabel)}</div>
+            <div class="z-kicker">01 · CAMERA ROLL TAKEOVER · ${escapeHtml(yrLabel)}</div>
             <div class="z-hero-num"><span data-countup="${escapeHtml(t.share_pct)}" data-decimals="1" data-suffix="%">${escapeHtml(t.share_pct)}%</span></div>
-            <h3 class="z-h3 light">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
-            <p class="z-lead light">
+            <h3 class="z-h3">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one was Snowy.</h3>
+            <p class="z-lead">
               Out of <strong>${(t.library_total || 0).toLocaleString()}</strong> total items in Yana's ${escapeHtml(yrLabel)} iCloud library,
               <strong data-countup="${t.snowy_total || 0}">${(t.snowy_total || 0).toLocaleString()}</strong> starred Snowy — plus
               <strong>${escapeHtml(t.video_minutes)} minutes</strong> of video (≈ ${escapeHtml(t.movies_equiv)} feature films).
@@ -1289,20 +1289,20 @@
           <div class="z-takeover-foot">
             <div class="z-donut-row">
               <svg viewBox="0 0 92 92" style="width:82px; height:82px; flex-shrink:0;" aria-hidden="true">
-                <circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(245,243,236,0.14)" stroke-width="10"/>
-                <circle cx="46" cy="46" r="${r}" fill="none" stroke="#ff8c55" stroke-width="10" stroke-linecap="round"
+                <circle cx="46" cy="46" r="${r}" fill="none" stroke="rgba(166, 108, 62, 0.16)" stroke-width="10"/>
+                <circle cx="46" cy="46" r="${r}" fill="none" stroke="#f06423" stroke-width="10" stroke-linecap="round"
                   stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 46 46)"/>
-                <text x="46" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fffdf8">${escapeHtml(t.share_pct)}%</text>
-                <text x="46" y="56" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#d3c7b8">SHARE</text>
+                <text x="46" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#3b2e26">${escapeHtml(t.share_pct)}%</text>
+                <text x="46" y="56" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="6.5" fill="#8a6c56">SHARE</text>
               </svg>
               <div style="display:flex; flex-direction:column; gap:7px;">
                 ${yoyHtml}
-                <div style="font-size:12px; color:rgba(245,243,236,0.82);">
+                <div style="font-size:12px; color:#5f4b3e;">
                   ★ <strong>${(t.favorites || 0).toLocaleString()}</strong> Hearted · Longest clip <strong>${Math.round(t.longest_video_sec || 0)}s</strong>
                 </div>
               </div>
             </div>
-            <div class="z-folio light">01</div>
+            <div class="z-folio">01</div>
           </div>
         </div>
       </div>`;
@@ -1511,7 +1511,7 @@
         <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <div class="z-kicker light">05 · DARKROOM LENS DNA</div>
+              <div class="z-kicker">05 · SUNLIT LENS DNA</div>
               <span class="z-depth-badge">✨ ${depthPct}% Portrait Depth</span>
             </div>
             ${
@@ -1523,10 +1523,10 @@
                       <span class="w-vf-corners" aria-hidden="true"></span>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:7px;">
-                      <strong style="font-size:15px; color:#fffdf8;">${escapeHtml(heroLens.label)}</strong>
-                      <span style="font-family:var(--font-mono); font-size:13.5px; font-weight:700; color:#ff8c55;">${heroLens.pct}% · ${(heroLens.count || 0).toLocaleString()}</span>
+                      <strong style="font-size:15px; color:#3b2e26;">${escapeHtml(heroLens.label)}</strong>
+                      <span style="font-family:var(--font-mono); font-size:13.5px; font-weight:700; color:#e05a1e;">${heroLens.pct}% · ${(heroLens.count || 0).toLocaleString()}</span>
                     </div>
-                    <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent; height:6px; margin-top:4px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, heroLens.pct || 0)}%"></div></div>
+                    <div class="w-lens-bar-bg" style="background:rgba(122, 84, 54, 0.12); border-color:transparent; height:6px; margin-top:4px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, heroLens.pct || 0)}%"></div></div>
                   </div>`
                 : ""
             }
@@ -1541,18 +1541,18 @@
                   </div>
                   <div style="min-width:0;">
                     <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px;">
-                      <strong style="color:#fffdf8;">${escapeHtml(l.label)}</strong>
-                      <span style="font-family:var(--font-mono); color:#ff8c55; font-weight:700;">${l.pct}%</span>
+                      <strong style="color:#3b2e26;">${escapeHtml(l.label)}</strong>
+                      <span style="font-family:var(--font-mono); color:#e05a1e; font-weight:700;">${l.pct}%</span>
                     </div>
-                    <div style="font-size:10.5px; color:rgba(245,243,236,0.62); margin:1px 0 4px;">${(l.count || 0).toLocaleString()} shots</div>
-                    <div class="w-lens-bar-bg" style="background:rgba(245,243,236,0.14); border-color:transparent; height:5px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
+                    <div style="font-size:10.5px; color:#7a6556; margin:1px 0 4px;">${(l.count || 0).toLocaleString()} shots</div>
+                    <div class="w-lens-bar-bg" style="background:rgba(122, 84, 54, 0.12); border-color:transparent; height:5px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
                   </div>
                 </div>`
                 )
                 .join("")}
             </div>
           </div>
-          <div class="z-folio light">09</div>
+          <div class="z-folio">09</div>
         </div>
       </div>`;
 
@@ -1678,13 +1678,13 @@
               ${tags.map((tg, i) => `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="padding:4px 9px; font-size:11.5px;">${escapeHtml(tg.label)} <strong style="font-family:var(--font-mono); font-size:10px; opacity:0.75;">${tg.count}</strong></span>`).join("")}
             </div>
             <div class="z-evidence-card">
-              <div style="font-family:var(--font-mono); font-size:10px; color:#ff8c55; letter-spacing:0.06em;">🕵️ BREEDS APPLE PHOTOS MISTOOK HIM FOR</div>
+              <div style="font-family:var(--font-mono); font-size:10px; color:#d9581e; font-weight:700; letter-spacing:0.06em;">🕵️ BREEDS APPLE PHOTOS MISTOOK HIM FOR</div>
               <div style="margin-top:6px;">
                 ${crisis
                   .map(
                     (b) => `
                   <div class="w-breed-row" style="font-size:11.5px; padding:4px 0;">
-                    <div class="w-breed-top"><span>${escapeHtml(b.breed)}</span><strong style="font-family:var(--font-mono); color:#ff8c55;">${b.count}×</strong></div>
+                    <div class="w-breed-top"><span>${escapeHtml(b.breed)}</span><strong style="font-family:var(--font-mono); color:#e05a1e;">${b.count}×</strong></div>
                     <div class="w-breed-bar"><div style="width:${Math.max(10, Math.round(((b.count || 0) / maxBreed) * 100))}%"></div></div>
                   </div>`
                   )
@@ -1746,8 +1746,8 @@
         <div class="zine-page-inner z-col-between">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="z-kicker light">10 · BACK COVER · COLLECTOR EDITION</div>
-              <span style="font-family:var(--font-mono); font-size:10px; color:#c9f269; font-weight:700;">#0425-SNOWY</span>
+              <div class="z-kicker">10 · BACK COVER · STORYBOOK FINALE</div>
+              <span style="font-family:var(--font-mono); font-size:10px; color:#d9581e; background:rgba(255,253,247,0.88); padding:3px 9px; border-radius:999px; font-weight:700;">#0425-SNOWY</span>
             </div>
             <div class="w-holo-card z-back-holo" id="w-holo-card">
               <span class="w-holo-sheen" aria-hidden="true"></span>
@@ -1758,8 +1758,8 @@
               }
               <div style="position:relative; z-index:1; min-width:0;">
                 <span class="w-holo-foil-bar" style="font-size:9px;">✦ PSA 10 · SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
-                <h4 style="margin:5px 0 3px; font-family:var(--font-display); font-size:19px; line-height:1.1; color:#191614;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
-                <p style="margin:0; font-size:11.5px; color:#544b43; line-height:1.38;">${escapeHtml(per.subtitle || "")}</p>
+                <h4 style="margin:5px 0 3px; font-family:var(--font-display); font-size:19px; line-height:1.1; color:#3b2e26;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
+                <p style="margin:0; font-size:11.5px; color:#6b5749; line-height:1.38;">${escapeHtml(per.subtitle || "")}</p>
                 <div class="z-back-badges">
                   ${(per.badges || []).map((b) => `<div class="w-pbadge" style="padding:4px 7px; font-size:10.5px;">${escapeHtml(b)}</div>`).join("")}
                 </div>
@@ -1772,9 +1772,9 @@
                   .map(
                     (st) => `
                   <div class="w-rpg-row" style="grid-template-columns: 92px 1fr 24px; font-size:10.5px;" title="${escapeHtml(st.raw || "")}">
-                    <span style="font-weight:700; color:#f5f3ec;">${escapeHtml(st.label)}</span>
+                    <span style="font-weight:700; color:#3b2e26;">${escapeHtml(st.label)}</span>
                     <div class="w-rpg-track"><div class="w-rpg-fill" style="width:${st.value}%"></div></div>
-                    <strong style="font-family:var(--font-mono); color:#c9f269; text-align:right;">${st.value}</strong>
+                    <strong style="font-family:var(--font-mono); color:#d9581e; text-align:right;">${st.value}</strong>
                   </div>`
                   )
                   .join("")}
@@ -1783,10 +1783,10 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">⬇ Save Poster (PNG)</button>
-              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">📋 Copy Summary</button>
+              <button id="btn-download-wrapped" class="btn btn-primary btn-sm" type="button">Save Poster</button>
+              <button id="btn-copy-wrapped" class="btn btn-tangerine btn-sm" type="button">Copy</button>
             </div>
-            <div class="z-folio light">FIN</div>
+            <div class="z-folio">FIN 🐾</div>
           </div>
         </div>
       </div>`;
