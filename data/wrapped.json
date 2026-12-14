@@ -1,22 +1,22 @@
 {
   "default_year": "2026",
-  "generated_at": "2026-12-13 02:37",
+  "generated_at": "2026-12-14 18:01",
   "years": {
     "2026": {
       "label": "2026 Wrapped",
       "takeover": {
-        "snowy_total": 3398,
-        "library_total": 13235,
+        "snowy_total": 3399,
+        "library_total": 13250,
         "share_pct": 25.7,
         "storage_gb": 23.9,
         "portrait_shots": 1921,
         "yoy_growth_pct": 151,
         "yoy_multiplier": 2.5,
-        "photos": 2899,
+        "photos": 2900,
         "videos": 499,
         "video_minutes": 178.1,
         "movies_equiv": 1.9,
-        "live_photos": 2430,
+        "live_photos": 2431,
         "favorites": 107,
         "yana_co_count": 434,
         "longest_video_sec": 243.0,
@@ -167,9 +167,10 @@
           "2026-12-04": 9,
           "2026-12-05": 13,
           "2026-12-06": 1,
-          "2026-12-11": 47
+          "2026-12-11": 47,
+          "2026-12-13": 1
         },
-        "active_days": 143,
+        "active_days": 144,
         "longest_streak": 11,
         "peak_month": {
           "month": "2026-06",
@@ -183,7 +184,7 @@
           404,
           345,
           621,
-          615
+          616
         ],
         "peak_weekday": "Saturday",
         "weekend_pct": 36,
@@ -217,7 +218,7 @@
             "label": "Winter",
             "months": "Dec–Feb",
             "emoji": "❄️",
-            "count": 578,
+            "count": 579,
             "pct": 17
           }
         ],
@@ -324,7 +325,7 @@
           {
             "month": "2026-12",
             "short_label": "DEC",
-            "count": 203,
+            "count": 204,
             "date": "2026-12-03",
             "place": "Shanghai Outing",
             "src": "/media/wrapped/month_2026_2026-12_68108.jpg",
@@ -385,7 +386,7 @@
           },
           {
             "month": "2026-12",
-            "count": 203
+            "count": 204
           }
         ]
       },
@@ -408,7 +409,7 @@
           319,
           479,
           456,
-          435,
+          436,
           232,
           236,
           176,
@@ -433,48 +434,34 @@
           "pos": "51% 63%"
         }
       },
-      "lenses": [
-        {
-          "id": "main",
-          "label": "1x Main Cam",
-          "tagline": "Daily walk & portrait staple",
-          "count": 2119,
-          "pct": 64.4,
-          "sample_src": "/media/wrapped/lens_2026_main_51755.jpg",
-          "sample_date": "2026-06-02",
-          "pos": "51% 45%"
-        },
-        {
-          "id": "front",
-          "label": "Front Selfie",
-          "tagline": "Up-close boop & Yana co-star cam",
-          "count": 842,
-          "pct": 25.6,
-          "sample_src": "/media/wrapped/lens_2026_front_52798.jpg",
-          "sample_date": "2026-06-15",
-          "pos": "52% 44%"
-        },
-        {
-          "id": "ultrawide",
-          "label": "0.5x Ultra-Wide",
-          "tagline": "Big-snoot comedic perspective",
-          "count": 201,
-          "pct": 6.1,
-          "sample_src": "/media/wrapped/lens_2026_ultrawide_52438.jpg",
-          "sample_date": "2026-06-10",
-          "pos": "45% 47%"
-        },
-        {
-          "id": "tele",
-          "label": "Telephoto Zoom",
-          "tagline": "Long-range lawn zoomie stalker",
-          "count": 128,
-          "pct": 3.9,
-          "sample_src": "/media/wrapped/lens_2026_tele_68201.jpg",
-          "sample_date": "2026-12-03",
-          "pos": "44% 36%"
-        }
-      ],
+      "duo": {
+        "count": 434,
+        "days": 71,
+        "pct": 13,
+        "photos": [
+          {
+            "date": "2026-03-31",
+            "place": "Home",
+            "fav": true,
+            "src": "/media/wrapped/duo_2026_1_48904.jpg",
+            "pos": "48% 58%"
+          },
+          {
+            "date": "2026-01-31",
+            "place": "Home",
+            "fav": true,
+            "src": "/media/wrapped/duo_2026_2_43700.jpg",
+            "pos": "43% 40%"
+          },
+          {
+            "date": "2026-04-02",
+            "place": "Jinyang",
+            "fav": true,
+            "src": "/media/wrapped/duo_2026_3_49004.jpg",
+            "pos": "62% 56%"
+          }
+        ]
+      },
       "turf": {
         "cities": [
           "Shanghai",
@@ -570,225 +557,43 @@
           }
         ]
       },
-      "scenes": {
-        "outdoor_pct": 72,
-        "indoor_pct": 28,
-        "tags": [
-          {
-            "label": "Grass",
-            "count": 713
-          },
-          {
-            "label": "Sky",
-            "count": 595
-          },
-          {
-            "label": "Furniture",
-            "count": 593
-          },
-          {
-            "label": "Leash",
-            "count": 360
-          },
-          {
-            "label": "Cloudy",
-            "count": 248
-          },
-          {
-            "label": "Path",
-            "count": 195
-          },
-          {
-            "label": "Window",
-            "count": 175
-          },
-          {
-            "label": "Sunglasses",
-            "count": 157
-          },
-          {
-            "label": "Vehicle",
-            "count": 138
-          },
-          {
-            "label": "Toy",
-            "count": 126
-          },
-          {
-            "label": "Pillow",
-            "count": 116
-          },
-          {
-            "label": "Lawn",
-            "count": 115
-          },
-          {
-            "label": "Automobile",
-            "count": 112
-          },
-          {
-            "label": "Skyscraper",
-            "count": 110
-          }
-        ],
-        "ai_identity_crisis": [
-          {
-            "breed": "Bichon",
-            "count": 321
-          },
-          {
-            "breed": "Havanese",
-            "count": 252
-          },
-          {
-            "breed": "Morkie",
-            "count": 144
-          },
-          {
-            "breed": "Schnoodle",
-            "count": 131
-          },
-          {
-            "breed": "Coton De Tulear",
-            "count": 106
-          }
-        ]
-      },
-      "aura": {
-        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Oatmeal Fluff",
-        "swatches": [
-          {
-            "hex": "#826B56",
-            "name": "Honeyed Caramel",
-            "pct": 32
-          },
-          {
-            "hex": "#9E9B99",
-            "name": "Oatmeal Fluff",
-            "pct": 19
-          },
-          {
-            "hex": "#B5826C",
-            "name": "Caramel Biscuit",
-            "pct": 18
-          },
-          {
-            "hex": "#C8B9B0",
-            "name": "Marshmallow Cloud",
-            "pct": 17
-          },
-          {
-            "hex": "#E4E3E3",
-            "name": "Warm Biscuit",
-            "pct": 14
-          }
-        ]
-      },
       "awards": [
         {
           "icon": "☁️",
-          "title": "iCloud Rent-Free Landlord",
+          "title": "iCloud Rent-Free",
           "stat": "23.9 GB",
-          "detail": "Original iCloud footage & stills starring Snowy"
-        },
-        {
-          "icon": "📸",
-          "title": "Saturday Paparazzi King",
-          "stat": "36% Weekend",
-          "detail": "Highest shoot volume hits on Saturdays"
-        },
-        {
-          "icon": "✈️",
-          "title": "Sky Miles VIP",
-          "stat": "2,888 km",
-          "detail": "Farthest pin: Bangkok · Phloen Chit across 2 cities"
+          "detail": "3,399 photos & videos saved"
         },
         {
           "icon": "🫶",
           "title": "Yana's #1 Co-Star",
           "stat": "434 frames",
-          "detail": "Real human × Labradoodle twin appearances"
+          "detail": "71 days side by side"
         },
         {
-          "icon": "🎞️",
-          "title": "Live Motion Machine",
-          "stat": "72% Live",
-          "detail": "2,430 Live Photos · 178m total video"
-        }
-      ],
-      "rpg_stats": [
-        {
-          "label": "Camera Monopoly",
-          "value": 96,
-          "raw": "25.7% share"
+          "icon": "✈️",
+          "title": "Farthest Trip",
+          "stat": "2,888 km",
+          "detail": "Bangkok · Phloen Chit"
         },
         {
-          "label": "Zoomie Speed",
-          "value": 91,
-          "raw": "178m video"
-        },
-        {
-          "label": "Jet-Setter",
-          "value": 94,
-          "raw": "114 GPS spots"
-        },
-        {
-          "label": "Co-Star Bond",
-          "value": 91,
-          "raw": "434 w/ Yana"
-        },
-        {
-          "label": "Fluff Disguise",
-          "value": 97,
-          "raw": "321× Bichon"
-        }
-      ],
-      "quiz": [
-        {
-          "q": "What slice of Yana's 2026 iCloud library belongs to Snowy?",
-          "options": [
-            "14.3%",
-            "25.7%",
-            "39.9%",
-            "53.3%"
-          ],
-          "correct_idx": 1,
-          "reveal": "25.7% (3,398 photos & videos, taking up 23.9 GB of iCloud)!"
-        },
-        {
-          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2026?",
-          "options": [
-            "Morkie",
-            "Havanese",
-            "Bichon",
-            "Schnoodle"
-          ],
-          "correct_idx": 2,
-          "reveal": "Bichon! Apple AI tagged our Australian Labradoodle as a Bichon 321 times."
-        },
-        {
-          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
-          "options": [
-            "Pudong Riverside Trail",
-            "Bangkok · Phloen Chit",
-            "Jinqiao / Biyun",
-            "Binjiang Avenue"
-          ],
-          "correct_idx": 1,
-          "reveal": "Bangkok · Phloen Chit took #1 with 138 photos across 7 visit days!"
+          "icon": "🔥",
+          "title": "Longest Streak",
+          "stat": "11 days",
+          "detail": "144 active days · Peak Saturday"
         }
       ],
       "persona": {
         "title": "Main-Character Fluffy Nomad",
-        "subtitle": "Claimed 25.7% of Yana's 2026 camera roll, clocked 3.0 hrs of video, and convinced Apple AI he was a Bichon 321 times.",
+        "subtitle": "Claimed 25.7% of Yana's 2026 camera roll across 144 active days, 3.0 hrs of video, and 434 frames together.",
         "top_spot": "Bangkok · Phloen Chit",
         "cover_src": "/media/wrapped/glamour_2026_1_51753.jpg",
         "cover_pos": "50% 48%",
         "badges": [
-          "📸 25.7% Camera Roll Share",
-          "🎬 178 min Filmography",
-          "🌿 #1 Turf: Bangkok · Phloen Chit",
-          "🕵️ Mistaken for Bichon"
+          "📸 25.7% of Roll",
+          "🎬 178m Video",
+          "🫶 434 w/ Yana",
+          "🌿 Bangkok · Phloen Chit"
         ]
       }
     },
@@ -1164,48 +969,34 @@
           "pos": "47% 44%"
         }
       },
-      "lenses": [
-        {
-          "id": "main",
-          "label": "1x Main Cam",
-          "tagline": "Daily walk & portrait staple",
-          "count": 796,
-          "pct": 61.3,
-          "sample_src": "/media/wrapped/lens_2025_main_5792.jpg",
-          "sample_date": "2025-09-27",
-          "pos": "57% 44%"
-        },
-        {
-          "id": "front",
-          "label": "Front Selfie",
-          "tagline": "Up-close boop & Yana co-star cam",
-          "count": 402,
-          "pct": 30.9,
-          "sample_src": "/media/wrapped/lens_2025_front_3349.jpg",
-          "sample_date": "2025-11-30",
-          "pos": "40% 61%"
-        },
-        {
-          "id": "ultrawide",
-          "label": "0.5x Ultra-Wide",
-          "tagline": "Big-snoot comedic perspective",
-          "count": 68,
-          "pct": 5.2,
-          "sample_src": "/media/wrapped/lens_2025_ultrawide_5784.jpg",
-          "sample_date": "2025-09-27",
-          "pos": "53% 48%"
-        },
-        {
-          "id": "tele",
-          "label": "Telephoto Zoom",
-          "tagline": "Long-range lawn zoomie stalker",
-          "count": 33,
-          "pct": 2.5,
-          "sample_src": "/media/wrapped/lens_2025_tele_3157.jpg",
-          "sample_date": "2025-12-05",
-          "pos": "46% 36%"
-        }
-      ],
+      "duo": {
+        "count": 368,
+        "days": 49,
+        "pct": 27,
+        "photos": [
+          {
+            "date": "2025-11-30",
+            "place": "No.1599 Dongjing Road",
+            "fav": false,
+            "src": "/media/wrapped/duo_2025_1_3349.jpg",
+            "pos": "53% 36%"
+          },
+          {
+            "date": "2025-12-05",
+            "place": "Shanghai Outing",
+            "fav": false,
+            "src": "/media/wrapped/duo_2025_2_3154.jpg",
+            "pos": "53% 31%"
+          },
+          {
+            "date": "2025-10-09",
+            "place": "Home",
+            "fav": true,
+            "src": "/media/wrapped/duo_2025_3_5365.jpg",
+            "pos": "50% 44%"
+          }
+        ]
+      },
       "turf": {
         "cities": [
           "Shanghai",
@@ -1301,253 +1092,69 @@
           }
         ]
       },
-      "scenes": {
-        "outdoor_pct": 67,
-        "indoor_pct": 33,
-        "tags": [
-          {
-            "label": "Grass",
-            "count": 257
-          },
-          {
-            "label": "Furniture",
-            "count": 229
-          },
-          {
-            "label": "Sky",
-            "count": 197
-          },
-          {
-            "label": "Leash",
-            "count": 147
-          },
-          {
-            "label": "Path",
-            "count": 100
-          },
-          {
-            "label": "Pillow",
-            "count": 75
-          },
-          {
-            "label": "Window",
-            "count": 71
-          },
-          {
-            "label": "Sunglasses",
-            "count": 67
-          },
-          {
-            "label": "Lawn",
-            "count": 63
-          },
-          {
-            "label": "Sofa",
-            "count": 57
-          },
-          {
-            "label": "Cloudy",
-            "count": 55
-          },
-          {
-            "label": "Toy",
-            "count": 49
-          },
-          {
-            "label": "Road",
-            "count": 49
-          },
-          {
-            "label": "Headgear",
-            "count": 44
-          }
-        ],
-        "ai_identity_crisis": [
-          {
-            "breed": "Havanese",
-            "count": 119
-          },
-          {
-            "breed": "Bichon",
-            "count": 115
-          },
-          {
-            "breed": "Schnoodle",
-            "count": 80
-          },
-          {
-            "breed": "Morkie",
-            "count": 76
-          },
-          {
-            "breed": "Coton De Tulear",
-            "count": 36
-          }
-        ]
-      },
-      "aura": {
-        "tagline": "Sampled directly from Snowy's favorite pixels: Riverside Meadow + Honeyed Caramel",
-        "swatches": [
-          {
-            "hex": "#6D813C",
-            "name": "Riverside Meadow",
-            "pct": 37
-          },
-          {
-            "hex": "#9F7E54",
-            "name": "Honeyed Caramel",
-            "pct": 34
-          },
-          {
-            "hex": "#D0AF83",
-            "name": "Golden Hour Walk",
-            "pct": 14
-          },
-          {
-            "hex": "#BA8921",
-            "name": "Warm Biscuit",
-            "pct": 9
-          },
-          {
-            "hex": "#6E4D27",
-            "name": "Warm Cocoa Fur",
-            "pct": 8
-          }
-        ]
-      },
       "awards": [
         {
           "icon": "☁️",
-          "title": "iCloud Rent-Free Landlord",
+          "title": "iCloud Rent-Free",
           "stat": "6.6 GB",
-          "detail": "Original iCloud footage & stills starring Snowy"
-        },
-        {
-          "icon": "📸",
-          "title": "Saturday Paparazzi King",
-          "stat": "49% Weekend",
-          "detail": "Highest shoot volume hits on Saturdays"
-        },
-        {
-          "icon": "✈️",
-          "title": "Sky Miles VIP",
-          "stat": "80 km",
-          "detail": "Farthest pin: Kimpton Bamboo Grove · Suzhou across 2 cities"
+          "detail": "1,354 photos & videos saved"
         },
         {
           "icon": "🫶",
           "title": "Yana's #1 Co-Star",
           "stat": "368 frames",
-          "detail": "Real human × Labradoodle twin appearances"
+          "detail": "49 days side by side"
         },
         {
-          "icon": "🎞️",
-          "title": "Live Motion Machine",
-          "stat": "72% Live",
-          "detail": "970 Live Photos · 52m total video"
-        }
-      ],
-      "rpg_stats": [
-        {
-          "label": "Camera Monopoly",
-          "value": 82,
-          "raw": "12.1% share"
+          "icon": "✈️",
+          "title": "Farthest Trip",
+          "stat": "80 km",
+          "detail": "Kimpton Bamboo Grove · Suzhou"
         },
         {
-          "label": "Zoomie Speed",
-          "value": 82,
-          "raw": "52m video"
-        },
-        {
-          "label": "Jet-Setter",
-          "value": 90,
-          "raw": "71 GPS spots"
-        },
-        {
-          "label": "Co-Star Bond",
-          "value": 90,
-          "raw": "368 w/ Yana"
-        },
-        {
-          "label": "Fluff Disguise",
-          "value": 86,
-          "raw": "119× Havanese"
-        }
-      ],
-      "quiz": [
-        {
-          "q": "What slice of Yana's 2025 iCloud library belongs to Snowy?",
-          "options": [
-            "3.5%",
-            "12.1%",
-            "26.3%",
-            "39.7%"
-          ],
-          "correct_idx": 1,
-          "reveal": "12.1% (1,354 photos & videos, taking up 6.6 GB of iCloud)!"
-        },
-        {
-          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2025?",
-          "options": [
-            "Schnoodle",
-            "Bichon",
-            "Havanese",
-            "Morkie"
-          ],
-          "correct_idx": 2,
-          "reveal": "Havanese! Apple AI tagged our Australian Labradoodle as a Havanese 119 times."
-        },
-        {
-          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
-          "options": [
-            "Xuhui",
-            "South Shanghai Coast",
-            "Senlan Greenland",
-            "Yangjing Riverside"
-          ],
-          "correct_idx": 1,
-          "reveal": "South Shanghai Coast took #1 with 47 photos across 1 visit days!"
+          "icon": "🔥",
+          "title": "Longest Streak",
+          "stat": "10 days",
+          "detail": "97 active days · Peak Saturday"
         }
       ],
       "persona": {
         "title": "Riverside Zoomie Rookie",
-        "subtitle": "Claimed 12.1% of Yana's 2025 camera roll, clocked 0.9 hrs of video, and convinced Apple AI he was a Havanese 119 times.",
+        "subtitle": "Claimed 12.1% of Yana's 2025 camera roll across 97 active days, 0.9 hrs of video, and 368 frames together.",
         "top_spot": "South Shanghai Coast",
         "cover_src": "/media/wrapped/glamour_2025_1_5856.jpg",
         "cover_pos": "47% 48%",
         "badges": [
-          "📸 12.1% Camera Roll Share",
-          "🎬 52 min Filmography",
-          "🌿 #1 Turf: South Shanghai Coast",
-          "🕵️ Mistaken for Havanese"
+          "📸 12.1% of Roll",
+          "🎬 52m Video",
+          "🫶 368 w/ Yana",
+          "🌿 South Shanghai Coast"
         ]
       }
     },
     "all": {
       "label": "All-Time (2024–2026)",
       "takeover": {
-        "snowy_total": 4904,
-        "library_total": 34818,
+        "snowy_total": 4905,
+        "library_total": 34833,
         "share_pct": 14.1,
         "storage_gb": 31.7,
         "portrait_shots": 2669,
         "yoy_growth_pct": null,
         "yoy_multiplier": null,
-        "photos": 4176,
+        "photos": 4177,
         "videos": 728,
         "video_minutes": 243.3,
         "movies_equiv": 2.6,
-        "live_photos": 3487,
+        "live_photos": 3488,
         "favorites": 135,
         "yana_co_count": 834,
         "longest_video_sec": 243.0,
         "longest_video_date": "2026-03-26"
       },
       "calendar": {
-        "label": "2025-12-12 – 2026-12-11",
+        "label": "2025-12-14 – 2026-12-13",
         "days": {
-          "2025-12-12": 23,
-          "2025-12-13": 38,
           "2025-12-14": 17,
           "2025-12-18": 23,
           "2025-12-19": 17,
@@ -1704,9 +1311,10 @@
           "2026-12-04": 9,
           "2026-12-05": 13,
           "2026-12-06": 1,
-          "2026-12-11": 47
+          "2026-12-11": 47,
+          "2026-12-13": 1
         },
-        "active_days": 263,
+        "active_days": 264,
         "longest_streak": 13,
         "peak_month": {
           "month": "2026-06",
@@ -1720,7 +1328,7 @@
           639,
           578,
           972,
-          1003
+          1004
         ],
         "peak_weekday": "Sunday",
         "weekend_pct": 40,
@@ -1754,7 +1362,7 @@
             "label": "Winter",
             "months": "Dec–Feb",
             "emoji": "❄️",
-            "count": 1164,
+            "count": 1165,
             "pct": 24
           }
         ],
@@ -1861,7 +1469,7 @@
           {
             "month": "2026-12",
             "short_label": "DEC '26",
-            "count": 203,
+            "count": 204,
             "date": "2026-12-03",
             "place": "Shanghai Outing",
             "src": "/media/wrapped/month_all_2026-12_68108.jpg",
@@ -1982,7 +1590,7 @@
           },
           {
             "month": "2026-12",
-            "count": 203
+            "count": 204
           }
         ]
       },
@@ -2005,7 +1613,7 @@
           396,
           645,
           649,
-          557,
+          558,
           278,
           400,
           278,
@@ -2030,48 +1638,34 @@
           "pos": "47% 44%"
         }
       },
-      "lenses": [
-        {
-          "id": "main",
-          "label": "1x Main Cam",
-          "tagline": "Daily walk & portrait staple",
-          "count": 3027,
-          "pct": 63.9,
-          "sample_src": "/media/wrapped/lens_all_main_5856.jpg",
-          "sample_date": "2025-09-27",
-          "pos": "47% 48%"
-        },
-        {
-          "id": "front",
-          "label": "Front Selfie",
-          "tagline": "Up-close boop & Yana co-star cam",
-          "count": 1274,
-          "pct": 26.9,
-          "sample_src": "/media/wrapped/lens_all_front_52798.jpg",
-          "sample_date": "2026-06-15",
-          "pos": "52% 44%"
-        },
-        {
-          "id": "ultrawide",
-          "label": "0.5x Ultra-Wide",
-          "tagline": "Big-snoot comedic perspective",
-          "count": 271,
-          "pct": 5.7,
-          "sample_src": "/media/wrapped/lens_all_ultrawide_52438.jpg",
-          "sample_date": "2026-06-10",
-          "pos": "45% 47%"
-        },
-        {
-          "id": "tele",
-          "label": "Telephoto Zoom",
-          "tagline": "Long-range lawn zoomie stalker",
-          "count": 163,
-          "pct": 3.4,
-          "sample_src": "/media/wrapped/lens_all_tele_3121.jpg",
-          "sample_date": "2025-12-05",
-          "pos": "52% 36%"
-        }
-      ],
+      "duo": {
+        "count": 834,
+        "days": 126,
+        "pct": 17,
+        "photos": [
+          {
+            "date": "2026-03-31",
+            "place": "Home",
+            "fav": true,
+            "src": "/media/wrapped/duo_all_1_48904.jpg",
+            "pos": "48% 58%"
+          },
+          {
+            "date": "2026-01-31",
+            "place": "Home",
+            "fav": true,
+            "src": "/media/wrapped/duo_all_2_43700.jpg",
+            "pos": "43% 40%"
+          },
+          {
+            "date": "2025-11-30",
+            "place": "No.1599 Dongjing Road",
+            "fav": false,
+            "src": "/media/wrapped/duo_all_3_3349.jpg",
+            "pos": "53% 36%"
+          }
+        ]
+      },
       "turf": {
         "cities": [
           "San Francisco",
@@ -2170,225 +1764,43 @@
           }
         ]
       },
-      "scenes": {
-        "outdoor_pct": 70,
-        "indoor_pct": 30,
-        "tags": [
-          {
-            "label": "Grass",
-            "count": 1000
-          },
-          {
-            "label": "Furniture",
-            "count": 843
-          },
-          {
-            "label": "Sky",
-            "count": 808
-          },
-          {
-            "label": "Leash",
-            "count": 516
-          },
-          {
-            "label": "Cloudy",
-            "count": 304
-          },
-          {
-            "label": "Path",
-            "count": 303
-          },
-          {
-            "label": "Window",
-            "count": 249
-          },
-          {
-            "label": "Sunglasses",
-            "count": 232
-          },
-          {
-            "label": "Lawn",
-            "count": 199
-          },
-          {
-            "label": "Pillow",
-            "count": 198
-          },
-          {
-            "label": "Vehicle",
-            "count": 182
-          },
-          {
-            "label": "Toy",
-            "count": 180
-          },
-          {
-            "label": "Road",
-            "count": 158
-          },
-          {
-            "label": "Skyscraper",
-            "count": 147
-          }
-        ],
-        "ai_identity_crisis": [
-          {
-            "breed": "Bichon",
-            "count": 438
-          },
-          {
-            "breed": "Havanese",
-            "count": 388
-          },
-          {
-            "breed": "Morkie",
-            "count": 225
-          },
-          {
-            "breed": "Schnoodle",
-            "count": 216
-          },
-          {
-            "breed": "Coton De Tulear",
-            "count": 148
-          }
-        ]
-      },
-      "aura": {
-        "tagline": "Sampled directly from Snowy's favorite pixels: Honeyed Caramel + Golden Hour Walk",
-        "swatches": [
-          {
-            "hex": "#9F7D54",
-            "name": "Honeyed Caramel",
-            "pct": 39
-          },
-          {
-            "hex": "#B29B87",
-            "name": "Golden Hour Walk",
-            "pct": 19
-          },
-          {
-            "hex": "#6B543D",
-            "name": "Warm Cocoa Fur",
-            "pct": 19
-          },
-          {
-            "hex": "#C8BAB0",
-            "name": "Marshmallow Cloud",
-            "pct": 15
-          },
-          {
-            "hex": "#F8CE9A",
-            "name": "Warm Biscuit",
-            "pct": 8
-          }
-        ]
-      },
       "awards": [
         {
           "icon": "☁️",
-          "title": "iCloud Rent-Free Landlord",
+          "title": "iCloud Rent-Free",
           "stat": "31.7 GB",
-          "detail": "Original iCloud footage & stills starring Snowy"
-        },
-        {
-          "icon": "📸",
-          "title": "Sunday Paparazzi King",
-          "stat": "40% Weekend",
-          "detail": "Highest shoot volume hits on Sundays"
-        },
-        {
-          "icon": "✈️",
-          "title": "Sky Miles VIP",
-          "stat": "2,888 km",
-          "detail": "Farthest pin: Bangkok · Phloen Chit across 5 cities"
+          "detail": "4,905 photos & videos saved"
         },
         {
           "icon": "🫶",
           "title": "Yana's #1 Co-Star",
           "stat": "834 frames",
-          "detail": "Real human × Labradoodle twin appearances"
+          "detail": "126 days side by side"
         },
         {
-          "icon": "🎞️",
-          "title": "Live Motion Machine",
-          "stat": "71% Live",
-          "detail": "3,487 Live Photos · 243m total video"
-        }
-      ],
-      "rpg_stats": [
-        {
-          "label": "Camera Monopoly",
-          "value": 84,
-          "raw": "14.1% share"
+          "icon": "✈️",
+          "title": "Farthest Trip",
+          "stat": "2,888 km",
+          "detail": "Bangkok · Phloen Chit"
         },
         {
-          "label": "Zoomie Speed",
-          "value": 95,
-          "raw": "243m video"
-        },
-        {
-          "label": "Jet-Setter",
-          "value": 99,
-          "raw": "159 GPS spots"
-        },
-        {
-          "label": "Co-Star Bond",
-          "value": 99,
-          "raw": "834 w/ Yana"
-        },
-        {
-          "label": "Fluff Disguise",
-          "value": 99,
-          "raw": "438× Bichon"
-        }
-      ],
-      "quiz": [
-        {
-          "q": "What slice of Yana's 2024–2026 iCloud library belongs to Snowy?",
-          "options": [
-            "3.5%",
-            "14.1%",
-            "28.3%",
-            "41.7%"
-          ],
-          "correct_idx": 1,
-          "reveal": "14.1% (4,904 photos & videos, taking up 31.7 GB of iCloud)!"
-        },
-        {
-          "q": "Which dog breed did Apple Vision AI mistake Snowy for the MOST in 2024–2026?",
-          "options": [
-            "Morkie",
-            "Havanese",
-            "Bichon",
-            "Schnoodle"
-          ],
-          "correct_idx": 2,
-          "reveal": "Bichon! Apple AI tagged our Australian Labradoodle as a Bichon 438 times."
-        },
-        {
-          "q": "Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
-          "options": [
-            "Pudong Riverside Trail",
-            "Bangkok · Phloen Chit",
-            "Jinqiao / Biyun",
-            "Dong'an Greenway"
-          ],
-          "correct_idx": 1,
-          "reveal": "Bangkok · Phloen Chit took #1 with 138 photos across 7 visit days!"
+          "icon": "🔥",
+          "title": "Longest Streak",
+          "stat": "13 days",
+          "detail": "264 active days · Peak Sunday"
         }
       ],
       "persona": {
         "title": "SF → LA ↔ Shanghai Legend",
-        "subtitle": "Claimed 14.1% of Yana's entire camera roll, clocked 4.1 hrs of video, and convinced Apple AI he was a Bichon 438 times.",
+        "subtitle": "Claimed 14.1% of Yana's entire camera roll across 264 active days, 4.1 hrs of video, and 834 frames together.",
         "top_spot": "Bangkok · Phloen Chit",
         "cover_src": "/media/wrapped/glamour_all_1_5856.jpg",
         "cover_pos": "47% 48%",
         "badges": [
-          "📸 14.1% Camera Roll Share",
-          "🎬 243 min Filmography",
-          "🌿 #1 Turf: Bangkok · Phloen Chit",
-          "🕵️ Mistaken for Bichon"
+          "📸 14.1% of Roll",
+          "🎬 243m Video",
+          "🫶 834 w/ Yana",
+          "🌿 Bangkok · Phloen Chit"
         ]
       }
     }

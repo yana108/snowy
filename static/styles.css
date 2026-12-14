@@ -3947,7 +3947,8 @@ a {
   box-shadow: 5px 5px 0 #f7eedc, 10px 10px 0 #eedfc4, 0 22px 44px rgba(86, 58, 34, 0.18);
 }
 
-.zine-face[data-face="7-back"] {
+.zine-face[data-cover="back"],
+.zine-face[data-face="6-back"] {
   border-radius: 22px 8px 8px 22px;
   box-shadow: -5px 5px 0 #f7eedc, -10px 10px 0 #eedfc4, 0 22px 44px rgba(86, 58, 34, 0.18);
 }
@@ -3978,7 +3979,8 @@ a {
 }
 
 .zine-face[data-face="0-front"]::before,
-.zine-face[data-face="7-back"]::before {
+.zine-face[data-cover="back"]::before,
+.zine-face[data-face="6-back"]::before {
   width: 10px;
   opacity: 0.35;
 }
@@ -4031,11 +4033,11 @@ a {
   background: linear-gradient(160deg, #ffe8d4 0%, #fff6d0 100%);
   color: #3b2e26;
 }
-.z-stock-darkroom {
+.z-stock-duo {
   background:
-    radial-gradient(circle at 18% 18%, rgba(124, 197, 247, 0.40), transparent 50%),
-    radial-gradient(circle at 84% 78%, rgba(255, 224, 130, 0.42), transparent 50%),
-    #eef7ff;
+    radial-gradient(circle at 18% 20%, rgba(255, 212, 168, 0.52), transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(255, 196, 214, 0.44), transparent 50%),
+    #fff6ef;
   color: #3b2e26;
 }
 .z-stock-sage {
@@ -4048,18 +4050,6 @@ a {
 }
 .z-stock-kraft {
   background: radial-gradient(circle at 20% 80%, rgba(255, 214, 140, 0.45), transparent 52%), #fff5df;
-  color: #3b2e26;
-}
-.z-stock-manila {
-  background: radial-gradient(circle at 85% 25%, rgba(255, 206, 158, 0.42), transparent 48%), #fdf3e4;
-  color: #3b2e26;
-}
-.z-stock-aura {
-  background:
-    radial-gradient(circle at 18% 20%, rgba(255, 168, 122, 0.32), transparent 48%),
-    radial-gradient(circle at 85% 24%, rgba(132, 203, 255, 0.34), transparent 48%),
-    radial-gradient(circle at 50% 88%, rgba(201, 235, 104, 0.32), transparent 50%),
-    #fffdf8;
   color: #3b2e26;
 }
 .z-stock-velvet {
@@ -4569,73 +4559,46 @@ a {
   box-shadow: 0 3px 8px rgba(82, 54, 34, 0.08);
 }
 
-.z-hero-lens {
+.z-duo-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
   margin-top: 8px;
-  padding: 9px;
-  border-radius: 18px;
-  border: none;
-  background: rgba(255, 253, 247, 0.90);
-  box-shadow: 0 10px 24px rgba(82, 54, 34, 0.10);
-  transform: rotate(-1.4deg);
 }
 
-.z-hero-lens-vf {
-  position: relative;
-  height: 178px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: none;
-  cursor: pointer;
-}
-
-.z-hero-lens-vf img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.zine-theater .w-viewfinder {
-  border: none;
-  border-radius: 12px;
-}
-
-.zine-theater .w-vf-badge {
-  border: none;
-  background: rgba(255, 253, 247, 0.92);
+.z-duo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fff0a6;
   color: #3b2e26;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(82, 54, 34, 0.07);
+}
+
+.z-duo-pill.mint {
+  background: #ddf5b0;
+}
+
+.z-ed-collage.duo {
+  gap: 10px;
+}
+
+.z-ed-collage.duo .z-ed-shot.hero img {
+  height: 164px;
+}
+
+.z-ed-collage.duo .z-ed-shot img {
+  height: 122px;
 }
 
 .zine-theater .w-lens-bar-bg {
   border: none;
   background: rgba(122, 84, 54, 0.12);
-}
-
-.z-lens-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.z-lens-row {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  padding: 6px 8px;
-  border-radius: 14px;
-  background: rgba(255, 253, 247, 0.84);
-  border: none;
-  box-shadow: 0 4px 12px rgba(82, 54, 34, 0.07);
-}
-
-.z-lens-row:nth-child(odd) { transform: rotate(0.7deg); }
-.z-lens-row:nth-child(even) { transform: rotate(-0.7deg); }
-
-.z-lens-mini-vf {
-  width: 56px;
-  height: 56px;
 }
 
 .z-ticket-card {
@@ -4655,6 +4618,7 @@ a {
 
 .zine-theater .w-boarding-route {
   background: #faf5eb;
+  color: #3b2e26;
   border: none;
 }
 
@@ -4772,161 +4736,7 @@ a {
   color: #b44a14;
 }
 
-/* Spread 7: Habitat Stickers & Paint-Blob Aura Quiz */
-.zine-theater .w-manila-tab {
-  border: none;
-  background: #ffe47a;
-  color: #3b2e26;
-  border-radius: 999px;
-  padding: 4px 12px;
-  box-shadow: 0 4px 10px rgba(82, 54, 34, 0.08);
-}
-
-.z-sticker-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 12px 0;
-}
-
-.zine-theater .w-scene-bubble {
-  border: none;
-  border-radius: 999px;
-  box-shadow: 0 3px 10px rgba(82, 54, 34, 0.08);
-  color: #3b2e26;
-  background: #fff0a6;
-}
-
-.zine-theater .w-scene-bubble:nth-child(5n+2) { background: #d6eeff; transform: rotate(-2deg); }
-.zine-theater .w-scene-bubble:nth-child(5n+3) { background: #ddf5b0; transform: rotate(2deg); }
-.zine-theater .w-scene-bubble:nth-child(5n+4) { background: #ffe0ec; transform: rotate(-1.5deg); }
-.zine-theater .w-scene-bubble:nth-child(5n+5) { background: #ffe2c6; transform: rotate(1.5deg); }
-
-.z-evidence-card {
-  background: rgba(255, 253, 247, 0.90);
-  color: #3b2e26;
-  border: none;
-  border-radius: 18px;
-  padding: 12px 14px;
-  box-shadow: 0 10px 24px rgba(122, 84, 54, 0.10);
-  transform: rotate(1.2deg);
-}
-
-.zine-theater .w-breed-bar {
-  border: none;
-  background: rgba(122, 84, 54, 0.12);
-}
-
-.z-aura-compact {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.z-aura-orb {
-  width: 64px;
-  height: 64px;
-  flex-shrink: 0;
-  border: none;
-}
-
-.z-mini-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.z-mini-pantone {
-  background: #fffdf8;
-  border: none;
-  border-radius: 14px;
-  padding: 5px;
-  width: 60px;
-  text-align: center;
-  cursor: pointer;
-  box-shadow: 0 6px 14px rgba(82, 54, 34, 0.10);
-  transition: transform 0.14s ease;
-}
-
-.z-mini-pantone:nth-child(odd) { transform: rotate(-2deg); }
-.z-mini-pantone:nth-child(even) { transform: rotate(2deg); }
-
-.z-mini-pantone:hover {
-  transform: translateY(-3px) rotate(0deg) scale(1.06);
-}
-
-.z-mini-chip {
-  display: block;
-  width: 100%;
-  height: 26px;
-  border-radius: 50% 44% 52% 46% / 46% 54% 46% 52%;
-  border: none;
-}
-
-.z-mini-hex {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  color: #5f4b3e;
-  margin-top: 3px;
-}
-
-.z-quiz-box {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.z-quiz-card {
-  background: rgba(255, 253, 247, 0.90);
-  border: none;
-  border-left: 5px solid #f47a38;
-  border-radius: 16px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  box-shadow: 0 6px 16px rgba(82, 54, 34, 0.08);
-}
-
-.z-quiz-card:nth-child(2) { border-left-color: #7cc5f7; }
-.z-quiz-card:nth-child(3) { border-left-color: #c9eb68; }
-
-.z-quiz-q {
-  font-size: 11.5px;
-  font-weight: 800;
-  color: #3b2e26;
-  line-height: 1.25;
-}
-
-.z-quiz-opts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.z-quiz-opt {
-  padding: 5px 8px;
-  font-size: 11px;
-  border-radius: 10px;
-  border: none;
-  background: #f6efe2;
-  color: #3b2e26;
-}
-
-.zine-theater .w-quiz-score-pill {
-  border: none;
-  background: #d7f486;
-  color: #3b2e26;
-}
-
-.z-quiz-reveal {
-  font-size: 10.5px;
-  padding-top: 1px;
-}
-
-/* Back Cover: Bright Sunny Collector Scrapbook */
+/* Back Cover: Bright Sunny Collector Scrapbook & 2x2 Superlative Stickers */
 .z-back-holo {
   margin-top: 10px;
   padding: 12px 14px;
@@ -4958,20 +4768,58 @@ a {
   border-radius: 999px;
 }
 
-.zine-theater .w-rpg-track {
-  border: none;
-  background: rgba(122, 84, 54, 0.14);
-}
-
-.z-back-radar-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.z-awards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   margin-top: 12px;
 }
 
-.z-back-radar-svg svg {
-  max-width: 158px !important;
+.z-award-sticker {
+  border: none;
+  border-radius: 18px;
+  padding: 10px 12px;
+  background: #fff3c4;
+  color: #3b2e26;
+  box-shadow: 0 8px 18px rgba(82, 54, 34, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.z-award-sticker:nth-child(1) { background: #fff3c4; transform: rotate(-1.4deg); }
+.z-award-sticker:nth-child(2) { background: #dff1ff; transform: rotate(1.4deg); }
+.z-award-sticker:nth-child(3) { background: #e4f6be; transform: rotate(1.1deg); }
+.z-award-sticker:nth-child(4) { background: #ffe3d4; transform: rotate(-1.2deg); }
+
+.z-aw-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b44a14;
+}
+
+.z-aw-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.z-aw-stat {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.1;
+  color: #3b2e26;
+}
+
+.z-aw-detail {
+  font-size: 10.5px;
+  color: #6b5749;
+  line-height: 1.25;
 }
 
 /* Bottom Light Craft-Table Scrubber Controls */
@@ -5226,10 +5074,6 @@ a {
   .z-back-cover-img {
     max-width: 180px;
     margin: 0 auto;
-  }
-  .z-back-radar-row {
-    flex-direction: column;
-    align-items: stretch;
   }
   .zine-scrubber-bar {
     grid-template-columns: auto 1fr auto;

@@ -37,7 +37,6 @@
     wrappedMode: "story",
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
-    wrappedQuizAnswers: {},
     plTab: "grow",
     plGrowView: "timelapse",
     plGrowIdx: 0,
@@ -936,19 +935,18 @@
   }
 
   const ZINE_SPREADS = [
-    { id: "cover", num: "COVER", label: "Cover · 2026 Issue" },
-    { id: "s1", num: "p.01–02", label: "Camera Roll Takeover & Audit" },
-    { id: "s2", num: "p.03–04", label: "12-Month Contact Sheet" },
-    { id: "s3", num: "p.05–06", label: "Field Log & Biggest Day" },
+    { id: "cover", num: "COVER", label: "Cover · 2026 Scrapbook" },
+    { id: "s1", num: "p.01–02", label: "Camera Roll Takeover & Receipt" },
+    { id: "s2", num: "p.03–04", label: "12-Month Scrapbook" },
+    { id: "s3", num: "p.05–06", label: "365-Day Rhythm & Biggest Day" },
     { id: "s4", num: "p.07–08", label: "Night Owl & Early Bird" },
-    { id: "s5", num: "p.09–10", label: "Lens DNA & Boarding Pass" },
+    { id: "s5", num: "p.09–10", label: "Yana × Snowy & Passport Turf" },
     { id: "s6", num: "p.11–12", label: "Vogue Doodle vs. Zoomies" },
-    { id: "s7", num: "p.13–14", label: "Habitat & ID · Color Aura" },
-    { id: "back", num: "BACK", label: "PSA 10 Collector Card" },
+    { id: "back", num: "BACK", label: "Storybook Finale" },
   ];
 
   function zineSpreadLabel(spreadIdx, yrLabel) {
-    if (spreadIdx === 0) return `Cover · ${yrLabel} Issue`;
+    if (spreadIdx === 0) return `Cover · ${yrLabel} Scrapbook`;
     return ZINE_SPREADS[spreadIdx]?.label || "";
   }
 
@@ -1031,56 +1029,6 @@
             .join("")}
         </div>
       </div>`;
-  }
-
-  function buildRpgRadarSvg(rpgStats) {
-    const stats = (rpgStats && rpgStats.length === 5)
-      ? rpgStats
-      : [
-          { label: "Monopoly", value: 94 },
-          { label: "Zoomies", value: 90 },
-          { label: "Jet-Setter", value: 92 },
-          { label: "Bond", value: 91 },
-          { label: "Disguise", value: 95 },
-        ];
-    const cx = 120;
-    const cy = 114;
-    const rMax = 72;
-    const shortLabels = ["MONOPOLY", "ZOOMIES", "TRAVEL", "BOND", "DISGUISE"];
-    const rings = [0.4, 0.7, 1.0].map((frac) => {
-      const pts = stats.map((_, i) => {
-        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-        return `${(cx + Math.cos(a) * rMax * frac).toFixed(1)},${(cy + Math.sin(a) * rMax * frac).toFixed(1)}`;
-      });
-      return `<polygon points="${pts.join(" ")}" fill="none" stroke="rgba(122, 84, 54, 0.18)" stroke-width="1"/>`;
-    });
-    const axes = stats.map((_, i) => {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * rMax).toFixed(1)}" y2="${(cy + Math.sin(a) * rMax).toFixed(1)}" stroke="rgba(122, 84, 54, 0.16)" stroke-width="1"/>`;
-    });
-    const dataPts = stats.map((st, i) => {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      const frac = Math.max(0.25, Math.min(1, (st.value || 80) / 100));
-      return [cx + Math.cos(a) * rMax * frac, cy + Math.sin(a) * rMax * frac];
-    });
-    const polyStr = dataPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-    const dots = dataPts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" fill="#ffe47a" stroke="#f06423" stroke-width="2"/>`);
-    const labels = stats.map((st, i) => {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      const lx = cx + Math.cos(a) * (rMax + 24);
-      const ly = cy + Math.sin(a) * (rMax + 20);
-      return `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#4b382c">${shortLabels[i]} ${st.value}</text>`;
-    });
-    const ovr = Math.round(stats.reduce((s, r) => s + (r.value || 85), 0) / stats.length);
-    return `
-      <svg viewBox="0 0 240 225" style="width:100%; max-width:225px; margin:0 auto; display:block;" role="img" aria-label="Snowy 5-axis collector stats radar">
-        ${rings.join("")}${axes.join("")}
-        <polygon points="${polyStr}" fill="rgba(244, 122, 56, 0.34)" stroke="#f06423" stroke-width="2.4"/>
-        ${dots.join("")}${labels.join("")}
-        <circle cx="${cx}" cy="${cy}" r="19" fill="#ffe47a" stroke="none"/>
-        <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#3b2e26">${ovr}</text>
-        <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#9a5a32">OVR</text>
-      </svg>`;
   }
 
   function triggerWrappedConfetti() {
@@ -1192,53 +1140,15 @@
       </svg>`;
   }
 
-  function renderZineQuizInner(quiz, yrKey) {
-    let answeredCnt = 0;
-    let rightCnt = 0;
-    quiz.forEach((q, qIdx) => {
-      const key = `${yrKey}:${qIdx}`;
-      if (state.wrappedQuizAnswers[key] !== undefined) {
-        answeredCnt += 1;
-        if (state.wrappedQuizAnswers[key] === q.correct_idx) rightCnt += 1;
-      }
-    });
-    const scoreTxt = `${rightCnt} / ${quiz.length} ${answeredCnt === quiz.length ? (rightCnt === quiz.length ? "· PAW-FECT!" : "· DONE") : "SCORE"}`;
-    const cardsHtml = quiz
-      .map((q, qIdx) => {
-        const key = `${yrKey}:${qIdx}`;
-        const picked = state.wrappedQuizAnswers[key];
-        const answered = picked !== undefined;
-        return `
-          <div class="z-quiz-card">
-            <div class="z-quiz-q">${qIdx + 1}. ${escapeHtml(q.q)}</div>
-            <div class="z-quiz-opts">
-              ${q.options
-                .map((opt, oIdx) => {
-                  let cls = "w-quiz-opt z-quiz-opt";
-                  if (answered) {
-                    if (oIdx === q.correct_idx) cls += " correct";
-                    else if (oIdx === picked) cls += " wrong";
-                    else cls += " dimmed";
-                  }
-                  return `<button class="${cls}" data-qidx="${qIdx}" data-oidx="${oIdx}" type="button" ${answered ? "disabled" : ""}>${escapeHtml(opt)}</button>`;
-                })
-                .join("")}
-            </div>
-            ${answered ? `<div class="w-quiz-reveal z-quiz-reveal">${picked === q.correct_idx ? "✅ Spot on! " : "🐾 Actually: "}${escapeHtml(q.reveal)}</div>` : ""}
-          </div>`;
-      })
-      .join("");
-    return { scoreTxt, cardsHtml };
-  }
-
   function renderZineSheets(d, yrLabel) {
     const t = d.takeover || {};
     const cal = d.calendar || {};
     const clk = d.clock || {};
     const turf = d.turf || {};
+    const duo = d.duo || {};
     const gvc = d.glamour_vs_chaos || {};
-    const sc = d.scenes || {};
     const per = d.persona || {};
+    const awards = (d.awards || []).slice(0, 4);
     const big = cal.biggest_day || {};
     const pm = cal.peak_month || {};
 
@@ -1307,14 +1217,14 @@
         </div>
       </div>`;
 
-    // Page 02 (Sheet 1 Front): Archival Receipt
+    // Page 02 (Sheet 1 Front): Year Receipt
     const receiptRows = [
-      ["Still Photos", `${(t.photos || 0).toLocaleString()} shots`],
-      ["iCloud Rent-Free", `${escapeHtml(t.storage_gb || 0)} GB`],
-      ["Portrait Depth", `${(t.portrait_shots || 0).toLocaleString()} shots`],
-      ["Video Footage", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
-      ["Live Photos", `${(t.live_photos || 0).toLocaleString()} clips`],
+      ["Photos Snapped", `${(t.photos || 0).toLocaleString()} shots`],
+      ["Video Moments", `${(t.videos || 0).toLocaleString()} (${escapeHtml(t.video_minutes)}m)`],
+      ["Hearted Favorites", `★ ${(t.favorites || 0).toLocaleString()}`],
       ["Yana × Snowy", `${(t.yana_co_count || 0).toLocaleString()} frames`],
+      ["Places Explored", `${(turf.unique_spots || 0).toLocaleString()} pins`],
+      ["iCloud Space Taken", `${escapeHtml(t.storage_gb || 0)} GB`],
     ];
     const f1Front = `
       <div class="zine-face front z-stock-cream" data-face="1-front">
@@ -1500,59 +1410,37 @@
         </div>
       </div>`;
 
-    // Page 09 (Sheet 4 Back): Darkroom Lens DNA
-    const lenses = [...(d.lenses || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
-    const badgeMap = { main: "1X MAIN", front: "FRONT", ultrawide: "0.5X WIDE", tele: "TELE" };
-    const depthPct = Math.round(((t.portrait_shots || 0) / Math.max(1, t.photos || 1)) * 100);
-    const heroLens = lenses[0] || {};
-    const otherLenses = lenses.slice(1);
+    const renderEditorialShot = (item, idxShot, badgeTxt, clsName = "") => `
+      <div class="z-ed-shot ${clsName}" data-lightbox="${escapeHtml(assetUrl(item.src))}" data-caption="${escapeHtml(badgeTxt + " · " + item.date + " · " + item.place)}">
+        <img src="${escapeHtml(assetUrl(item.src))}" style="object-position:${escapeHtml(item.pos || "50% 45%")};" alt="Snowy editorial ${idxShot + 1}" loading="lazy"/>
+        <div class="z-ed-foot">
+          <div><strong>${escapeHtml(item.date)}</strong> · ${escapeHtml(item.place)}</div>
+          <span class="w-gvc-badge" style="margin-top:2px;">${escapeHtml(badgeTxt)}</span>
+        </div>
+      </div>`;
+
+    // Page 09 (Sheet 4 Back): Yana x Snowy · Best Duo Collage
+    const duoPhotos = duo.photos || [];
     const f4Back = `
-      <div class="zine-face back z-stock-darkroom" data-face="4-back">
+      <div class="zine-face back z-stock-duo" data-face="4-back">
         <div class="zine-page-inner z-gutter-right z-col-between wrapped-photo-group">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-              <div class="z-kicker">05 · SUNLIT LENS DNA</div>
-              <span class="z-depth-badge">✨ ${depthPct}% Portrait Depth</span>
+            <div class="z-kicker">05 · YANA × SNOWY · BEST DUO</div>
+            <h3 class="z-h3"><span data-countup="${duo.count || t.yana_co_count || 0}">${(duo.count || t.yana_co_count || 0).toLocaleString()}</span> moments together</h3>
+            <div class="z-duo-stats">
+              <span class="z-duo-pill">🫶 ${duo.days || 0} days side by side</span>
+              <span class="z-duo-pill mint">📸 ${duo.pct || 0}% of Snowy's roll</span>
             </div>
-            ${
-              heroLens.label
-                ? `<div class="z-hero-lens">
-                    <div class="z-hero-lens-vf" ${heroLens.sample_src ? `data-lightbox="${escapeHtml(assetUrl(heroLens.sample_src))}" data-caption="${escapeHtml(heroLens.label + " sample · " + (heroLens.sample_date || ""))}"` : ""}>
-                      ${heroLens.sample_src ? `<img src="${escapeHtml(assetUrl(heroLens.sample_src))}" style="object-position:${escapeHtml(heroLens.pos || "50% 45%")};" alt="${escapeHtml(heroLens.label)}" loading="lazy"/>` : ""}
-                      <span class="w-vf-badge">#1 · ${escapeHtml(badgeMap[heroLens.id] || heroLens.id.toUpperCase())}</span>
-                      <span class="w-vf-corners" aria-hidden="true"></span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:7px;">
-                      <strong style="font-size:15px; color:#3b2e26;">${escapeHtml(heroLens.label)}</strong>
-                      <span style="font-family:var(--font-mono); font-size:13.5px; font-weight:700; color:#e05a1e;">${heroLens.pct}% · ${(heroLens.count || 0).toLocaleString()}</span>
-                    </div>
-                    <div class="w-lens-bar-bg" style="background:rgba(122, 84, 54, 0.12); border-color:transparent; height:6px; margin-top:4px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, heroLens.pct || 0)}%"></div></div>
-                  </div>`
-                : ""
-            }
-            <div class="z-lens-list">
-              ${otherLenses
-                .map(
-                  (l) => `
-                <div class="z-lens-row">
-                  <div class="w-viewfinder z-lens-mini-vf" ${l.sample_src ? `data-lightbox="${escapeHtml(assetUrl(l.sample_src))}" data-caption="${escapeHtml(l.label + " sample · " + (l.sample_date || ""))}"` : ""}>
-                    ${l.sample_src ? `<img src="${escapeHtml(assetUrl(l.sample_src))}" style="object-position:${escapeHtml(l.pos || "50% 45%")};" alt="${escapeHtml(l.label)}" loading="lazy"/>` : ""}
-                    <span class="w-vf-badge" style="font-size:8px; top:3px; left:3px; padding:1px 4px;">${escapeHtml(badgeMap[l.id] || "")}</span>
-                  </div>
-                  <div style="min-width:0;">
-                    <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px;">
-                      <strong style="color:#3b2e26;">${escapeHtml(l.label)}</strong>
-                      <span style="font-family:var(--font-mono); color:#e05a1e; font-weight:700;">${l.pct}%</span>
-                    </div>
-                    <div style="font-size:10.5px; color:#7a6556; margin:1px 0 4px;">${(l.count || 0).toLocaleString()} shots</div>
-                    <div class="w-lens-bar-bg" style="background:rgba(122, 84, 54, 0.12); border-color:transparent; height:5px;"><div class="w-lens-bar-fill" style="width:${Math.max(4, l.pct || 0)}%"></div></div>
-                  </div>
-                </div>`
-                )
+            <div class="z-ed-collage duo" style="margin-top:10px;">
+              ${duoPhotos
+                .map((p, k) => renderEditorialShot(p, k, p.fav ? "★ Hearted" : "Together", k === 0 ? "hero" : ""))
                 .join("")}
             </div>
           </div>
-          <div class="z-folio">09</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <p class="z-note" style="margin:0;">Walks, park breaks &amp; couch cuddles — always in the same frame.</p>
+            <div class="z-folio">09</div>
+          </div>
         </div>
       </div>`;
 
@@ -1609,14 +1497,6 @@
     // Pages 11 & 12: VOGUE DOODLE vs ZOOMIES TABLOID
     const glam = gvc.glamour || [];
     const chs = gvc.chaos || [];
-    const renderEditorialShot = (item, idxShot, badgeTxt, clsName = "") => `
-      <div class="z-ed-shot ${clsName}" data-lightbox="${escapeHtml(assetUrl(item.src))}" data-caption="${escapeHtml(badgeTxt + " · " + item.date + " · " + item.place)}">
-        <img src="${escapeHtml(assetUrl(item.src))}" style="object-position:${escapeHtml(item.pos || "50% 45%")};" alt="Snowy editorial ${idxShot + 1}" loading="lazy"/>
-        <div class="z-ed-foot">
-          <div><strong>${escapeHtml(item.date)}</strong> · ${escapeHtml(item.place)}</div>
-          <span class="w-gvc-badge" style="margin-top:2px;">${escapeHtml(badgeTxt)}</span>
-        </div>
-      </div>`;
 
     const f5Back = `
       <div class="zine-face back z-stock-gallery" data-face="5-back">
@@ -1654,110 +1534,24 @@
         </div>
       </div>`;
 
-    // Page 13 (Sheet 6 Back): Habitat & Breed Mix-Ups
-    const tags = (sc.tags || []).slice(0, 10);
-    const crisis = sc.ai_identity_crisis || [];
-    const maxBreed = Math.max(1, ...crisis.map((b) => b.count || 0));
+    // Sheet 6 Back: Back Cover (Storybook Finale & 2x2 Superlative Stickers)
     const f6Back = `
-      <div class="zine-face back z-stock-manila" data-face="6-back">
-        <div class="zine-page-inner z-gutter-right z-col-between">
-          <div>
-            <span class="w-manila-tab" style="margin-bottom:6px;">📁 CASE FILE 08 · HABITAT &amp; BREED MIX-UPS</span>
-            <h3 class="z-h3">${sc.outdoor_pct || 70}% Outdoors · ${sc.indoor_pct || 30}% Indoors</h3>
-            <div class="w-env-split" style="margin-top:8px;">
-              <div class="w-env-bar">
-                <div class="w-env-out" style="width:${sc.outdoor_pct || 70}%"></div>
-                <div class="w-env-in" style="width:${sc.indoor_pct || 30}%"></div>
-              </div>
-              <div class="w-env-labels" style="font-size:10px;">
-                <span style="color:#2b8a3e;">🌿 ${sc.outdoor_pct || 70}% Outdoors</span>
-                <span style="color:#d9480f;">🛋️ ${sc.indoor_pct || 30}% Indoors</span>
-              </div>
-            </div>
-            <div class="z-sticker-row">
-              ${tags.map((tg, i) => `<span class="w-scene-bubble ${i < 2 ? "top" : ""}" style="padding:4px 9px; font-size:11.5px;">${escapeHtml(tg.label)} <strong style="font-family:var(--font-mono); font-size:10px; opacity:0.75;">${tg.count}</strong></span>`).join("")}
-            </div>
-            <div class="z-evidence-card">
-              <div style="font-family:var(--font-mono); font-size:10px; color:#d9581e; font-weight:700; letter-spacing:0.06em;">🕵️ BREEDS APPLE PHOTOS MISTOOK HIM FOR</div>
-              <div style="margin-top:6px;">
-                ${crisis
-                  .map(
-                    (b) => `
-                  <div class="w-breed-row" style="font-size:11.5px; padding:4px 0;">
-                    <div class="w-breed-top"><span>${escapeHtml(b.breed)}</span><strong style="font-family:var(--font-mono); color:#e05a1e;">${b.count}×</strong></div>
-                    <div class="w-breed-bar"><div style="width:${Math.max(10, Math.round(((b.count || 0) / maxBreed) * 100))}%"></div></div>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-          </div>
-          <div class="z-folio">13</div>
-        </div>
-      </div>`;
-
-    // Page 14 (Sheet 7 Front): Color Aura & Memory Quiz
-    const aura = d.aura || {};
-    const swatches = aura.swatches || [];
-    const quiz = d.quiz || [];
-    const yrKey = state.wrappedYear;
-    const c1 = swatches[0]?.hex || "#f06423";
-    const c2 = swatches[1]?.hex || "#c9b39f";
-    const c3 = swatches[2]?.hex || "#6d813c";
-    const c4 = swatches[3]?.hex || "#83b3e3";
-    const orbBg = `radial-gradient(circle at 30% 30%, ${c2}, transparent 60%), radial-gradient(circle at 72% 28%, ${c4}, transparent 58%), radial-gradient(circle at 55% 78%, ${c3}, transparent 62%), linear-gradient(135deg, ${c1}, ${c2})`;
-    const qRendered = renderZineQuizInner(quiz, yrKey);
-    const f7Front = `
-      <div class="zine-face front z-stock-aura" data-face="7-front">
-        <div class="zine-page-inner z-gutter-left z-col-between">
-          <div>
-            <div class="z-kicker">09 · COLOR AURA &amp; MEMORY QUIZ</div>
-            <div class="z-aura-compact">
-              <div class="w-aura-orb z-aura-orb" style="background:${orbBg};" aria-label="Snowy real pixel Aura Orb"></div>
-              <div class="z-mini-swatches">
-                ${swatches
-                  .map(
-                    (sw) => `
-                  <button class="z-mini-pantone" data-copyhex="${escapeHtml(sw.hex)}" type="button" title="Copy ${escapeHtml(sw.hex)} (${escapeHtml(sw.name)})">
-                    <span class="z-mini-chip" style="background:${escapeHtml(sw.hex)};"></span>
-                    <span class="z-mini-hex">${escapeHtml(sw.hex)}</span>
-                  </button>`
-                  )
-                  .join("")}
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 6px;">
-              <span style="font-family:var(--font-mono); font-size:10px; font-weight:700; color:#b43e0d;">🧠 PUNCH-CARD TRIVIA</span>
-              <span class="w-quiz-score-pill" id="w-quiz-score" style="font-size:10px; padding:2px 8px;">${qRendered.scoreTxt}</span>
-            </div>
-            <div id="w-zine-quiz-box" class="z-quiz-box">
-              ${qRendered.cardsHtml}
-            </div>
-          </div>
-          <div class="z-folio right">14</div>
-        </div>
-      </div>`;
-
-    // Sheet 7 Back: Back Cover (Collector Card & RPG Radar)
-    const rpg = d.rpg_stats || [];
-    const ovr = rpg.length ? Math.round(rpg.reduce((s, x) => s + (x.value || 85), 0) / rpg.length) : 94;
-    const f7Back = `
-      <div class="zine-face back z-stock-velvet" data-face="7-back">
+      <div class="zine-face back z-stock-velvet" data-face="6-back" data-cover="back">
         <div class="zine-page-inner z-col-between">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div class="z-kicker">10 · BACK COVER · STORYBOOK FINALE</div>
+              <div class="z-kicker">08 · STORYBOOK FINALE &amp; SUPERLATIVES</div>
               <span style="font-family:var(--font-mono); font-size:10px; color:#d9581e; background:rgba(255,253,247,0.88); padding:3px 9px; border-radius:999px; font-weight:700;">#0425-SNOWY</span>
             </div>
             <div class="w-holo-card z-back-holo" id="w-holo-card">
               <span class="w-holo-sheen" aria-hidden="true"></span>
               ${
                 per.cover_src
-                  ? `<img class="w-persona-cover z-back-cover-img wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Collector Card")}"/>`
+                  ? `<img class="w-persona-cover z-back-cover-img wrapped-photo-group" src="${escapeHtml(assetUrl(per.cover_src))}" style="object-position:${escapeHtml(per.cover_pos || "50% 45%")};" alt="Snowy ${escapeHtml(yrLabel)} Cover" data-lightbox="${escapeHtml(assetUrl(per.cover_src))}" data-caption="${escapeHtml("Snowy · " + yrLabel + " Storybook Cover")}"/>`
                   : ""
               }
               <div style="position:relative; z-index:1; min-width:0;">
-                <span class="w-holo-foil-bar" style="font-size:9px;">✦ PSA 10 · SSR · ${escapeHtml(yrLabel.toUpperCase())} HOLO · OVR ${ovr}</span>
+                <span class="w-holo-foil-bar" style="font-size:9px;">✦ ${escapeHtml(yrLabel.toUpperCase())} EDITION · GOOD BOY SCRAPBOOK</span>
                 <h4 style="margin:5px 0 3px; font-family:var(--font-display); font-size:19px; line-height:1.1; color:#3b2e26;">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h4>
                 <p style="margin:0; font-size:11.5px; color:#6b5749; line-height:1.38;">${escapeHtml(per.subtitle || "")}</p>
                 <div class="z-back-badges">
@@ -1765,20 +1559,20 @@
                 </div>
               </div>
             </div>
-            <div class="z-back-radar-row">
-              <div class="z-back-radar-svg">${buildRpgRadarSvg(rpg)}</div>
-              <div class="w-rpg-rows" style="flex:1; gap:5px;">
-                ${rpg
-                  .map(
-                    (st) => `
-                  <div class="w-rpg-row" style="grid-template-columns: 92px 1fr 24px; font-size:10.5px;" title="${escapeHtml(st.raw || "")}">
-                    <span style="font-weight:700; color:#3b2e26;">${escapeHtml(st.label)}</span>
-                    <div class="w-rpg-track"><div class="w-rpg-fill" style="width:${st.value}%"></div></div>
-                    <strong style="font-family:var(--font-mono); color:#d9581e; text-align:right;">${st.value}</strong>
-                  </div>`
-                  )
-                  .join("")}
-              </div>
+            <div class="z-awards-grid">
+              ${awards
+                .map(
+                  (aw) => `
+                <div class="z-award-sticker">
+                  <div class="z-aw-top">
+                    <span class="z-aw-icon">${aw.icon}</span>
+                    <span class="z-aw-title">${escapeHtml(aw.title)}</span>
+                  </div>
+                  <div class="z-aw-stat">${escapeHtml(aw.stat)}</div>
+                  <div class="z-aw-detail">${escapeHtml(aw.detail)}</div>
+                </div>`
+                )
+                .join("")}
             </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1799,7 +1593,6 @@
       [f4Front, f4Back],
       [f5Front, f5Back],
       [f6Front, f6Back],
-      [f7Front, f7Back],
     ];
   }
 
@@ -1830,7 +1623,8 @@
     const book = $("#zine-book");
     if (!book) return;
 
-    const tx = p < 1 ? -25 * (1 - p) : p > 7 ? 25 * (p - 7) : 0;
+    const lastInner = maxP - 1;
+    const tx = p < 1 ? -25 * (1 - p) : p > lastInner ? 25 * (p - lastInner) : 0;
     book.style.transform = `translateX(${tx.toFixed(3)}%)`;
 
     const sheets = Array.from(book.querySelectorAll(".zine-sheet"));
@@ -1963,7 +1757,7 @@
       }
       flatRows.push(`
         <div class="zine-flat-single">
-          <div class="zine-flat-label">BACK · ${escapeHtml(ZINE_SPREADS[8].label)}</div>
+          <div class="zine-flat-label">BACK · ${escapeHtml(ZINE_SPREADS[ZINE_SPREADS.length - 1].label)}</div>
           <div class="zine-flat-card single">${sheetPairs[sheetPairs.length - 1][1]}</div>
         </div>`);
       stage.innerHTML = `<div class="zine-theater flat"><div class="zine-flat-grid">${flatRows.join("")}</div></div>`;
@@ -2024,23 +1818,27 @@
     canvas.height = 1440;
     const ctx = canvas.getContext("2d");
 
-    // Warm zine cream backdrop + ink frame
-    ctx.fillStyle = "#f5f3ec";
+    // Warm storybook pastel backdrop + soft watercolor caramel border
+    ctx.fillStyle = "#faf3e6";
     ctx.fillRect(0, 0, 1080, 1440);
-    ctx.strokeStyle = "#191614";
+    ctx.strokeStyle = "#ead6ba";
     ctx.lineWidth = 6;
-    ctx.strokeRect(36, 36, 1008, 1368);
+    ctx.beginPath();
+    ctx.roundRect(36, 36, 1008, 1368, 32);
+    ctx.stroke();
 
-    // Espresso header band
-    ctx.fillStyle = "#191614";
-    ctx.fillRect(36, 36, 1008, 220);
-    ctx.fillStyle = "#ff8c55";
+    // Tangerine-caramel storybook header band
+    ctx.fillStyle = "#f06423";
+    ctx.beginPath();
+    ctx.roundRect(36, 36, 1008, 220, [32, 32, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = "#fff3c4";
     ctx.font = "700 26px 'JetBrains Mono', monospace";
-    ctx.fillText(`SNOWY ♂ · BORN APR 25, 2024 · ${yrLabel} WRAPPED`, 78, 96);
+    ctx.fillText(`SNOWY ♂ · BORN APR 25, 2024 · ${yrLabel} SCRAPBOOK`, 78, 96);
     ctx.fillStyle = "#fffdf8";
-    ctx.font = "700 62px 'Fredoka', sans-serif";
+    ctx.font = "700 60px 'Fredoka', sans-serif";
     ctx.fillText(per.title || "Main-Character Fluffy Boy", 78, 174);
-    ctx.fillStyle = "#d3c7b8";
+    ctx.fillStyle = "rgba(255, 253, 248, 0.9)";
     ctx.font = "600 24px 'Nunito', sans-serif";
     ctx.fillText("Australian Labradoodle · SF → LA ↔ Shanghai", 78, 222);
 
@@ -2058,79 +1856,52 @@
         const px = 78;
         const py = 292;
         const pw = 924;
-        const ph = 640;
+        const ph = 660;
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(px, py, pw, ph, 24);
+        ctx.roundRect(px, py, pw, ph, 28);
         ctx.clip();
         const scale = Math.max(pw / img.width, ph / img.height);
         const dw = img.width * scale;
         const dh = img.height * scale;
         ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
         ctx.restore();
-        ctx.strokeStyle = "#191614";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(px, py, pw, ph, 24);
-        ctx.stroke();
       } catch {}
     }
 
-    // 4 Stat Cards + Real Aura Swatch Bar + OVR Rating
-    const rpg = d.rpg_stats || [];
-    const ovr = rpg.length ? Math.round(rpg.reduce((s, r) => s + (r.value || 88), 0) / rpg.length) : 94;
+    // 4 Meaningful Storybook Stat Cards
+    const duo = d.duo || {};
     const boxes = [
-      { k: "CAMERA ROLL SHARE", v: `${t.share_pct || 0}%`, sub: `${(t.snowy_total || 0).toLocaleString()} items · ${t.storage_gb || 0} GB iCloud` },
-      { k: "FILMOGRAPHY + RPG", v: `${t.video_minutes || 0}m · OVR ${ovr}`, sub: `≈ ${t.movies_equiv || 0} movies · ${(t.portrait_shots || 0).toLocaleString()} portrait` },
-      { k: "#1 NAMED TURF", v: per.top_spot || "Pudong Riverside", sub: `${d.turf?.unique_spots || 0} GPS spots · ${d.turf?.furthest_trip?.km || 0} km peak` },
-      { k: "AI CONFUSION", v: d.scenes?.ai_identity_crisis?.[0]?.breed || "Bichon", sub: `${d.scenes?.ai_identity_crisis?.[0]?.count || 0}× mistagged` },
+      { k: "CAMERA ROLL SHARE", v: `${t.share_pct || 0}%`, sub: `${(t.snowy_total || 0).toLocaleString()} items · ${t.storage_gb || 0} GB`, bg: "#fff8df" },
+      { k: "VIDEO & HEARTED", v: `${t.video_minutes || 0}m`, sub: `≈ ${t.movies_equiv || 0} movies · ★ ${t.favorites || 0} hearted`, bg: "#eef7ff" },
+      { k: "YANA × SNOWY", v: `${(duo.count || t.yana_co_count || 0).toLocaleString()}`, sub: `${duo.days || 0} days side by side`, bg: "#fff1ea" },
+      { k: "#1 OUTDOOR TURF", v: per.top_spot || "Pudong Riverside", sub: `${d.turf?.unique_spots || 0} pins · ${d.turf?.furthest_trip?.km || 0} km max`, bg: "#f1fae6" },
     ];
     boxes.forEach((b, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const bx = 78 + col * 472;
-      const by = 955 + row * 155;
-      ctx.fillStyle = "#fffdf8";
+      const by = 980 + row * 165;
+      ctx.fillStyle = b.bg;
       ctx.beginPath();
-      ctx.roundRect(bx, by, 452, 138, 20);
+      ctx.roundRect(bx, by, 452, 144, 24);
       ctx.fill();
-      ctx.strokeStyle = "#191614";
-      ctx.lineWidth = 3;
-      ctx.stroke();
 
-      ctx.fillStyle = "#f06423";
+      ctx.fillStyle = "#d9581e";
       ctx.font = "700 19px 'JetBrains Mono', monospace";
-      ctx.fillText(b.k, bx + 24, by + 38);
-      ctx.fillStyle = "#191614";
+      ctx.fillText(b.k, bx + 26, by + 40);
+      ctx.fillStyle = "#3b2e26";
       ctx.font = "700 37px 'Fredoka', sans-serif";
       const valTxt = String(b.v).length > 18 ? String(b.v).slice(0, 17) + "…" : String(b.v);
-      ctx.fillText(valTxt, bx + 24, by + 88);
-      ctx.fillStyle = "#6f655c";
+      ctx.fillText(valTxt, bx + 26, by + 90);
+      ctx.fillStyle = "#6b5749";
       ctx.font = "600 20px 'Nunito', sans-serif";
-      ctx.fillText(b.sub, bx + 24, by + 120);
+      ctx.fillText(b.sub, bx + 26, by + 124);
     });
 
-    // Aura Color Swatch Strip along bottom of poster
-    const swatches = d.aura?.swatches || [];
-    if (swatches.length) {
-      ctx.fillStyle = "#191614";
-      ctx.font = "700 18px 'JetBrains Mono', monospace";
-      ctx.fillText("PIXEL AURA PALETTE", 78, 1300);
-      swatches.slice(0, 5).forEach((sw, i) => {
-        const sx = 320 + i * 138;
-        ctx.fillStyle = sw.hex || "#f06423";
-        ctx.beginPath();
-        ctx.roundRect(sx, 1276, 124, 34, 10);
-        ctx.fill();
-        ctx.strokeStyle = "#191614";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      });
-    }
-
-    ctx.fillStyle = "#6f655c";
+    ctx.fillStyle = "#7a6556";
     ctx.font = "700 21px 'JetBrains Mono', monospace";
-    ctx.fillText("yana108.github.io/snowy · READ-ONLY ICLOUD ARCHIVE", 78, 1368);
+    ctx.fillText("yana108.github.io/snowy · READ-ONLY ICLOUD SCRAPBOOK", 78, 1368);
 
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -3473,33 +3244,6 @@
     });
 
     $("#wrapped-stage")?.addEventListener("click", (e) => {
-      const copyHexBtn = e.target.closest("[data-copyhex]");
-      if (copyHexBtn) {
-        const hex = copyHexBtn.dataset.copyhex;
-        navigator.clipboard?.writeText(hex).then(
-          () => showToast(`Copied ${hex} swatch 🎨`),
-          () => showToast(`Swatch ${hex} 🎨`)
-        );
-        return;
-      }
-      const quizBtn = e.target.closest(".w-quiz-opt");
-      if (quizBtn && !quizBtn.disabled) {
-        const qIdx = Number(quizBtn.dataset.qidx);
-        const oIdx = Number(quizBtn.dataset.oidx);
-        const key = `${state.wrappedYear}:${qIdx}`;
-        if (state.wrappedQuizAnswers[key] === undefined) {
-          state.wrappedQuizAnswers[key] = oIdx;
-          const d = state.data.wrapped?.years?.[state.wrappedYear];
-          const isRight = d?.quiz?.[qIdx]?.correct_idx === oIdx;
-          playWrappedChime(isRight ? "correct" : "wrong");
-          const qRendered = renderZineQuizInner(d?.quiz || [], state.wrappedYear);
-          const qBox = $("#w-zine-quiz-box");
-          const qScore = $("#w-quiz-score");
-          if (qBox) qBox.innerHTML = qRendered.cardsHtml;
-          if (qScore) qScore.textContent = qRendered.scoreTxt;
-        }
-        return;
-      }
       const tickBtn = e.target.closest("[data-wtick]");
       if (tickBtn) {
         animateZineTo(Number(tickBtn.dataset.wtick));
@@ -3532,7 +3276,7 @@
       }
       if (state.wrappedMode === "story") {
         const face = e.target.closest(".zine-face");
-        if (face && !e.target.closest("button, a, input, [data-lightbox], [data-copyhex], rect[data-hdate], path[data-hour]")) {
+        if (face && !e.target.closest("button, a, input, [data-lightbox], rect[data-hdate], path[data-hour]")) {
           const cur = Math.round(state.wrappedProgress);
           if (face.classList.contains("front")) {
             animateZineTo(Math.min(ZINE_SPREADS.length - 1, cur + 1));

@@ -294,7 +294,20 @@ def compute_object_position(a):
     return f"{cx_pct}% {cy_pct}%"
 
 
-def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_asset, prev_total=None):
+def compute_duo_position(a, y_face):
+    """Balance object-position between Yana's and Snowy's faces with slight upward head margin."""
+    y_cx, y_cy, y_sz = y_face if y_face else (0.5, 0.5, 0.0)
+    s_sz = a.get("face_sz", 0.0)
+    if s_sz > 0 and y_sz > 0:
+        mid_x = (y_cx + a.get("face_cx", 0.5)) / 2.0
+        mid_y_css = ((1.0 - y_cy) + (1.0 - a.get("face_cy", 0.5))) / 2.0 - 0.04
+        cx_pct = max(18, min(82, round(mid_x * 100)))
+        cy_pct = max(16, min(76, round(mid_y_css * 100)))
+        return f"{cx_pct}% {cy_pct}%"
+    return compute_object_position(a)
+
+
+def compute_period(period_key, assets, lib_total, yana_faces, place_by_asset, prev_total=None):
     if not assets:
         return None
 
@@ -305,7 +318,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     video_min = round(video_sec / 60.0, 1)
     live_cnt = sum(1 for a in assets if a["subtype"] == 2)
     fav_cnt = sum(1 for a in assets if a["fav"])
-    yana_cnt = sum(1 for a in assets if a["pk"] in yana_pks)
+    yana_cnt = sum(1 for a in assets if a["pk"] in yana_faces)
     total_bytes = sum(a.get("file_size", 0) for a in assets)
     storage_gb = round(total_bytes / (1024 ** 3), 1)
     portrait_shots = sum(1 for a in assets if a.get("depth_type", 0) > 0)
@@ -392,9 +405,6 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     # Monthly best-of reel (up to 12 most recent active months so contact sheet stays crisp)
     reel_months = sorted(month_counts.keys())[-12:]
     monthly_covers = []
-    aura_source_paths = []
-    if biggest_src:
-        aura_source_paths.append(WRAPPED_MEDIA_DIR / Path(biggest_src).name)
     for m_key in reel_months:
         cands = sorted(
             by_month_stills[m_key],
@@ -420,7 +430,6 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
                 best_date = a["date"]
                 pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
                 best_place = "Home" if cat == "home" else pl
-                aura_source_paths.append(WRAPPED_MEDIA_DIR / Path(src).name)
                 break
         try:
             m_num = int(m_key.split("-")[1])
@@ -501,55 +510,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             }
             break
 
-    # Camera Lenses + real per-lens sample photo
     still_assets = [a for a in assets if a["kind"] == 0 and a["lens"]]
-    lens_cnt = collections.Counter()
-    by_lens = collections.defaultdict(list)
-    for a in assets:
-        b = classify_lens(a["lens"])
-        if b:
-            lens_cnt[b] += 1
-            if a["kind"] == 0:
-                by_lens[b].append(a)
-    lens_total = max(1, sum(lens_cnt.values()))
-    used_lens_pks = set()
-    lens_meta = [
-        ("main", "1x Main Cam", "Daily walk & portrait staple"),
-        ("front", "Front Selfie", "Up-close boop & Yana co-star cam"),
-        ("ultrawide", "0.5x Ultra-Wide", "Big-snoot comedic perspective"),
-        ("tele", "Telephoto Zoom", "Long-range lawn zoomie stalker"),
-    ]
-    lenses = []
-    for k, label, tagline in lens_meta:
-        cands = sorted(
-            by_lens[k],
-            key=lambda a: (1 if a["pk"] not in used_hero_pks else 0, photo_portrait_score(a), a["pk"]),
-            reverse=True,
-        )
-        sample_src = None
-        sample_date = ""
-        sample_pos = "50% 45%"
-        for a in cands:
-            if a["pk"] in used_lens_pks:
-                continue
-            src = export_still(a, f"lens_{period_key}_{k}_{a['pk']}.jpg", max_dim=720)
-            if src:
-                used_lens_pks.add(a["pk"])
-                used_hero_pks.add(a["pk"])
-                sample_src = src
-                sample_date = a["date"]
-                sample_pos = compute_object_position(a)
-                break
-        lenses.append({
-            "id": k,
-            "label": label,
-            "tagline": tagline,
-            "count": lens_cnt[k],
-            "pct": round(lens_cnt[k] / lens_total * 100.0, 1),
-            "sample_src": sample_src or "",
-            "sample_date": sample_date,
-            "pos": sample_pos,
-        })
 
     # Turf & Travel (strictly excluding Home GPS and generic catch-all names!)
     spot_days = collections.defaultdict(set)
@@ -594,6 +555,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
     )
     glamour = []
     glamour_dates = set()
+    glamour_pks = set()
     for a in glamour_sorted:
         if a["date"] in glamour_dates:
             continue
@@ -603,6 +565,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             continue
         pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
         glamour_dates.add(a["date"])
+        glamour_pks.add(a["pk"])
         glamour.append({
             "date": a["date"],
             "place": "Home" if cat == "home" else pl,
@@ -659,112 +622,65 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
         if len(chaos) >= 3:
             break
 
-    # Scene tags + AI identity crisis from psi.sqlite
-    scene_counts = collections.Counter()
-    breed_counts = collections.Counter()
-    outdoor_hits = 0
-    indoor_hits = 0
-    for a in assets:
-        tags = scene_map.get(a["uuid"], ())
-        is_out = False
-        is_in = False
-        for t in tags:
-            if t in OUTDOOR_SCENES:
-                is_out = True
-            if t in INDOOR_SCENES:
-                is_in = True
-            if t in AI_BREEDS:
-                breed_counts[t] += 1
-            elif t not in SCENE_SKIP:
-                scene_counts[t] += 1
-        if is_out:
-            outdoor_hits += 1
-        elif is_in:
-            indoor_hits += 1
+    # Yana x Snowy Best Duo: real co-appearance stills on distinct dates
+    duo_days = len({a["date"] for a in assets if a["pk"] in yana_faces})
+    duo_cands = [a for a in still_assets if a["pk"] in yana_faces]
 
-    env_tot = max(1, outdoor_hits + indoor_hits)
-    outdoor_pct = round(outdoor_hits / env_tot * 100.0)
-    indoor_pct = 100 - outdoor_pct
+    def duo_score(a):
+        y_sz = yana_faces[a["pk"]][2]
+        s_sz = a.get("face_sz", 0.0)
+        both_ok = 1 if (y_sz >= 0.05 and s_sz >= 0.07) else 0
+        fresh_bonus = 1 if a["pk"] not in glamour_pks else 0
+        return (
+            both_ok,
+            fresh_bonus,
+            a["aes"] + (0.22 if a["fav"] else 0.0) + a["sharp"] * 0.25 + min(0.2, (y_sz + s_sz) * 0.4),
+            a["pk"],
+        )
 
-    top_tags = [{"label": lbl, "count": cnt} for lbl, cnt in scene_counts.most_common(14)]
-    ai_identity = [{"breed": b, "count": c} for b, c in breed_counts.most_common(5)]
+    duo_cands.sort(key=duo_score, reverse=True)
+    duo_photos = []
+    duo_dates = set()
+    for a in duo_cands:
+        if a["date"] in duo_dates:
+            continue
+        idx = len(duo_photos) + 1
+        src = export_still(a, f"duo_{period_key}_{idx}_{a['pk']}.jpg", max_dim=880)
+        if not src:
+            continue
+        pl, city, cat = place_by_asset.get(a["pk"], ("Home", "Shanghai", "home"))
+        duo_dates.add(a["date"])
+        duo_photos.append({
+            "date": a["date"],
+            "place": "Home" if cat == "home" else pl,
+            "fav": bool(a["fav"]),
+            "src": src,
+            "pos": compute_duo_position(a, yana_faces.get(a["pk"])),
+        })
+        if len(duo_photos) >= 3:
+            break
 
-    # Persona synthesis
+    # Persona & Storybook Superlatives synthesis
     share_pct = round(total / max(1, lib_total) * 100.0, 1)
     top_spot_name = top_spots[0]["name"] if top_spots else "Shanghai Grass"
-    top_breed = ai_identity[0]["breed"] if ai_identity else "Cloud Bear"
     persona_titles = {
         "2026": "Main-Character Fluffy Nomad",
         "2025": "Riverside Zoomie Rookie",
         "all": "SF → LA ↔ Shanghai Legend",
     }
     persona_sub = (
-        f"Claimed {share_pct}% of Yana's {period_key if period_key != 'all' else 'entire'} camera roll, "
-        f"clocked {round(video_min / 60, 1)} hrs of video, and convinced Apple AI he was a {top_breed} {ai_identity[0]['count'] if ai_identity else 0} times."
+        f"Claimed {share_pct}% of Yana's {period_key if period_key != 'all' else 'entire'} camera roll "
+        f"across {active_days} active days, {round(video_min / 60, 1)} hrs of video, and {yana_cnt:,} frames together."
     )
 
     yoy_growth_pct = round((total - prev_total) / prev_total * 100) if prev_total and prev_total > 0 else None
     yoy_multiplier = round(total / prev_total, 1) if prev_total and prev_total > 0 else None
 
-    for g in glamour:
-        if g.get("src"):
-            aura_source_paths.insert(0, WRAPPED_MEDIA_DIR / Path(g["src"]).name)
-    aura = extract_aura_palette(aura_source_paths)
-
-    top_breed_cnt = ai_identity[0]["count"] if ai_identity else 0
     awards = [
-        {"icon": "☁️", "title": "iCloud Rent-Free Landlord", "stat": f"{storage_gb} GB", "detail": "Original iCloud footage & stills starring Snowy"},
-        {"icon": "📸", "title": f"{peak_weekday} Paparazzi King", "stat": f"{weekend_pct}% Weekend", "detail": f"Highest shoot volume hits on {peak_weekday}s"},
-        {"icon": "✈️", "title": "Sky Miles VIP", "stat": f"{furthest['km']:,} km", "detail": f"Farthest pin: {furthest['name']} across {len(cities_list)} cities"},
-        {"icon": "🫶", "title": "Yana's #1 Co-Star", "stat": f"{yana_cnt:,} frames", "detail": "Real human × Labradoodle twin appearances"},
-        {"icon": "🎞️", "title": "Live Motion Machine", "stat": f"{round(live_cnt / max(1, total) * 100)}% Live", "detail": f"{live_cnt:,} Live Photos · {video_min:.0f}m total video"},
-    ]
-
-    rpg_stats = [
-        {"label": "Camera Monopoly", "value": min(99, max(82, round(68 + share_pct * 1.1))), "raw": f"{share_pct}% share"},
-        {"label": "Zoomie Speed", "value": min(99, max(80, round(78 + min(21, video_min / 14)))), "raw": f"{video_min:.0f}m video"},
-        {"label": "Jet-Setter", "value": min(99, max(80, round(74 + len(cities_list) * 4.5 + min(14, len(all_spot_keys) / 10)))), "raw": f"{len(all_spot_keys)} GPS spots"},
-        {"label": "Co-Star Bond", "value": min(99, max(84, round(80 + min(19, yana_cnt / 38)))), "raw": f"{yana_cnt:,} w/ Yana"},
-        {"label": "Fluff Disguise", "value": min(99, max(81, round(79 + min(20, top_breed_cnt / 18)))), "raw": f"{top_breed_cnt}× {top_breed}"},
-    ]
-
-    alt_spot_pool = [sp["name"] for sp in top_spots[1:4]] + ["West Bund Pier", "Century Park Lawn", "Jinqiao Walk"]
-    spot_opts = [top_spot_name]
-    for sname in alt_spot_pool:
-        if sname not in spot_opts and len(spot_opts) < 4:
-            spot_opts.append(sname)
-    spot_order = [1, 0, 2, 3][:len(spot_opts)]
-    spot_choices = [spot_opts[i] for i in spot_order]
-
-    breed_pool = [b["breed"] for b in ai_identity[1:4]] + ["Golden Retriever", "Samoyed", "Maltese"]
-    breed_opts = [top_breed]
-    for br in breed_pool:
-        if br not in breed_opts and len(breed_opts) < 4:
-            breed_opts.append(br)
-    breed_choices = [breed_opts[2], breed_opts[1], breed_opts[0], breed_opts[3]]
-
-    share_wrong = [round(max(3.5, share_pct - 11.4), 1), share_pct, round(share_pct + 14.2, 1), round(share_pct + 27.6, 1)]
-
-    yr_lbl = "2024–2026" if period_key == "all" else period_key
-    quiz = [
-        {
-            "q": f"What slice of Yana's {yr_lbl} iCloud library belongs to Snowy?",
-            "options": [f"{v}%" for v in share_wrong],
-            "correct_idx": 1,
-            "reveal": f"{share_pct}% ({total:,} photos & videos, taking up {storage_gb} GB of iCloud)!",
-        },
-        {
-            "q": f"Which dog breed did Apple Vision AI mistake Snowy for the MOST in {yr_lbl}?",
-            "options": breed_choices,
-            "correct_idx": 2,
-            "reveal": f"{top_breed}! Apple AI tagged our Australian Labradoodle as a {top_breed} {top_breed_cnt} times.",
-        },
-        {
-            "q": f"Besides Home, where was Snowy's #1 most-photographed outdoor turf?",
-            "options": spot_choices,
-            "correct_idx": spot_choices.index(top_spot_name),
-            "reveal": f"{top_spot_name} took #1 with {top_spots[0]['photos'] if top_spots else 0} photos across {top_spots[0]['days'] if top_spots else 0} visit days!",
-        },
+        {"icon": "☁️", "title": "iCloud Rent-Free", "stat": f"{storage_gb} GB", "detail": f"{total:,} photos & videos saved"},
+        {"icon": "🫶", "title": "Yana's #1 Co-Star", "stat": f"{yana_cnt:,} frames", "detail": f"{duo_days} days side by side"},
+        {"icon": "✈️", "title": "Farthest Trip", "stat": f"{furthest['km']:,} km", "detail": f"{furthest['name']}"},
+        {"icon": "🔥", "title": "Longest Streak", "stat": f"{streak} days", "detail": f"{active_days} active days · Peak {peak_weekday}"},
     ]
 
     return {
@@ -814,7 +730,12 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "night_owl": night_owl,
             "early_bird": early_bird,
         },
-        "lenses": lenses,
+        "duo": {
+            "count": yana_cnt,
+            "days": duo_days,
+            "pct": round(yana_cnt / max(1, total) * 100),
+            "photos": duo_photos,
+        },
         "turf": {
             "cities": cities_list,
             "city_count": len(cities_list),
@@ -826,16 +747,7 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "glamour": glamour,
             "chaos": chaos,
         },
-        "scenes": {
-            "outdoor_pct": outdoor_pct,
-            "indoor_pct": indoor_pct,
-            "tags": top_tags,
-            "ai_identity_crisis": ai_identity,
-        },
-        "aura": aura,
         "awards": awards,
-        "rpg_stats": rpg_stats,
-        "quiz": quiz,
         "persona": {
             "title": persona_titles.get(period_key, "Certified Good Boy"),
             "subtitle": persona_sub,
@@ -843,10 +755,10 @@ def compute_period(period_key, assets, lib_total, yana_pks, scene_map, place_by_
             "cover_src": glamour[0]["src"] if glamour else (biggest_src or ""),
             "cover_pos": glamour[0].get("pos", "50% 45%") if glamour else biggest_pos,
             "badges": [
-                f"📸 {share_pct}% Camera Roll Share",
-                f"🎬 {video_min:.0f} min Filmography",
-                f"🌿 #{1} Turf: {top_spot_name}",
-                f"🕵️ Mistaken for {top_breed}",
+                f"📸 {share_pct}% of Roll",
+                f"🎬 {video_min:.0f}m Video",
+                f"🫶 {yana_cnt:,} w/ Yana",
+                f"🌿 {top_spot_name}",
             ],
         },
     }
@@ -859,14 +771,16 @@ def main():
     conn = sqlite3.connect(f"file:{sync_snowy.PHOTOS_DB}?mode=ro", uri=True)
     cur = conn.cursor()
 
-    # Load Yana co-appearance PKs
-    yana_pks = {
-        r[0]
-        for r in cur.execute(
-            "SELECT DISTINCT ZASSETFORFACE FROM ZDETECTEDFACE WHERE ZPERSONFORFACE = ?",
-            (sync_snowy.YANA_PERSON_PK,),
-        ).fetchall()
-    }
+    # Load Yana co-appearance faces (keeping largest Yana face per asset)
+    yana_faces = {}
+    for pk, fcx, fcy, fsz in cur.execute(
+        "SELECT ZASSETFORFACE, COALESCE(ZCENTERX, 0.5), COALESCE(ZCENTERY, 0.5), COALESCE(ZSIZE, 0.0) "
+        "FROM ZDETECTEDFACE WHERE ZPERSONFORFACE = ?",
+        (sync_snowy.YANA_PERSON_PK,),
+    ).fetchall():
+        sz = float(fsz or 0.0)
+        if pk not in yana_faces or sz > yana_faces[pk][2]:
+            yana_faces[pk] = (float(fcx or 0.5), float(fcy or 0.5), sz)
 
     # Load all non-trashed Snowy assets >= 2024
     rows = cur.execute("""
@@ -976,43 +890,13 @@ def main():
     ).fetchone()[0]
     conn.close()
 
-    # Load Apple Vision scene tags from psi.sqlite (read-only)
-    scene_map = collections.defaultdict(list)
-    if PSI_DB.exists() and uuid_set:
-        pair_to_uuid = {}
-        for u in uuid_set:
-            try:
-                pair_to_uuid[struct.unpack("<qq", uuid.UUID(u).bytes)] = u
-            except Exception:
-                pass
-        pconn = sqlite3.connect(f"file:{PSI_DB}?mode=ro", uri=True)
-        assetid_to_uuid = {}
-        for rowid, u0, u1 in pconn.execute("SELECT rowid, uuid_0, uuid_1 FROM assets").fetchall():
-            u = pair_to_uuid.get((u0, u1))
-            if u:
-                assetid_to_uuid[rowid] = u
-
-        if assetid_to_uuid:
-            aids = list(assetid_to_uuid.keys())
-            for i in range(0, len(aids), 500):
-                chunk = aids[i : i + 500]
-                ph = ",".join("?" * len(chunk))
-                for aid, cstr in pconn.execute(
-                    f"SELECT ga.assetid, g.content_string FROM ga JOIN groups g ON g.rowid = ga.groupid WHERE ga.assetid IN ({ph}) AND g.category = 1500",
-                    chunk,
-                ).fetchall():
-                    lbl = cstr.rstrip("\x00").strip()
-                    if lbl:
-                        scene_map[assetid_to_uuid[aid]].append(lbl)
-        pconn.close()
-
     years_payload = {}
     count_2025 = sum(1 for a in assets if a["year"] == "2025")
     count_2024 = sum(1 for a in assets if a["year"] == "2024")
     prev_map = {"2026": count_2025, "2025": count_2024, "all": None}
     for pk_key in ("2026", "2025", "all"):
         subset = assets if pk_key == "all" else [a for a in assets if a["year"] == pk_key]
-        res = compute_period(pk_key, subset, lib_totals[pk_key], yana_pks, scene_map, place_by_asset, prev_total=prev_map[pk_key])
+        res = compute_period(pk_key, subset, lib_totals[pk_key], yana_faces, place_by_asset, prev_total=prev_map[pk_key])
         if res:
             years_payload[pk_key] = res
 
@@ -1026,7 +910,7 @@ def main():
     tmp.replace(WRAPPED_JSON_PATH)
     print("Generated", WRAPPED_JSON_PATH, "periods:", list(years_payload.keys()))
     for k, v in years_payload.items():
-        print(f"  [{k}] total={v['takeover']['snowy_total']} ({v['takeover']['share_pct']}%), spots={v['turf']['unique_spots']}, glamour={len(v['glamour_vs_chaos']['glamour'])}, chaos={len(v['glamour_vs_chaos']['chaos'])}")
+        print(f"  [{k}] total={v['takeover']['snowy_total']} ({v['takeover']['share_pct']}%), spots={v['turf']['unique_spots']}, duo={len(v['duo']['photos'])}, glamour={len(v['glamour_vs_chaos']['glamour'])}, chaos={len(v['glamour_vs_chaos']['chaos'])}")
 
 
 if __name__ == "__main__":
