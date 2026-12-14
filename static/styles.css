@@ -3892,6 +3892,10 @@ a {
   padding: 24px;
 }
 
+.zine-theater.stamping .zine-face {
+  cursor: crosshair;
+}
+
 .zine-viewport {
   position: relative;
   display: flex;
@@ -3907,7 +3911,37 @@ a {
   width: min(940px, 100%);
   height: 620px;
   transform-style: preserve-3d;
+  transform: translateX(var(--book-tx, 0%)) rotateX(var(--tilt-x, 2.5deg)) rotateY(var(--tilt-y, 0deg));
   will-change: transform;
+}
+
+.zine-book.is-dragging .zine-face {
+  cursor: grabbing;
+}
+
+.z-book-edge {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.18s ease;
+}
+
+.z-book-edge.left {
+  left: calc(-1 * var(--left-stack, 0) * 2.4px);
+  width: calc(var(--left-stack, 0) * 2.4px);
+  border-radius: 10px 0 0 10px;
+  background: repeating-linear-gradient(90deg, #f3e5cc 0 1.4px, #fffdf8 1.4px 3px);
+  box-shadow: -3px 6px 12px rgba(82, 54, 34, 0.14);
+}
+
+.z-book-edge.right {
+  right: calc(-1 * var(--right-stack, 0) * 2.4px);
+  width: calc(var(--right-stack, 0) * 2.4px);
+  border-radius: 0 10px 10px 0;
+  background: repeating-linear-gradient(90deg, #fffdf8 0 1.6px, #efe0c5 1.6px 3px);
+  box-shadow: 3px 6px 12px rgba(82, 54, 34, 0.14);
 }
 
 .zine-sheet {
@@ -3928,8 +3962,171 @@ a {
   -webkit-backface-visibility: hidden;
   overflow: hidden;
   border: none;
-  box-shadow: 0 18px 38px rgba(86, 58, 34, 0.14);
+  box-shadow: var(--book-sx, 0px) var(--book-sy, 18px) 38px rgba(86, 58, 34, 0.15);
   cursor: pointer;
+}
+
+/* 3D Pop-Up Snowy Standee along center spine */
+.z-popup-standee {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 60;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transform:
+    translate3d(calc(-50% + var(--px, 0) * 7px), calc((1 - var(--standee-pop, 0)) * 22px), 44px)
+    rotateX(calc(-12deg - (1 - var(--standee-pop, 0)) * 72deg))
+    scale(calc(0.74 + var(--standee-pop, 0) * 0.26));
+  opacity: var(--standee-pop, 0);
+  pointer-events: auto;
+  transition: opacity 0.18s ease;
+}
+
+.z-popup-standee.hidden {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.z-popup-standee img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter:
+    drop-shadow(0 0 2px #fffdf8)
+    drop-shadow(0 0 2px #fffdf8)
+    drop-shadow(0 10px 14px rgba(68, 44, 24, 0.26));
+  transition: transform 0.18s ease;
+}
+
+.z-popup-standee:hover img {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.z-popup-standee.boop-jump img {
+  animation: zBoopJump 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.z-standee-tip {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  transform: translateX(-50%) scale(0.92);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffe47a;
+  color: #3b2e26;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(82, 54, 34, 0.16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.z-popup-standee.booped .z-standee-tip {
+  background: #d7f486;
+}
+
+.z-popup-standee:hover .z-standee-tip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@keyframes zBoopJump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-16px) scale(1.16) rotate(-6deg); }
+  70% { transform: translateY(-4px) scale(0.96) rotate(4deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Soft interactive page-turn corner curl */
+.z-page-curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 10px 0 0 0;
+  background: linear-gradient(135deg, rgba(255, 253, 247, 0) 46%, rgba(166, 118, 72, 0.16) 50%, #fffdf8 56%);
+  box-shadow: -2px -2px 6px rgba(82, 54, 34, 0.08);
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+.zine-face.front:hover .z-page-curl {
+  width: 34px;
+  height: 34px;
+}
+
+/* Placed Craft Stickers & Floating Burst Particles */
+.z-sticker-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.z-placed-sticker {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--srot, 0deg));
+  background: transparent;
+  border: none;
+  padding: 2px;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 4px 6px rgba(82, 54, 34, 0.24));
+  transition: transform 0.16s ease;
+}
+
+.z-placed-sticker:hover {
+  transform: translate(-50%, -50%) rotate(0deg) scale(1.22);
+}
+
+.z-placed-sticker.pop-in {
+  animation: zStickerPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.z-placed-sticker.wiggle {
+  animation: zStickerWiggle 0.4s ease;
+}
+
+@keyframes zStickerPop {
+  0% { transform: translate(-50%, -50%) scale(1.7) rotate(var(--srot, 0deg)); opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(var(--srot, 0deg)); opacity: 1; }
+}
+
+@keyframes zStickerWiggle {
+  0%, 100% { transform: translate(-50%, -50%) rotate(var(--srot, 0deg)); }
+  25% { transform: translate(-50%, -50%) rotate(calc(var(--srot, 0deg) - 14deg)) scale(1.18); }
+  75% { transform: translate(-50%, -50%) rotate(calc(var(--srot, 0deg) + 14deg)) scale(1.12); }
+}
+
+.z-burst-particle {
+  position: absolute;
+  z-index: 80;
+  pointer-events: none;
+  font-size: 18px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  animation: zBurstFly 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes zBurstFly {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -40px))) rotate(var(--br, 0deg)) scale(1.15); opacity: 0; }
 }
 
 .zine-face.front {
@@ -4271,7 +4468,50 @@ a {
   position: relative;
   width: min(336px, 100%);
   margin: auto;
-  transform: rotate(-1.6deg);
+  cursor: pointer;
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0) rotate(-1.6deg) scale(calc(0.95 + var(--pop, 1) * 0.05));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.z-receipt-center:hover {
+  transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px - 3px), 0) rotate(-0.5deg) scale(1.02);
+}
+
+.z-ink-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 42px;
+  padding: 4px 10px;
+  border: 2px dashed rgba(240, 100, 35, 0.85);
+  border-radius: 10px;
+  background: rgba(255, 240, 224, 0.92);
+  color: #c9460c;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: rotate(-12deg) scale(1.8);
+  pointer-events: none;
+}
+
+.z-ink-seal.passport {
+  right: 14px;
+  bottom: 8px;
+  border-color: rgba(43, 138, 62, 0.82);
+  background: rgba(235, 250, 232, 0.94);
+  color: #216e32;
+}
+
+.z-ink-seal.stamped {
+  opacity: 0.95;
+  transform: rotate(-10deg) scale(1);
+  animation: zSealSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes zSealSlam {
+  0% { opacity: 0; transform: rotate(-16deg) scale(1.9); }
+  100% { opacity: 0.95; transform: rotate(-10deg) scale(1); }
 }
 
 .zine-theater .w-yoy-pill {
@@ -4397,16 +4637,49 @@ a {
   white-space: nowrap;
 }
 
+.z-reel-card.season-hi {
+  box-shadow: 0 14px 28px rgba(240, 100, 35, 0.26);
+  transform: translateY(-4px) rotate(0deg) scale(1.05) !important;
+  z-index: 4;
+}
+
+.z-reel-card.season-dim {
+  opacity: 0.34;
+  transform: scale(0.94) !important;
+}
+
 .z-season-mini {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  padding: 7px 14px;
-  background: rgba(255, 253, 247, 0.88);
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(255, 253, 247, 0.90);
   border: none;
   border-radius: 999px;
   font-size: 11.5px;
   box-shadow: 0 4px 12px rgba(82, 54, 34, 0.08);
+}
+
+.z-season-btn {
+  border: none;
+  background: transparent;
+  color: #4b382c;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.14s ease;
+}
+
+.z-season-btn:hover {
+  background: rgba(255, 228, 122, 0.55);
+}
+
+.z-season-btn.active {
+  background: #f06423;
+  color: #fffdf8;
 }
 
 /* Spread 3: Field Log & Biggest Day */
@@ -4424,6 +4697,25 @@ a {
   box-shadow: 0 3px 10px rgba(82, 54, 34, 0.09);
 }
 
+.z-peak-btn {
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.z-peak-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.zine-theater path[data-hour] {
+  cursor: pointer;
+  transition: opacity 0.14s ease, stroke-width 0.14s ease;
+}
+
+.zine-theater path[data-hour].selected {
+  stroke: #3b2e26;
+  stroke-width: 1.8;
+}
+
 .z-feature-polaroid {
   position: relative;
   width: min(312px, 100%);
@@ -4433,11 +4725,16 @@ a {
   border-radius: 18px;
   padding: 11px 11px 16px;
   box-shadow: 0 14px 32px rgba(82, 54, 34, 0.15);
-  transform: rotate(-2.4deg);
+  transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px), 0) rotate(-2.4deg) scale(calc(0.95 + var(--pop, 1) * 0.05));
   display: flex;
   flex-direction: column;
   gap: 5px;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.z-feature-polaroid:hover {
+  transform: translate3d(calc(var(--px, 0) * 7px), calc(var(--py, 0) * 4px - 4px), 0) rotate(-0.8deg) scale(1.03);
 }
 
 .z-feature-polaroid::before {
@@ -4607,8 +4904,14 @@ a {
   border: none;
   border-radius: 18px;
   overflow: hidden;
+  cursor: pointer;
   box-shadow: 0 12px 26px rgba(82, 54, 34, 0.11);
-  transform: rotate(-1.4deg);
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0) rotate(-1.4deg) scale(calc(0.95 + var(--pop, 1) * 0.05));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.z-ticket-card:hover {
+  transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px - 3px), 0) rotate(-0.4deg) scale(1.02);
 }
 
 .zine-theater .w-bp-head {
@@ -4746,7 +5049,8 @@ a {
   border: none;
   border-radius: 20px;
   box-shadow: 0 12px 28px rgba(122, 84, 54, 0.13);
-  transform: rotate(-1.2deg);
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(-1.2deg);
+  transition: transform 0.14s ease;
 }
 
 .z-back-cover-img {
@@ -4768,6 +5072,60 @@ a {
   border-radius: 999px;
 }
 
+.z-vote-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: #fff3c4;
+  color: #3b2e26;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(82, 54, 34, 0.09);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.z-vote-btn.zoomies {
+  background: #dff1ff;
+}
+
+.z-vote-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.z-vote-btn.popped {
+  animation: zStickerWiggle 0.35s ease;
+  transform: scale(1.08);
+}
+
+.z-tag-celebrate,
+.z-boop-trophy {
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.z-tag-celebrate {
+  background: rgba(255, 253, 247, 0.90);
+  color: #d9581e;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(82, 54, 34, 0.08);
+  transition: transform 0.14s ease;
+}
+
+.z-tag-celebrate:hover {
+  transform: scale(1.06);
+}
+
+.z-boop-trophy {
+  background: #ffe47a;
+  color: #3b2e26;
+}
+
 .z-awards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4781,16 +5139,34 @@ a {
   padding: 10px 12px;
   background: #fff3c4;
   color: #3b2e26;
+  text-align: left;
+  cursor: pointer;
   box-shadow: 0 8px 18px rgba(82, 54, 34, 0.09);
   display: flex;
   flex-direction: column;
   gap: 3px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .z-award-sticker:nth-child(1) { background: #fff3c4; transform: rotate(-1.4deg); }
 .z-award-sticker:nth-child(2) { background: #dff1ff; transform: rotate(1.4deg); }
 .z-award-sticker:nth-child(3) { background: #e4f6be; transform: rotate(1.1deg); }
 .z-award-sticker:nth-child(4) { background: #ffe3d4; transform: rotate(-1.2deg); }
+
+.z-award-sticker:hover {
+  transform: translateY(-3px) rotate(0deg) scale(1.04) !important;
+  box-shadow: 0 12px 24px rgba(82, 54, 34, 0.15);
+}
+
+.z-award-sticker.award-pop {
+  animation: zAwardPop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes zAwardPop {
+  0% { transform: scale(1); }
+  45% { transform: perspective(500px) rotateX(14deg) scale(1.08); }
+  100% { transform: scale(1); }
+}
 
 .z-aw-top {
   display: flex;
@@ -4963,6 +5339,76 @@ a {
   cursor: default;
 }
 
+/* Craft Sticker Tray & Pop-Up Hunt Counter */
+.z-craft-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 247, 0.86);
+  box-shadow: 0 4px 14px rgba(82, 54, 34, 0.08);
+}
+
+.z-craft-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #8a6c56;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.z-stamp-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.z-stamp-btn,
+.z-craft-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #f5ecdc;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.z-stamp-btn:hover,
+.z-craft-clear:hover {
+  transform: scale(1.12);
+  background: #ffe47a;
+}
+
+.z-stamp-btn.active {
+  background: #f06423;
+  box-shadow: 0 3px 10px rgba(240, 100, 35, 0.32);
+  transform: scale(1.14);
+}
+
+.z-boop-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff0a6;
+  color: #3b2e26;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.z-boop-pill.complete {
+  background: #d7f486;
+}
+
 /* Flat Sheet ("Grid") Overview */
 .zine-flat-grid {
   display: flex;
@@ -5060,8 +5506,15 @@ a {
     pointer-events: auto !important;
   }
   .zine-face::before,
-  .zine-face::after {
+  .zine-face::after,
+  .z-popup-standee,
+  .z-book-edge,
+  .z-page-curl {
     display: none;
+  }
+  .z-craft-bar {
+    border-radius: 18px;
+    padding: 6px 10px;
   }
   .zine-page-inner {
     padding: 18px 16px !important;

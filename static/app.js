@@ -4,20 +4,48 @@
   const IS_LOCAL_HOST = ["127.0.0.1", "localhost"].includes(window.location.hostname);
   const STATIC_OVERLAY_KEY = "snowy_static_overlay_v1";
   const GACHA_STORAGE_KEY = "snowy_gacha_v1";
+  const WRAPPED_STICKERS_KEY = "snowy_wrapped_stickers_v1";
+  const WRAPPED_BOOPED_KEY = "snowy_wrapped_booped_v1";
+  const WRAPPED_VOTES_KEY = "snowy_wrapped_votes_v1";
 
-  function loadGachaUnlocked() {
+  function loadJsonStorage(key, fallback) {
     try {
-      const arr = JSON.parse(localStorage.getItem(GACHA_STORAGE_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
+      const parsed = JSON.parse(localStorage.getItem(key) || "null");
+      return parsed ?? fallback;
     } catch {
-      return [];
+      return fallback;
     }
   }
 
-  function saveGachaUnlocked(ids) {
+  function saveJsonStorage(key, val) {
     try {
-      localStorage.setItem(GACHA_STORAGE_KEY, JSON.stringify(ids));
+      localStorage.setItem(key, JSON.stringify(val));
     } catch {}
+  }
+
+  function loadGachaUnlocked() {
+    const arr = loadJsonStorage(GACHA_STORAGE_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function saveGachaUnlocked(ids) {
+    saveJsonStorage(GACHA_STORAGE_KEY, ids);
+  }
+
+  function loadWrappedStickers() {
+    const obj = loadJsonStorage(WRAPPED_STICKERS_KEY, {});
+    return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+  }
+
+  function loadWrappedBooped() {
+    const arr = loadJsonStorage(WRAPPED_BOOPED_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function loadWrappedVotes() {
+    const obj = loadJsonStorage(WRAPPED_VOTES_KEY, null);
+    if (obj && typeof obj.vogue === "number" && typeof obj.zoomies === "number") return obj;
+    return { vogue: 12, zoomies: 15 };
   }
 
   const state = {
@@ -37,6 +65,15 @@
     wrappedMode: "story",
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
+    wrappedStamp: null,
+    wrappedStickers: loadWrappedStickers(),
+    wrappedBooped: loadWrappedBooped(),
+    wrappedSeasonFilter: null,
+    wrappedVotes: loadWrappedVotes(),
+    wrappedReceiptStamped: false,
+    wrappedPassportStamped: false,
+    wrappedTilt: { tx: 2.5, ty: 0, px: 0, py: 0, cx: 2.5, cy: 0, cpx: 0, cpy: 0, raf: null },
+    wrappedDrag: { active: false, startX: 0, startY: 0, startP: 0, suppressUntil: 0 },
     plTab: "grow",
     plGrowView: "timelapse",
     plGrowIdx: 0,
@@ -1140,6 +1177,75 @@
       </svg>`;
   }
 
+  const WRAPPED_STAMPS = [
+    { id: "paw", emoji: "🐾", label: "Paw" },
+    { id: "ball", emoji: "🎾", label: "Ball" },
+    { id: "heart", emoji: "🫶", label: "Love" },
+    { id: "star", emoji: "⭐", label: "Star" },
+    { id: "bone", emoji: "🦴", label: "Treat" },
+    { id: "plane", emoji: "✈️", label: "Trip" },
+  ];
+
+  const WRAPPED_STANDEES = {
+    1: { src: "/media/sprites/body_hold_ball.png", burst: ["🎾", "🐾", "✨"], msg: "Ball is life! 🎾" },
+    2: { src: "/media/sprites/expr_laugh.png", burst: ["🌸", "☀️", "🍂", "❄️"], msg: "12 months of smiles!" },
+    3: { src: "/media/sprites/body_run.png", burst: ["💨", "🔥", "🎈"], msg: "Full-speed streak!" },
+    4: { src: "/media/sprites/expr_wink.png", burst: ["🌙", "✨", "☀️"], msg: "Wink! Cozy clock check" },
+    5: { src: "/media/sprites/expr_puppy.png", burst: ["🫶", "❤️", "🐾"], msg: "Best duo forever 🫶" },
+    6: { src: "/media/sprites/body_ring_ready.png", burst: ["🌀", "⚡", "👑"], msg: "Vogue & Zoomies champion!" },
+  };
+
+  function seasonOfMonth(monthKey) {
+    const m = parseInt(String(monthKey || "").split("-")[1], 10);
+    if (m >= 3 && m <= 5) return "spring";
+    if (m >= 6 && m <= 8) return "summer";
+    if (m >= 9 && m <= 11) return "autumn";
+    return "winter";
+  }
+
+  function clockMoodNote(h) {
+    if (h < 5) return "🌙 Midnight cuddle check";
+    if (h < 10) return "☀️ Early morning stretch";
+    if (h < 14) return "🎾 Midday walk & fetch";
+    if (h < 18) return "⚡ Golden-hour peak zoomies!";
+    if (h < 21) return "🌆 Sunset stroll";
+    return "🛋️ Evening belly rubs";
+  }
+
+  function renderFaceStickersHtml(yr, faceId) {
+    const list = state.wrappedStickers[`${yr}:${faceId}`] || [];
+    return list
+      .map(
+        (s, idx) =>
+          `<button class="z-placed-sticker" type="button" data-sticker-idx="${idx}" style="left:${s.x}%; top:${s.y}%; --srot:${s.rot}deg;" aria-label="Sticker ${escapeHtml(s.emoji)}">${escapeHtml(s.emoji)}</button>`
+      )
+      .join("");
+  }
+
+  function spawnWrappedBurst(clientX, clientY, emojis) {
+    const theater = $("#wrapped-stage .zine-theater");
+    if (!theater) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = theater.getBoundingClientRect();
+    const ox = clientX - rect.left;
+    const oy = clientY - rect.top;
+    const pool = emojis && emojis.length ? emojis : ["🐾", "✨"];
+    for (let i = 0; i < 7; i++) {
+      const sp = document.createElement("span");
+      sp.className = "z-burst-particle";
+      sp.textContent = pool[i % pool.length];
+      const ang = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.4;
+      const dist = 34 + Math.random() * 44;
+      sp.style.left = `${ox.toFixed(1)}px`;
+      sp.style.top = `${oy.toFixed(1)}px`;
+      sp.style.setProperty("--bx", `${(Math.cos(ang) * dist).toFixed(1)}px`);
+      sp.style.setProperty("--by", `${(Math.sin(ang) * dist - 24).toFixed(1)}px`);
+      sp.style.setProperty("--br", `${Math.round((Math.random() - 0.5) * 46)}deg`);
+      theater.appendChild(sp);
+      setTimeout(() => sp.remove(), 860);
+    }
+  }
+
   function renderZineSheets(d, yrLabel) {
     const t = d.takeover || {};
     const cal = d.calendar || {};
@@ -1151,6 +1257,7 @@
     const awards = (d.awards || []).slice(0, 4);
     const big = cal.biggest_day || {};
     const pm = cal.peak_month || {};
+    const votes = state.wrappedVotes || { vogue: 12, zoomies: 15 };
 
     // Sheet 0 Front: Full-Bleed Indie Zine Cover
     const coverSrc = big.src || per.cover_src || "";
@@ -1230,7 +1337,7 @@
       <div class="zine-face front z-stock-cream" data-face="1-front">
         <div class="zine-page-inner z-gutter-left z-col-between">
           <div class="z-kicker">01 · ITEMIZED CAMERA ROLL AUDIT</div>
-          <aside class="w-receipt-slip z-receipt-center" aria-label="Snowy iCloud itemized audit receipt">
+          <aside class="w-receipt-slip z-receipt-center" data-receipt-interactive="1" title="Tap to stamp receipt" aria-label="Snowy iCloud itemized audit receipt">
             <div class="w-rcpt-head">
               <div style="font-weight:700; font-size:13px; letter-spacing:0.06em;">SNOWY CAM STUDIO</div>
               <div style="font-size:10px; opacity:0.68;">ICLOUD AUDIT · ${escapeHtml(yrLabel)} EDITION</div>
@@ -1254,6 +1361,7 @@
               <span>${escapeHtml(yrLabel)} ARCHIVE</span>
             </div>
             <div class="w-rcpt-barcode" aria-hidden="true"></div>
+            <span class="z-ink-seal ${state.wrappedReceiptStamped ? "stamped" : ""}" id="z-receipt-seal">PAID IN BELLY RUBS 🐾</span>
           </aside>
           <div class="z-folio right">02</div>
         </div>
@@ -1265,8 +1373,11 @@
     const halfCut = Math.ceil(covers.length / 2);
     const firstHalf = covers.slice(0, halfCut);
     const secondHalf = covers.slice(halfCut);
-    const renderMonthCell = (m) => `
-      <div class="z-reel-card" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
+    const renderMonthCell = (m) => {
+      const sId = seasonOfMonth(m.month);
+      const sCls = state.wrappedSeasonFilter ? (state.wrappedSeasonFilter === sId ? "season-hi" : "season-dim") : "";
+      return `
+      <div class="z-reel-card ${sCls}" data-season="${sId}" ${m.src ? `data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " (" + m.date + ") · " + m.place + " — " + m.count + " snaps")}"` : ""}>
         <div class="z-reel-thumb">
           ${m.src ? `<img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy"/>` : ""}
           <span class="w-reel-cnt">${m.count}</span>
@@ -1276,9 +1387,12 @@
           <span>${escapeHtml(m.place || "")}</span>
         </div>
       </div>`;
+    };
 
     const sFirst = seasons.slice(0, 2);
     const sSecond = seasons.slice(2, 4);
+    const renderSeasonBtn = (s) =>
+      `<button class="z-season-btn ${state.wrappedSeasonFilter === s.id ? "active" : ""}" data-season-pick="${escapeHtml(s.id)}" type="button">${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></button>`;
     const f1Back = `
       <div class="zine-face back z-stock-film" data-face="1-back">
         <div class="zine-page-inner z-gutter-right z-col-between">
@@ -1291,7 +1405,7 @@
           </div>
           <div>
             <div class="z-season-mini">
-              ${sFirst.map((s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></span>`).join("")}
+              ${sFirst.map(renderSeasonBtn).join("")}
             </div>
             <div class="z-folio">03</div>
           </div>
@@ -1310,7 +1424,7 @@
           </div>
           <div>
             <div class="z-season-mini">
-              ${sSecond.map((s) => `<span>${s.emoji} ${escapeHtml(s.label)} <strong>${s.pct}%</strong></span>`).join("")}
+              ${sSecond.map(renderSeasonBtn).join("")}
             </div>
             <div class="z-folio right">04</div>
           </div>
@@ -1324,7 +1438,7 @@
           <div>
             <div class="z-kicker">03 · FIELD NOTEBOOK · 365 DAYS</div>
             <h3 class="z-h3"><span data-countup="${cal.active_days || 0}">${cal.active_days || 0}</span> active days · ${cal.longest_streak || 0}d streak</h3>
-            ${pm.label ? `<div style="margin-top:6px;"><span class="w-peak-month-pill">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</span></div>` : ""}
+            ${pm.label ? `<div style="margin-top:6px;"><button class="w-peak-month-pill z-peak-btn" data-peak-burst="1" type="button">🔥 Peak Month: ${escapeHtml(pm.label)} (${(pm.count || 0).toLocaleString()} snaps)</button></div>` : ""}
             <div class="z-heat-box">
               <div class="w-heat-grid">${buildHeatmapSvg(cal)}</div>
               <div class="w-heat-legend">
@@ -1454,12 +1568,12 @@
         <div class="zine-page-inner z-gutter-left z-col-between">
           <div>
             <div class="z-kicker">06 · PASSPORT &amp; TURF · ${turf.unique_spots || 0} PINS</div>
-            <div class="z-ticket-card">
+            <div class="z-ticket-card" data-passport-interactive="1" title="Tap to stamp passport">
               <div class="w-bp-head" style="padding:7px 12px;">
                 <span>✈ SNOWY AIRWAYS</span>
                 <span>${farKm.toLocaleString()} KM TRIP</span>
               </div>
-              <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+              <div style="padding:10px 12px; display:flex; flex-direction:column; gap:8px; position:relative;">
                 <div class="w-boarding-route" style="padding:7px 10px;">
                   <div><div style="font-size:9px; opacity:0.65;">BASE</div><strong style="font-size:18px;">SHA</strong></div>
                   <svg class="w-boarding-arc" viewBox="0 0 160 32" aria-hidden="true">
@@ -1471,6 +1585,7 @@
                 <div class="w-stamp-row" style="gap:6px;">
                   ${(turf.cities || []).map((c) => `<span class="w-passport-stamp" style="padding:4px 9px; font-size:11px;">✈ ${escapeHtml(c)}</span>`).join("")}
                 </div>
+                <span class="z-ink-seal passport ${state.wrappedPassportStamped ? "stamped" : ""}" id="z-passport-seal">GOOD BOY CLEARED ✈</span>
               </div>
             </div>
             <div style="font-family:var(--font-mono); font-size:10px; color:var(--ink-muted); font-weight:700; margin:12px 0 6px;">TOP OUTDOOR TURF (EXCL. HOME)</div>
@@ -1508,7 +1623,10 @@
               ${glam.map((g, k) => renderEditorialShot(g, k, g.fav ? "★ Hearted" : `Score ${g.score}`, k === 0 ? "hero" : "")).join("")}
             </div>
           </div>
-          <div class="z-folio">11</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <button class="z-vote-btn vogue" data-vote="vogue" type="button">✨ Team Vogue <strong data-vcount="vogue">${votes.vogue}</strong></button>
+            <div class="z-folio" style="margin:0;">11</div>
+          </div>
         </div>
       </div>`;
 
@@ -1530,18 +1648,25 @@
                 .join("")}
             </div>
           </div>
-          <div class="z-folio right">12</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <button class="z-vote-btn zoomies" data-vote="zoomies" type="button">💨 Team Zoomies <strong data-vcount="zoomies">${votes.zoomies}</strong></button>
+            <div class="z-folio right" style="margin:0;">12</div>
+          </div>
         </div>
       </div>`;
 
     // Sheet 6 Back: Back Cover (Storybook Finale & 2x2 Superlative Stickers)
+    const superBooper = state.wrappedBooped.length >= 6;
     const f6Back = `
       <div class="zine-face back z-stock-velvet" data-face="6-back" data-cover="back">
         <div class="zine-page-inner z-col-between">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div class="z-kicker">08 · STORYBOOK FINALE &amp; SUPERLATIVES</div>
-              <span style="font-family:var(--font-mono); font-size:10px; color:#d9581e; background:rgba(255,253,247,0.88); padding:3px 9px; border-radius:999px; font-weight:700;">#0425-SNOWY</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                ${superBooper ? `<span class="z-boop-trophy">🏆 Super Booper 6/6</span>` : ""}
+                <button class="z-tag-celebrate" data-celebrate="1" type="button" title="Launch celebration confetti">#0425-SNOWY 🎉</button>
+              </div>
             </div>
             <div class="w-holo-card z-back-holo" id="w-holo-card">
               <span class="w-holo-sheen" aria-hidden="true"></span>
@@ -1562,15 +1687,15 @@
             <div class="z-awards-grid">
               ${awards
                 .map(
-                  (aw) => `
-                <div class="z-award-sticker">
+                  (aw, idx) => `
+                <button class="z-award-sticker" type="button" data-award-idx="${idx}" data-award-icon="${aw.icon}" title="Tap to pop!">
                   <div class="z-aw-top">
                     <span class="z-aw-icon">${aw.icon}</span>
                     <span class="z-aw-title">${escapeHtml(aw.title)}</span>
                   </div>
                   <div class="z-aw-stat">${escapeHtml(aw.stat)}</div>
                   <div class="z-aw-detail">${escapeHtml(aw.detail)}</div>
-                </div>`
+                </button>`
                 )
                 .join("")}
             </div>
@@ -1585,14 +1710,20 @@
         </div>
       </div>`;
 
+    const decorateFace = (faceHtml, faceId, addCurl = false) => {
+      const curlHtml = addCurl ? `<span class="z-page-curl" aria-hidden="true"></span>` : "";
+      const stickerLayer = `<div class="z-sticker-layer" data-sticker-face="${faceId}">${renderFaceStickersHtml(state.wrappedYear, faceId)}</div>`;
+      return faceHtml.replace(/<\/div>\s*$/, `${curlHtml}${stickerLayer}</div>`);
+    };
+
     return [
-      [f0Front, f0Back],
-      [f1Front, f1Back],
-      [f2Front, f2Back],
-      [f3Front, f3Back],
-      [f4Front, f4Back],
-      [f5Front, f5Back],
-      [f6Front, f6Back],
+      [decorateFace(f0Front, "0-front"), decorateFace(f0Back, "0-back")],
+      [decorateFace(f1Front, "1-front", true), decorateFace(f1Back, "1-back")],
+      [decorateFace(f2Front, "2-front", true), decorateFace(f2Back, "2-back")],
+      [decorateFace(f3Front, "3-front", true), decorateFace(f3Back, "3-back")],
+      [decorateFace(f4Front, "4-front", true), decorateFace(f4Back, "4-back")],
+      [decorateFace(f5Front, "5-front", true), decorateFace(f5Back, "5-back")],
+      [decorateFace(f6Front, "6-front", true), decorateFace(f6Back, "6-back")],
     ];
   }
 
@@ -1625,12 +1756,42 @@
 
     const lastInner = maxP - 1;
     const tx = p < 1 ? -25 * (1 - p) : p > lastInner ? 25 * (p - lastInner) : 0;
-    book.style.transform = `translateX(${tx.toFixed(3)}%)`;
+    book.style.setProperty("--book-tx", `${tx.toFixed(3)}%`);
+
+    const leftStack = p < 0.35 ? 0 : Math.max(0, Math.min(6, p - 0.3));
+    const rightStack = p > maxP - 0.35 ? 0 : Math.max(0, Math.min(6, (maxP - 0.7) - p));
+    book.style.setProperty("--left-stack", leftStack.toFixed(2));
+    book.style.setProperty("--right-stack", rightStack.toFixed(2));
 
     const sheets = Array.from(book.querySelectorAll(".zine-sheet"));
     const N = sheets.length;
     const settled = Math.max(0, Math.min(maxP, Math.round(p)));
+    const pop = Math.max(0, 1 - Math.abs(p - settled) * 2.2);
     book.dataset.spread = String(settled);
+    book.style.setProperty("--pop", pop.toFixed(3));
+
+    const standee = $("#zine-popup-standee");
+    const standeeImg = $("#zine-standee-img");
+    const standeeTip = $("#zine-standee-tip");
+    const standeeData = WRAPPED_STANDEES[settled];
+    if (standee && standeeImg) {
+      if (standeeData && pop > 0.12) {
+        const targetSrc = assetUrl(standeeData.src);
+        if (standeeImg.getAttribute("src") !== targetSrc) {
+          standeeImg.setAttribute("src", targetSrc);
+        }
+        if (standeeTip) {
+          const isBooped = state.wrappedBooped.includes(settled);
+          standeeTip.textContent = isBooped ? "Booped! 🐾" : "Boop me!";
+          standee.classList.toggle("booped", isBooped);
+        }
+        standee.classList.remove("hidden");
+        standee.style.setProperty("--standee-pop", pop.toFixed(3));
+      } else {
+        standee.classList.add("hidden");
+        standee.style.setProperty("--standee-pop", "0");
+      }
+    }
 
     sheets.forEach((sh, i) => {
       const t = Math.max(0, Math.min(1, p - i));
@@ -1777,11 +1938,23 @@
       )
       .join("");
 
+    const boopCnt = state.wrappedBooped.length;
+    const craftStampsHtml = WRAPPED_STAMPS.map(
+      (st) =>
+        `<button class="z-stamp-btn ${state.wrappedStamp === st.id ? "active" : ""}" data-stamp="${st.id}" type="button" title="Stamp ${st.label} onto page">${st.emoji}</button>`
+    ).join("");
+
     stage.innerHTML = `
-      <div class="zine-theater">
+      <div class="zine-theater ${state.wrappedStamp ? "stamping" : ""}">
         <div class="zine-viewport">
           <div id="zine-book" class="zine-book">
+            <div class="z-book-edge left" aria-hidden="true"></div>
+            <div class="z-book-edge right" aria-hidden="true"></div>
             ${sheetsHtml}
+            <button id="zine-popup-standee" class="z-popup-standee hidden" type="button" aria-label="Pet pop-up Snowy">
+              <img id="zine-standee-img" src="" alt="Pop-up Snowy" />
+              <span id="zine-standee-tip" class="z-standee-tip">Boop me!</span>
+            </button>
           </div>
         </div>
         <div class="zine-controls">
@@ -1798,6 +1971,12 @@
               </div>
             </div>
             <button id="btn-w-next" class="zine-nav-btn primary" type="button">Next →</button>
+          </div>
+          <div class="z-craft-bar" aria-label="Interactive sticker craft tray and pop-up hunt progress">
+            <span class="z-craft-lbl">Stickers</span>
+            <div class="z-stamp-tray">${craftStampsHtml}</div>
+            <button id="btn-clear-stickers" class="z-craft-clear" type="button" title="Clear stickers on this spread">🧹</button>
+            <span id="z-boop-pill" class="z-boop-pill ${boopCnt >= 6 ? "complete" : ""}" title="Find & boop Pop-Up Snowy across all 6 spreads">🐾 ${boopCnt}/6</span>
           </div>
         </div>
       </div>`;
@@ -3216,7 +3395,55 @@
       }
     });
 
+    function startWrappedTiltLoop() {
+      const tilt = state.wrappedTilt;
+      if (tilt.raf) return;
+      const tick = () => {
+        const book = $("#zine-book");
+        if (!book) {
+          tilt.raf = null;
+          return;
+        }
+        tilt.cx += (tilt.tx - tilt.cx) * 0.14;
+        tilt.cy += (tilt.ty - tilt.cy) * 0.14;
+        tilt.cpx += (tilt.px - tilt.cpx) * 0.16;
+        tilt.cpy += (tilt.py - tilt.cpy) * 0.16;
+        book.style.setProperty("--tilt-x", `${tilt.cx.toFixed(2)}deg`);
+        book.style.setProperty("--tilt-y", `${tilt.cy.toFixed(2)}deg`);
+        book.style.setProperty("--px", tilt.cpx.toFixed(3));
+        book.style.setProperty("--py", tilt.cpy.toFixed(3));
+        book.style.setProperty("--book-sx", `${(-tilt.cy * 1.6).toFixed(1)}px`);
+        book.style.setProperty("--book-sy", `${(20 + tilt.cx * 1.4).toFixed(1)}px`);
+        const done =
+          Math.abs(tilt.tx - tilt.cx) < 0.04 &&
+          Math.abs(tilt.ty - tilt.cy) < 0.04 &&
+          Math.abs(tilt.px - tilt.cpx) < 0.005 &&
+          Math.abs(tilt.py - tilt.cpy) < 0.005;
+        if (done) {
+          tilt.raf = null;
+        } else {
+          tilt.raf = requestAnimationFrame(tick);
+        }
+      };
+      tilt.raf = requestAnimationFrame(tick);
+    }
+
     $("#wrapped-stage")?.addEventListener("mousemove", (e) => {
+      const vp = e.target.closest(".zine-viewport");
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (vp && !reduced && window.innerWidth > 860 && !state.wrappedDrag.active) {
+        const vr = vp.getBoundingClientRect();
+        if (vr.width > 0 && vr.height > 0) {
+          const nx = ((e.clientX - vr.left) / vr.width) * 2 - 1;
+          const ny = ((e.clientY - vr.top) / vr.height) * 2 - 1;
+          state.wrappedTilt.tx = 2.5 - ny * 4.2;
+          state.wrappedTilt.ty = nx * 6.2;
+          state.wrappedTilt.px = nx;
+          state.wrappedTilt.py = ny;
+          startWrappedTiltLoop();
+        }
+      }
+
       const card = e.target.closest("#w-holo-card");
       if (!card) {
         const flat = $("#w-holo-card");
@@ -3236,6 +3463,11 @@
       card.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
     });
     $("#wrapped-stage")?.addEventListener("mouseleave", () => {
+      state.wrappedTilt.tx = 2.5;
+      state.wrappedTilt.ty = 0;
+      state.wrappedTilt.px = 0;
+      state.wrappedTilt.py = 0;
+      startWrappedTiltLoop();
       const card = $("#w-holo-card");
       if (card) {
         card.style.setProperty("--rx", "0deg");
@@ -3243,7 +3475,250 @@
       }
     });
 
+    $("#wrapped-stage")?.addEventListener("pointerdown", (e) => {
+      if (state.wrappedMode !== "story" || state.wrappedStamp || e.button !== 0 || window.innerWidth <= 860) return;
+      if (e.target.closest("button, a, input, [data-lightbox], rect[data-hdate], path[data-hour], .z-popup-standee, .z-placed-sticker, [data-receipt-interactive], [data-passport-interactive]")) {
+        return;
+      }
+      const face = e.target.closest(".zine-face");
+      if (!face) return;
+      state.wrappedDrag = {
+        active: false,
+        pending: true,
+        startX: e.clientX,
+        startY: e.clientY,
+        startP: state.wrappedProgress,
+        suppressUntil: 0,
+      };
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      const dr = state.wrappedDrag;
+      if (!dr || (!dr.pending && !dr.active)) return;
+      const dx = e.clientX - dr.startX;
+      const dy = e.clientY - dr.startY;
+      if (!dr.active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          dr.active = true;
+          dr.pending = false;
+          cancelZineAnim();
+          $("#zine-book")?.classList.add("is-dragging");
+        } else if (Math.abs(dy) > 12) {
+          dr.pending = false;
+        }
+        return;
+      }
+      const book = $("#zine-book");
+      const bw = Math.max(360, book?.getBoundingClientRect().width || 940);
+      const deltaP = -dx / (bw * 0.45);
+      applyZineProgress(dr.startP + deltaP);
+    });
+
+    const finishWrappedDrag = () => {
+      const dr = state.wrappedDrag;
+      if (!dr) return;
+      const wasActive = dr.active;
+      dr.pending = false;
+      dr.active = false;
+      $("#zine-book")?.classList.remove("is-dragging");
+      if (wasActive) {
+        dr.suppressUntil = performance.now() + 140;
+        const curP = state.wrappedProgress;
+        const delta = curP - dr.startP;
+        const target =
+          delta > 0.22
+            ? Math.ceil(dr.startP + 0.05)
+            : delta < -0.22
+            ? Math.floor(dr.startP - 0.05)
+            : Math.round(dr.startP);
+        animateZineTo(target, { playSound: target !== Math.round(dr.startP) });
+      }
+    };
+    window.addEventListener("pointerup", finishWrappedDrag);
+    window.addEventListener("pointercancel", finishWrappedDrag);
+
     $("#wrapped-stage")?.addEventListener("click", (e) => {
+      if (performance.now() < (state.wrappedDrag?.suppressUntil || 0)) return;
+
+      const stampPick = e.target.closest("[data-stamp]");
+      if (stampPick) {
+        const sid = stampPick.dataset.stamp;
+        state.wrappedStamp = state.wrappedStamp === sid ? null : sid;
+        $$("#wrapped-stage .z-stamp-btn").forEach((b) => b.classList.toggle("active", b.dataset.stamp === state.wrappedStamp));
+        $("#wrapped-stage .zine-theater")?.classList.toggle("stamping", Boolean(state.wrappedStamp));
+        playWrappedChime("step");
+        return;
+      }
+
+      if (e.target.closest("#btn-clear-stickers")) {
+        const settled = Math.max(0, Math.min(ZINE_SPREADS.length - 1, Math.round(state.wrappedProgress)));
+        const activeFaces = Array.from($$("#wrapped-stage .zine-face[data-active='true']")).map((f) => f.dataset.face).filter(Boolean);
+        activeFaces.forEach((fid) => {
+          delete state.wrappedStickers[`${state.wrappedYear}:${fid}`];
+          const layer = $(`#wrapped-stage .zine-face[data-face="${fid}"] .z-sticker-layer`);
+          if (layer) layer.innerHTML = "";
+        });
+        saveJsonStorage(WRAPPED_STICKERS_KEY, state.wrappedStickers);
+        playWrappedChime("step");
+        showToast(settled === 0 ? "Cleared cover stickers" : "Cleared spread stickers 🧹");
+        return;
+      }
+
+      const placedSt = e.target.closest(".z-placed-sticker");
+      if (placedSt && !state.wrappedStamp) {
+        placedSt.classList.remove("wiggle");
+        void placedSt.offsetWidth;
+        placedSt.classList.add("wiggle");
+        playWrappedChime("step");
+        spawnWrappedBurst(e.clientX, e.clientY, [placedSt.textContent, "✨"]);
+        return;
+      }
+
+      const standeeBtn = e.target.closest("#zine-popup-standee");
+      if (standeeBtn) {
+        const settled = Math.max(0, Math.min(ZINE_SPREADS.length - 1, Math.round(state.wrappedProgress)));
+        const data = WRAPPED_STANDEES[settled];
+        standeeBtn.classList.remove("boop-jump");
+        void standeeBtn.offsetWidth;
+        standeeBtn.classList.add("boop-jump");
+        const firstTime = settled >= 1 && settled <= 6 && !state.wrappedBooped.includes(settled);
+        if (firstTime) {
+          state.wrappedBooped = [...state.wrappedBooped, settled].sort((a, b) => a - b);
+          saveJsonStorage(WRAPPED_BOOPED_KEY, state.wrappedBooped);
+          standeeBtn.classList.add("booped");
+          const tip = $("#zine-standee-tip");
+          if (tip) tip.textContent = "Booped! 🐾";
+          const pill = $("#z-boop-pill");
+          if (pill) {
+            pill.textContent = `🐾 ${state.wrappedBooped.length}/6`;
+            pill.classList.toggle("complete", state.wrappedBooped.length >= 6);
+          }
+        }
+        const rect = standeeBtn.getBoundingClientRect();
+        spawnWrappedBurst(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + 30, data?.burst || ["🐾", "✨"]);
+        if (firstTime && state.wrappedBooped.length >= 6) {
+          playWrappedChime("finale");
+          triggerWrappedConfetti();
+          showToast("🏆 Super Booper! You found Snowy on all 6 spreads!");
+        } else {
+          playWrappedChime("correct");
+          showToast(data?.msg || "Woof! 🐾");
+        }
+        return;
+      }
+
+      const rcptEl = e.target.closest("[data-receipt-interactive]");
+      if (rcptEl && !state.wrappedStamp) {
+        state.wrappedReceiptStamped = true;
+        const seal = $("#z-receipt-seal");
+        if (seal) {
+          seal.classList.remove("stamped");
+          void seal.offsetWidth;
+          seal.classList.add("stamped");
+        }
+        playWrappedChime("correct");
+        spawnWrappedBurst(e.clientX, e.clientY, ["🐾", "🧾", "✨"]);
+        showToast("Receipt stamped: Paid in belly rubs! 🐾");
+        return;
+      }
+
+      const seasonBtn = e.target.closest("[data-season-pick]");
+      if (seasonBtn) {
+        const sId = seasonBtn.dataset.seasonPick;
+        state.wrappedSeasonFilter = state.wrappedSeasonFilter === sId ? null : sId;
+        $$("#wrapped-stage [data-season-pick]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.seasonPick === state.wrappedSeasonFilter)
+        );
+        $$("#wrapped-stage .z-reel-card[data-season]").forEach((card) => {
+          card.classList.toggle("season-hi", Boolean(state.wrappedSeasonFilter) && card.dataset.season === state.wrappedSeasonFilter);
+          card.classList.toggle("season-dim", Boolean(state.wrappedSeasonFilter) && card.dataset.season !== state.wrappedSeasonFilter);
+        });
+        playWrappedChime("step");
+        return;
+      }
+
+      const peakBtn = e.target.closest("[data-peak-burst]");
+      if (peakBtn) {
+        playWrappedChime("correct");
+        spawnWrappedBurst(e.clientX, e.clientY, ["🔥", "🎈", "📸", "🐾"]);
+        return;
+      }
+
+      const heatRect = e.target.closest("rect[data-hdate]");
+      if (heatRect) {
+        const ro = $("#w-heat-readout");
+        if (ro) {
+          const cnt = Number(heatRect.dataset.hcnt || 0);
+          ro.textContent = `${heatRect.dataset.hdate} · ${cnt} snap${cnt === 1 ? "" : "s"}${cnt >= 50 ? " 🔥" : " 🐾"}`;
+        }
+        playWrappedChime("step");
+        return;
+      }
+
+      const spoke = e.target.closest("path[data-hour]");
+      if (spoke) {
+        $$("#wrapped-stage path[data-hour]").forEach((pEl) => pEl.classList.remove("selected"));
+        spoke.classList.add("selected");
+        const h = Number(spoke.dataset.hour || 0);
+        const cnt = Number(spoke.dataset.hcnt || 0);
+        const cr = $("#w-clock-readout");
+        if (cr) {
+          cr.textContent = `${String(h).padStart(2, "0")}:00 (${cnt} snaps) · ${clockMoodNote(h)}`;
+        }
+        playWrappedChime("step");
+        return;
+      }
+
+      const passEl = e.target.closest("[data-passport-interactive]");
+      if (passEl && !state.wrappedStamp) {
+        state.wrappedPassportStamped = true;
+        const seal = $("#z-passport-seal");
+        if (seal) {
+          seal.classList.remove("stamped");
+          void seal.offsetWidth;
+          seal.classList.add("stamped");
+        }
+        playWrappedChime("correct");
+        spawnWrappedBurst(e.clientX, e.clientY, ["✈️", "🐾", "🌍"]);
+        showToast("Passport stamped: Good boy cleared! ✈️");
+        return;
+      }
+
+      const voteBtn = e.target.closest("[data-vote]");
+      if (voteBtn) {
+        const side = voteBtn.dataset.vote;
+        if (side === "vogue" || side === "zoomies") {
+          state.wrappedVotes[side] = (state.wrappedVotes[side] || 0) + 1;
+          saveJsonStorage(WRAPPED_VOTES_KEY, state.wrappedVotes);
+          const cntEl = voteBtn.querySelector(`[data-vcount="${side}"]`);
+          if (cntEl) cntEl.textContent = String(state.wrappedVotes[side]);
+          voteBtn.classList.remove("popped");
+          void voteBtn.offsetWidth;
+          voteBtn.classList.add("popped");
+          playWrappedChime("correct");
+          spawnWrappedBurst(e.clientX, e.clientY, side === "vogue" ? ["✨", "👑", "📸"] : ["💨", "⚡", "🌀"]);
+        }
+        return;
+      }
+
+      const awBtn = e.target.closest("[data-award-idx]");
+      if (awBtn && !state.wrappedStamp) {
+        awBtn.classList.remove("award-pop");
+        void awBtn.offsetWidth;
+        awBtn.classList.add("award-pop");
+        playWrappedChime("correct");
+        spawnWrappedBurst(e.clientX, e.clientY, [awBtn.dataset.awardIcon || "⭐", "✨", "🐾"]);
+        return;
+      }
+
+      if (e.target.closest("[data-celebrate]")) {
+        playWrappedChime("finale");
+        triggerWrappedConfetti();
+        spawnWrappedBurst(e.clientX, e.clientY, ["🎉", "🐾", "🎈", "✨"]);
+        showToast("Happy Snowy Storybook Finale! 🎉");
+        return;
+      }
+
       const tickBtn = e.target.closest("[data-wtick]");
       if (tickBtn) {
         animateZineTo(Number(tickBtn.dataset.wtick));
@@ -3276,6 +3751,30 @@
       }
       if (state.wrappedMode === "story") {
         const face = e.target.closest(".zine-face");
+        if (face && state.wrappedStamp && !e.target.closest("button, a, input")) {
+          const faceId = face.dataset.face;
+          const stampObj = WRAPPED_STAMPS.find((s) => s.id === state.wrappedStamp);
+          if (faceId && stampObj) {
+            const rect = face.getBoundingClientRect();
+            const x = Math.max(8, Math.min(92, Math.round(((e.clientX - rect.left) / Math.max(1, rect.width)) * 1000) / 10));
+            const y = Math.max(8, Math.min(92, Math.round(((e.clientY - rect.top) / Math.max(1, rect.height)) * 1000) / 10));
+            const rot = Math.round((Math.random() - 0.5) * 32);
+            const key = `${state.wrappedYear}:${faceId}`;
+            const list = [...(state.wrappedStickers[key] || [])].slice(-17);
+            list.push({ id: stampObj.id, emoji: stampObj.emoji, x, y, rot });
+            state.wrappedStickers[key] = list;
+            saveJsonStorage(WRAPPED_STICKERS_KEY, state.wrappedStickers);
+            const layer = face.querySelector(".z-sticker-layer");
+            if (layer) {
+              layer.innerHTML = renderFaceStickersHtml(state.wrappedYear, faceId);
+              const lastEl = layer.lastElementChild;
+              if (lastEl) lastEl.classList.add("pop-in");
+            }
+            playWrappedChime("step");
+            spawnWrappedBurst(e.clientX, e.clientY, [stampObj.emoji, "✨"]);
+          }
+          return;
+        }
         if (face && !e.target.closest("button, a, input, [data-lightbox], rect[data-hdate], path[data-hour]")) {
           const cur = Math.round(state.wrappedProgress);
           if (face.classList.contains("front")) {
