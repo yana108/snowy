@@ -34,16 +34,7 @@
     wrappedYear: "2026",
     wrappedVibeOn: false,
     wrappedAudioCtx: null,
-    wrappedEnvOpen: false,
-    wrappedSelectedObj: null,
-    wrappedArcIdx: 0,
-    wrappedArcCurrent: 0,
-    wrappedArcVel: 0,
-    wrappedArcRaf: null,
-    wrappedFwRaf: null,
-    wrappedFwShells: [],
-    wrappedFwParticles: [],
-    wrappedFwImgs: [],
+    wrappedChap: 0,
     plTab: "grow",
     plGrowView: "timelapse",
     plGrowIdx: 0,
@@ -995,588 +986,141 @@
     } catch {}
   }
 
-  function stopWrappedLoops() {
-    if (state.wrappedArcRaf) {
-      cancelAnimationFrame(state.wrappedArcRaf);
-      state.wrappedArcRaf = null;
-    }
-    if (state.wrappedFwRaf) {
-      cancelAnimationFrame(state.wrappedFwRaf);
-      state.wrappedFwRaf = null;
-    }
-  }
-
-  function buildBeadWordHtml(word) {
-    const rots = [-6, 4, -3, 5, -5, 4];
-    const ys = [0, -3, 2, -2, 1, -3];
-    return String(word)
-      .split("")
-      .map(
-        (ch, i) =>
-          `<span class="sw-bead" style="--brot:${rots[i % rots.length]}deg; --by:${ys[i % ys.length]}px;">${escapeHtml(ch)}</span>`
-      )
-      .join("");
-  }
-
-  function buildMeadowObjects(d, yrLabel) {
+  function renderWrappedCChapterHtml(d, yrLabel) {
     const t = d.takeover || {};
     const cal = d.calendar || {};
-    const clk = d.clock || {};
     const duo = d.duo || {};
     const turf = d.turf || {};
     const gvc = d.glamour_vs_chaos || {};
-    const big = cal.biggest_day || {};
-    const topSpots = (turf.top_spots || []).slice(0, 3).map((s) => s.name).join(" · ");
-    const glam = gvc.glamour?.[0] || {};
-    const night = clk.night_owl || {};
-    const duoLead = duo.photos?.[1] || duo.photos?.[0] || {};
+    const per = d.persona || {};
+    let bodyHtml = "";
 
-    return [
-      {
-        id: "ball",
-        label: "Ball #1",
-        kicker: "CAMERA ROLL TAKEOVER",
-        title: `${t.share_pct || 0}% of Yana's ${yrLabel} Library`,
-        copy: `Out of ${(t.library_total || 0).toLocaleString()} items, ${(t.snowy_total || 0).toLocaleString()} starred Snowy (${(t.photos || 0).toLocaleString()} photos, ${t.video_minutes || 0}m video, ${t.storage_gb || 0} GB).`,
-        thumb: big.src || glam.src || "",
-        thumbPos: big.pos || "50% 45%",
-        renderThumb: `<img class="sw-obj-img" src="./media/sprites/gigwi_ball_real.png" alt="Snowy's favorite ball" />`,
-      },
-      {
-        id: "streak",
-        label: "Biggest Day",
-        kicker: `${cal.active_days || 0} ACTIVE DAYS · ${cal.longest_streak || 0}D STREAK`,
-        title: `${big.date || ""} — ${big.count || 0} snaps`,
-        copy: `${big.label || "Record shutter day!"} Peak month was ${cal.peak_month?.label || "June"} with ${(cal.peak_month?.count || 0).toLocaleString()} moments.`,
-        thumb: big.src || "",
-        thumbPos: big.pos || "50% 45%",
-        renderThumb: `<img class="sw-obj-img" src="./media/sprites/body_hold_ball.png" alt="Snowy holding ball" />`,
-      },
-      {
-        id: "rhythm",
-        label: "Zoomies Hour",
-        kicker: "24H RHYTHM",
-        title: `Prime window: ${clk.peak_hour_label || "15:00–16:00"}`,
-        copy: `${night.time ? `Night owl check-in at ${night.time} (${night.date}). ` : ""}Early bird wake-up at ${clk.early_bird?.time || "08:00"} — happiest on golden-hour walks.`,
-        thumb: clk.early_bird?.src || night.src || "",
-        thumbPos: clk.early_bird?.pos || "50% 45%",
-        renderThumb: `<img class="sw-obj-img" src="./media/sprites/frisbee_real.png" alt="Backup frisbee" />`,
-      },
-      {
-        id: "duo",
-        label: "Yana × Snowy",
-        kicker: "BEST DUO",
-        title: `${(duo.count || t.yana_co_count || 0).toLocaleString()} frames together`,
-        copy: `${duo.days || 0} days side by side (${duo.pct || 0}% of Snowy's entire roll). Walks, park naps, and couch selfies in the same frame.`,
-        thumb: duoLead.src || "",
-        thumbPos: duoLead.pos || "50% 42%",
-        renderThumb: `
-          <div class="sw-obj-polaroid">
-            ${duoLead.src ? `<img src="${escapeHtml(assetUrl(duoLead.src))}" style="object-position:${escapeHtml(duoLead.pos || "50% 42%")};" alt="Yana and Snowy" />` : ""}
-          </div>`,
-      },
-      {
-        id: "passport",
-        label: "Passport",
-        kicker: `${turf.unique_spots || 0} GPS PINS · ${(turf.cities || []).join(" · ")}`,
-        title: `${(turf.furthest_trip?.km || 0).toLocaleString()} km to ${turf.furthest_trip?.name || "Bangkok"}`,
-        copy: `Top outdoor lawns (excluding home): ${topSpots || "Shanghai Riverside"}.`,
-        thumb: glam.src || "",
-        thumbPos: glam.pos || "50% 45%",
-        renderThumb: `
-          <div class="sw-obj-ticket">
-            <div style="font-family:var(--font-mono); font-size:9px; color:#f06423; font-weight:700;">SNOWY AIR</div>
-            <div style="font-family:var(--font-display); font-size:16px; margin:2px 0;">SHA → BKK</div>
-            <div style="font-family:var(--font-mono); font-size:9px; color:#6c6359;">${(turf.furthest_trip?.km || 0).toLocaleString()} KM</div>
-          </div>`,
-      },
-      {
-        id: "editorial",
-        label: "Moods",
-        kicker: "VOGUE VS. ZOOMIES",
-        title: `${(gvc.glamour || []).length} Cover Stars vs. ${(gvc.chaos || []).length} Blurs`,
-        copy: `Collected ★ ${(t.favorites || 0).toLocaleString()} hearted portraits alongside chaotic mid-sprint shutter blurs.`,
-        thumb: gvc.chaos?.[0]?.src || glam.src || "",
-        thumbPos: gvc.chaos?.[0]?.pos || "50% 45%",
-        renderThumb: `<img class="sw-obj-img" src="./media/sprites/expr_laugh.png" alt="Laughing Snowy" />`,
-      },
-    ];
-  }
+    if (state.wrappedChap === 0) {
+      bodyHtml = `
+        <div class="c-poster-grid">
+          <div>
+            <div class="c-tag">01 · CAMERA ROLL TAKEOVER · ${escapeHtml(yrLabel)}</div>
+            <div class="c-mega-num">${escapeHtml(t.share_pct)}%</div>
+            <h2 class="c-poster-h2">Every ${(100 / Math.max(1, t.share_pct || 25)).toFixed(1)} shots, one starred Snowy.</h2>
+            <p class="c-poster-p">
+              Out of ${(t.library_total || 0).toLocaleString()} items in Yana's ${escapeHtml(yrLabel)} library,
+              ${(t.snowy_total || 0).toLocaleString()} captured Snowy — adding up to ${t.video_minutes || 0} minutes of video
+              (≈ ${t.movies_equiv || 0} feature films).
+            </p>
+          </div>
+          <div class="c-stat-quad">
+            <div class="c-stat-cell"><div class="c-stat-val">${(t.photos || 0).toLocaleString()}</div><div class="c-stat-lbl">STILL PHOTOS</div></div>
+            <div class="c-stat-cell"><div class="c-stat-val">${t.video_minutes || 0}m</div><div class="c-stat-lbl">${t.videos || 0} VIDEO CLIPS</div></div>
+            <div class="c-stat-cell"><div class="c-stat-val">★ ${(t.favorites || 0).toLocaleString()}</div><div class="c-stat-lbl">HEARTED FAVORITES</div></div>
+            <div class="c-stat-cell"><div class="c-stat-val">${t.storage_gb || 0} GB</div><div class="c-stat-lbl">ICLOUD STORAGE</div></div>
+          </div>
+        </div>`;
+    } else if (state.wrappedChap === 1) {
+      const covers = cal.monthly_covers || [];
+      bodyHtml = `
+        <div>
+          <div class="c-tag">02 · 12-MONTH CONTACT SHEET · PEAK MONTH ${escapeHtml(cal.peak_month?.label || "JUNE").toUpperCase()} (${cal.peak_month?.count || 0})</div>
+          <h2 class="c-poster-h2" style="margin-top:4px;">${cal.active_days || 0} active days · ${cal.longest_streak || 0}-day streak</h2>
+          <div class="c-12-grid wrapped-photo-group">
+            ${covers
+              .map(
+                (m) => `
+              <article class="c-contact-card" data-lightbox="${escapeHtml(assetUrl(m.src))}" data-caption="${escapeHtml(m.short_label + " · " + m.date + " · " + m.place)}">
+                <img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="${escapeHtml(m.short_label)}" loading="lazy" />
+                <div class="c-contact-meta">
+                  <strong>${escapeHtml(m.short_label)}</strong>
+                  <span>${m.count}</span>
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+    } else if (state.wrappedChap === 2) {
+      const rots = [-2.4, 1.8, -1.6];
+      bodyHtml = `
+        <div>
+          <div class="c-tag">03 · YANA × SNOWY · BEST DUO</div>
+          <div style="display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;">
+            <div class="c-mega-num" style="margin:0;">${(duo.count || 0).toLocaleString()}</div>
+            <h2 class="c-poster-h2">moments together across ${duo.days || 0} days (${duo.pct || 0}% of roll)</h2>
+          </div>
+          <div class="c-duo-triptych wrapped-photo-group">
+            ${(duo.photos || [])
+              .map(
+                (p, idx) => `
+              <article class="c-duo-print" style="--drot:${rots[idx % 3]}deg;" data-lightbox="${escapeHtml(assetUrl(p.src))}" data-caption="${escapeHtml("Yana × Snowy · " + p.date + " · " + p.place)}">
+                <img src="${escapeHtml(assetUrl(p.src))}" style="object-position:${escapeHtml(p.pos || "50% 42%")};" alt="Yana and Snowy" loading="lazy" />
+                <div class="c-duo-meta">
+                  <strong>${escapeHtml(p.date)}</strong> · ${escapeHtml(p.place)}
+                </div>
+              </article>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+    } else if (state.wrappedChap === 3) {
+      const spots = (turf.top_spots || []).slice(0, 5);
+      bodyHtml = `
+        <div class="c-poster-grid">
+          <div>
+            <div class="c-tag">04 · PASSPORT &amp; OUTDOOR TURF · ${turf.unique_spots || 0} PINS</div>
+            <div class="c-mega-num">${(turf.furthest_trip?.km || 0).toLocaleString()}<span class="c-unit"> KM</span></div>
+            <h2 class="c-poster-h2">SHA → ${escapeHtml(turf.furthest_trip?.name || "Bangkok")}</h2>
+            <p class="c-poster-p">Cities visited: ${(turf.cities || []).join(" · ")}.</p>
+          </div>
+          <div class="c-turf-list">
+            ${spots
+              .map(
+                (sp, idx) => `
+              <div class="c-turf-row">
+                <span><span class="c-turf-rank">0${idx + 1}</span>${escapeHtml(sp.name)}</span>
+                <span class="c-turf-meta">${sp.days}d · ${sp.photos} snaps</span>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>`;
+    } else {
+      bodyHtml = `
+        <div class="c-split-ed">
+          <div class="c-ed-col">
+            <div class="c-tag">VOGUE DOODLE · COVER STARS</div>
+            <h2 class="c-poster-h2" style="margin-top:4px;">Golden-Hour Portraits</h2>
+            <div class="c-ed-imgs wrapped-photo-group">
+              ${(gvc.glamour || [])
+                .map(
+                  (g) => `<img src="${escapeHtml(assetUrl(g.src))}" style="object-position:${escapeHtml(g.pos || "50% 45%")};" data-lightbox="${escapeHtml(assetUrl(g.src))}" data-caption="${escapeHtml("Vogue Doodle · " + g.date + " · " + g.place)}" alt="Vogue Doodle" loading="lazy" />`
+                )
+                .join("")}
+            </div>
+          </div>
+          <div class="c-ed-col chaos">
+            <div class="c-tag lime">SHUTTER COULDN'T KEEP UP</div>
+            <h2 class="c-poster-h2" style="color:#fffdf8; margin-top:4px;">Maximum Noodle Energy</h2>
+            <div class="c-ed-imgs wrapped-photo-group">
+              ${(gvc.chaos || [])
+                .map(
+                  (c) => `<img src="${escapeHtml(assetUrl(c.src))}" style="object-position:${escapeHtml(c.pos || "50% 45%")};" data-lightbox="${escapeHtml(assetUrl(c.src))}" data-caption="${escapeHtml("Zoomies · " + c.date + " · " + c.place)}" alt="Zoomies" loading="lazy" />`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>`;
+    }
 
-  function renderSwEnvelope(d, yrLabel) {
-    const t = d.takeover || {};
     return `
-      <div class="sw-envelope" id="sw-envelope" style="--tear-pct:0;">
-        <div class="sw-env-top">
-          <span class="sw-env-chip coral" style="--srot:-5deg;">EDITION ${escapeHtml(yrLabel.toUpperCase())}</span>
-          <img class="sw-env-sticker" src="./media/sprites/body_hold_ball.png" style="--srot:3deg;" alt="Snowy sticker" />
-          <span class="sw-env-chip lime" style="--srot:4deg;">${(t.snowy_total || 0).toLocaleString()} MOMENTS</span>
+      ${bodyHtml}
+      <div class="c-poster-foot">
+        <div class="c-poster-persona">
+          <span class="c-tag">WRAPPED ARCHETYPE · ${escapeHtml(yrLabel.toUpperCase())}</span>
+          <strong>${escapeHtml(per.title || "Main-Character Fluffy Boy")}</strong>
         </div>
-        <div class="sw-tear-band" id="sw-tear-band" role="button" tabindex="0" aria-label="Pull or click to open Snowy's year in review">
-          <div class="sw-tear-fill"></div>
-          <span class="sw-pull-handle" id="sw-pull-handle">→ Pull to open ${escapeHtml(yrLabel)}</span>
-          <span class="sw-tear-hint">Drag across or tap to open</span>
-        </div>
-        <div class="sw-env-bottom">
-          <img class="sw-env-sticker" src="./media/sprites/gigwi_ball_real.png" style="--srot:-10deg; height:84px;" alt="Ball sticker" />
-          <span class="sw-env-chip" style="--srot:2deg;">SF → LA ↔ SHANGHAI</span>
-          <img class="sw-env-sticker" src="./media/sprites/expr_laugh.png" style="--srot:6deg;" alt="Happy Snowy sticker" />
+        <div class="c-poster-actions">
+          <button id="btn-download-wrapped" class="btn btn-primary" type="button">Save Poster</button>
+          <button id="btn-copy-wrapped" class="btn btn-tangerine" type="button">Copy</button>
         </div>
       </div>`;
-  }
-
-  function renderSwMeadow(d, yrLabel) {
-    const t = d.takeover || {};
-    const cal = d.calendar || {};
-    const duo = d.duo || {};
-    const objects = buildMeadowObjects(d, yrLabel);
-    const activeObj = objects.find((o) => o.id === state.wrappedSelectedObj) || null;
-    const beadYr = state.wrappedYear === "all" ? "ALL" : state.wrappedYear;
-
-    const hillsSvg = `
-      <svg class="sw-meadow-svg" viewBox="0 0 1120 560" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,180 Q180,90 420,160 T880,140 T1120,170 L1120,560 L0,560 Z" fill="#92ba5b"/>
-        <path d="M0,250 Q290,150 610,235 T1120,210 L1120,560 L0,560 Z" fill="#84ad4f"/>
-        <path d="M0,330 Q220,250 520,310 T960,290 T1120,330 L1120,560 L0,560 Z" fill="#9ec568"/>
-        <path d="M0,415 Q380,360 760,420 T1120,395 L1120,560 L0,560 Z" fill="#8ab353"/>
-        <g stroke="rgba(42,60,18,0.22)" stroke-width="2" stroke-linecap="round">
-          <line x1="92" y1="210" x2="88" y2="196"/><line x1="240" y1="145" x2="245" y2="131"/>
-          <line x1="410" y1="280" x2="404" y2="266"/><line x1="680" y1="190" x2="686" y2="176"/>
-          <line x1="890" y1="260" x2="896" y2="246"/><line x1="1010" y1="365" x2="1004" y2="352"/>
-          <line x1="160" y1="380" x2="165" y2="366"/><line x1="560" y1="400" x2="554" y2="386"/>
-        </g>
-      </svg>`;
-
-    const bubbleHtml = activeObj
-      ? `
-        <div class="sw-paper-bubble">
-          ${
-            activeObj.thumb
-              ? `<img class="sw-bubble-thumb" src="${escapeHtml(assetUrl(activeObj.thumb))}" style="object-position:${escapeHtml(activeObj.thumbPos)};" data-lightbox="${escapeHtml(assetUrl(activeObj.thumb))}" data-caption="${escapeHtml(activeObj.title)}" alt="${escapeHtml(activeObj.title)}" />`
-              : ""
-          }
-          <div class="sw-bubble-body">
-            <div class="sw-bubble-kicker">${escapeHtml(activeObj.kicker)}</div>
-            <h3 class="sw-bubble-title">${escapeHtml(activeObj.title)}</h3>
-            <p class="sw-bubble-copy">${escapeHtml(activeObj.copy)}</p>
-          </div>
-          <button class="sw-bubble-close" id="sw-bubble-close" type="button" aria-label="Close note">×</button>
-        </div>`
-      : `<p class="sw-meadow-prompt">click on each object below to explore snowy's ${escapeHtml(yrLabel)} ↓</p>`;
-
-    return `
-      <section class="sw-meadow" aria-label="Snowy meadow object collage">
-        ${hillsSvg}
-        <button class="sw-reseal-btn" id="btn-sw-reseal" type="button">Reseal envelope</button>
-
-        <div class="sw-meadow-head">
-          <div class="sw-bead-row">
-            ${buildBeadWordHtml("SNOWY")}
-            <span class="sw-bead-gap" aria-hidden="true"></span>
-            ${buildBeadWordHtml(beadYr)}
-          </div>
-          <p class="sw-meadow-lead">
-            hi! snowy claimed <strong>${escapeHtml(t.share_pct)}%</strong> of yana's ${escapeHtml(yrLabel.toLowerCase())} camera roll —
-            ${(t.snowy_total || 0).toLocaleString()} moments, ${cal.active_days || 0} active days,
-            and ${(duo.count || t.yana_co_count || 0).toLocaleString()} frames together :)
-          </p>
-        </div>
-
-        <div class="sw-bubble-stage" id="sw-bubble-slot">
-          ${bubbleHtml}
-        </div>
-
-        <div class="sw-objects-shelf">
-          ${objects
-            .map(
-              (o) => `
-            <button class="sw-obj-btn ${state.wrappedSelectedObj === o.id ? "active" : ""}" data-sw-obj="${o.id}" type="button">
-              ${o.renderThumb}
-              <span class="sw-obj-label">${escapeHtml(o.label)}</span>
-            </button>`
-            )
-            .join("")}
-        </div>
-      </section>`;
-  }
-
-  function renderSwArcCarousel(d) {
-    const cal = d.calendar || {};
-    const covers = cal.monthly_covers || [];
-    if (state.wrappedArcIdx >= covers.length) state.wrappedArcIdx = Math.max(0, Math.floor(covers.length / 2));
-    state.wrappedArcCurrent = state.wrappedArcIdx;
-    const focusM = covers[state.wrappedArcIdx] || {};
-
-    const cloudsSvg = `
-      <svg class="sw-cloud-top-left" viewBox="0 0 220 120" aria-hidden="true">
-        <path d="M0,0 L205,0 Q208,42 170,56 Q162,90 120,86 Q95,112 52,98 Q18,105 0,78 Z" fill="#f7f4eb"/>
-      </svg>
-      <svg class="sw-cloud-top-right" viewBox="0 0 230 120" aria-hidden="true">
-        <path d="M230,0 L24,0 Q20,46 60,58 Q74,94 118,86 Q152,110 192,94 Q220,98 230,72 Z" fill="#f7f4eb"/>
-      </svg>
-      <svg class="sw-cloud-bottom" viewBox="0 0 1120 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,100 L0,44 Q48,8 108,38 Q170,2 246,42 Q324,8 408,44 Q488,10 568,46 Q646,12 728,44 Q810,6 894,42 Q978,10 1054,40 Q1090,26 1120,46 L1120,100 Z" fill="#f7f4eb"/>
-      </svg>`;
-
-    return `
-      <section class="sw-arc-section" aria-label="12-month watercolor 3D arc gallery">
-        ${cloudsSvg}
-        <div class="sw-arc-head">
-          <div class="sw-arc-kicker">12 MONTHS OF SNOWY · DRAG THE ARCH</div>
-          <h3 class="sw-arc-title" id="sw-arc-title">${escapeHtml(focusM.short_label || "2026")}</h3>
-          <p class="sw-arc-sub" id="sw-arc-sub">${focusM.count || 0} snaps · ${escapeHtml(focusM.place || "Shanghai")} · ${escapeHtml(focusM.date || "")}</p>
-        </div>
-
-        <div class="sw-arc-viewport" id="sw-arc-viewport">
-          ${covers
-            .map(
-              (m, i) => `
-            <div class="sw-arc-card" data-sw-card="${i}">
-              <img src="${escapeHtml(assetUrl(m.src))}" style="object-position:${escapeHtml(m.pos || "50% 45%")};" alt="Snowy ${escapeHtml(m.short_label)}" loading="lazy" />
-              <div class="sw-arc-cap">
-                <strong>${escapeHtml(m.short_label)}</strong>
-                <span>${m.count} snaps</span>
-              </div>
-            </div>`
-            )
-            .join("")}
-        </div>
-
-        <div class="sw-arc-nav">
-          <button class="sw-nav-pill" id="btn-sw-prev" type="button">← Prev</button>
-          <span class="sw-arc-counter" id="sw-arc-counter">${state.wrappedArcIdx + 1} / ${covers.length}</span>
-          <button class="sw-nav-pill" id="btn-sw-next" type="button">Next →</button>
-        </div>
-      </section>`;
-  }
-
-  function renderSwFireworks(d, yrLabel) {
-    const per = d.persona || {};
-    const duo = d.duo || {};
-    const t = d.takeover || {};
-    const cal = d.calendar || {};
-    return `
-      <section class="sw-fireworks-section" aria-label="Snowy photo fireworks finale">
-        <div class="sw-fw-sky">
-          <div class="sw-fw-hud">
-            <div>
-              <div class="sw-fw-title">${escapeHtml(yrLabel)} Photo Fireworks</div>
-              <div class="sw-fw-sub">Every burst blooms from Snowy's real camera roll — click anywhere in the sky</div>
-            </div>
-            <button class="sw-fw-btn" id="btn-sw-fireworks" type="button">Launch Fireworks</button>
-          </div>
-          <canvas id="sw-fireworks" aria-label="Interactive Snowy photo fireworks canvas"></canvas>
-        </div>
-
-        <div class="sw-finale-foot">
-          <div>
-            <div class="sw-finale-kicker">STORYBOOK FINALE · ${escapeHtml(yrLabel.toUpperCase())}</div>
-            <h3 class="sw-finale-title">${escapeHtml(per.title || "Main-Character Fluffy Boy")}</h3>
-            <p class="sw-finale-sub">${escapeHtml(per.subtitle || "")}</p>
-            <div class="sw-finale-stats">
-              <span>${escapeHtml(t.share_pct)}% Camera Roll</span>
-              <span>${t.video_minutes || 0}m Video</span>
-              <span>${(duo.count || t.yana_co_count || 0).toLocaleString()} With Yana</span>
-              <span>${cal.longest_streak || 0}d Streak</span>
-            </div>
-          </div>
-          <div class="sw-finale-actions">
-            <button id="btn-download-wrapped" class="btn btn-primary" type="button">Save Poster</button>
-            <button id="btn-copy-wrapped" class="btn btn-tangerine" type="button">Copy</button>
-          </div>
-        </div>
-      </section>`;
-  }
-
-  function updateSwArcPositions(d) {
-    const covers = d.calendar?.monthly_covers || [];
-    const cards = $$("#sw-arc-viewport .sw-arc-card");
-    if (!cards.length) return;
-    const stepDeg = window.innerWidth <= 860 ? 15 : 13.5;
-
-    cards.forEach((el, i) => {
-      const off = i - state.wrappedArcCurrent;
-      const abs = Math.abs(off);
-      const ang = off * stepDeg;
-      const sc = abs < 0.8 ? 1.07 - abs * 0.1 : Math.max(0.84, 0.99 - abs * 0.045);
-      const ty = abs * abs * 4.5;
-      const sat = abs < 0.6 ? 1 : Math.max(0.32, 0.75 - abs * 0.14);
-      el.style.transform = `translateY(${ty.toFixed(1)}px) rotate(${ang.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = String(100 - Math.round(abs * 10));
-      el.style.opacity = abs > 4.4 ? "0" : "1";
-      el.style.pointerEvents = abs > 4.2 ? "none" : "auto";
-      el.style.filter = `saturate(${sat.toFixed(2)})`;
-    });
-
-    const settled = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
-    const m = covers[settled];
-    if (m) {
-      const titleEl = $("#sw-arc-title");
-      const subEl = $("#sw-arc-sub");
-      const cntEl = $("#sw-arc-counter");
-      if (titleEl) titleEl.textContent = m.short_label || "";
-      if (subEl) subEl.textContent = `${m.count} snaps · ${m.place || "Shanghai"} · ${m.date || ""}`;
-      if (cntEl) cntEl.textContent = `${settled + 1} / ${covers.length}`;
-    }
-  }
-
-  function startSwArcLoop(d) {
-    const covers = d.calendar?.monthly_covers || [];
-    if (state.wrappedArcRaf || !covers.length) return;
-    const step = () => {
-      if (!$("#sw-arc-viewport")) {
-        state.wrappedArcRaf = null;
-        return;
-      }
-      if (Math.abs(state.wrappedArcVel) > 0.002) {
-        state.wrappedArcCurrent = Math.max(-0.2, Math.min(covers.length - 0.8, state.wrappedArcCurrent + state.wrappedArcVel));
-        state.wrappedArcVel *= 0.88;
-        state.wrappedArcIdx = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
-      } else {
-        state.wrappedArcVel = 0;
-        const diff = state.wrappedArcIdx - state.wrappedArcCurrent;
-        if (Math.abs(diff) < 0.004) {
-          state.wrappedArcCurrent = state.wrappedArcIdx;
-          updateSwArcPositions(d);
-          state.wrappedArcRaf = null;
-          return;
-        }
-        state.wrappedArcCurrent += diff * 0.16;
-      }
-      updateSwArcPositions(d);
-      state.wrappedArcRaf = requestAnimationFrame(step);
-    };
-    state.wrappedArcRaf = requestAnimationFrame(step);
-  }
-
-  function bindSwTearBand() {
-    const band = $("#sw-tear-band");
-    const env = $("#sw-envelope");
-    if (!band || !env) return;
-    let dragging = false;
-    let moved = false;
-    let startX = 0;
-
-    band.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      moved = false;
-      startX = e.clientX;
-      band.setPointerCapture?.(e.pointerId);
-    });
-    band.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = Math.max(0, e.clientX - startX);
-      if (dx > 6) moved = true;
-      const w = Math.max(180, band.getBoundingClientRect().width * 0.55);
-      const pct = Math.min(100, Math.round((dx / w) * 100));
-      env.style.setProperty("--tear-pct", String(pct));
-      if (pct >= 65) {
-        dragging = false;
-        state.wrappedEnvOpen = true;
-        playWrappedChime("flip");
-        renderWrapped();
-      }
-    });
-    const endPull = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (!moved) {
-        env.style.setProperty("--tear-pct", "100");
-        playWrappedChime("flip");
-        setTimeout(() => {
-          state.wrappedEnvOpen = true;
-          renderWrapped();
-        }, 160);
-      } else {
-        env.style.setProperty("--tear-pct", "0");
-      }
-    };
-    band.addEventListener("pointerup", endPull);
-    band.addEventListener("pointercancel", endPull);
-    band.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        state.wrappedEnvOpen = true;
-        playWrappedChime("flip");
-        renderWrapped();
-      }
-    });
-  }
-
-  function bindSwArcDrag(d) {
-    const covers = d.calendar?.monthly_covers || [];
-    updateSwArcPositions(d);
-    const vp = $("#sw-arc-viewport");
-    if (!vp) return;
-    let dragging = false;
-    let startX = 0;
-    let lastX = 0;
-    let moved = false;
-
-    vp.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      moved = false;
-      startX = e.clientX;
-      lastX = e.clientX;
-      state.wrappedArcVel = 0;
-      vp.setPointerCapture?.(e.pointerId);
-    });
-    vp.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX;
-      if (Math.abs(e.clientX - startX) > 7) moved = true;
-      lastX = e.clientX;
-      state.wrappedArcCurrent = Math.max(-0.3, Math.min(covers.length - 0.7, state.wrappedArcCurrent - dx / 180));
-      state.wrappedArcIdx = Math.max(0, Math.min(covers.length - 1, Math.round(state.wrappedArcCurrent)));
-      updateSwArcPositions(d);
-    });
-    const release = (e) => {
-      if (!dragging) return;
-      dragging = false;
-      if (moved) {
-        vp.dataset.suppressClick = String(performance.now() + 140);
-        const dx = e.clientX - lastX;
-        state.wrappedArcVel = Math.max(-0.4, Math.min(0.4, -dx / 120));
-        startSwArcLoop(d);
-      }
-    };
-    vp.addEventListener("pointerup", release);
-    vp.addEventListener("pointercancel", release);
-  }
-
-  function initSwFireworks(d) {
-    const canvas = $("#sw-fireworks");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.max(320, Math.round(rect.width || 1100));
-    const H = Math.max(280, Math.round(rect.height || 430));
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const srcs = [];
-    (d.calendar?.monthly_covers || []).forEach((m) => m.src && srcs.push(assetUrl(m.src)));
-    (d.duo?.photos || []).forEach((p) => p.src && srcs.push(assetUrl(p.src)));
-    (d.glamour_vs_chaos?.glamour || []).forEach((p) => p.src && srcs.push(assetUrl(p.src)));
-    state.wrappedFwImgs = srcs.slice(0, 14).map((s) => {
-      const im = new Image();
-      im.src = s;
-      return im;
-    });
-    state.wrappedFwShells = [];
-    state.wrappedFwParticles = [];
-
-    const explode = (cx, cy) => {
-      const palette = ["#ff8e72", "#d7f486", "#ffd166", "#7cc5f7", "#fffdf8"];
-      const loadedImgs = state.wrappedFwImgs.filter((im) => im.complete && im.naturalWidth > 0);
-      const count = 22;
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
-        const spd = 2.2 + Math.random() * 4.4;
-        const isPhoto = loadedImgs.length > 0 && i % 2 === 0;
-        state.wrappedFwParticles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.1,
-          life: 1,
-          decay: 0.011 + Math.random() * 0.008,
-          color: palette[i % palette.length],
-          size: isPhoto ? 24 + Math.random() * 14 : 2.5 + Math.random() * 2.5,
-          rot: (Math.random() - 0.5) * 0.5,
-          img: isPhoto ? loadedImgs[i % loadedImgs.length] : null,
-        });
-      }
-      if (state.wrappedFwParticles.length > 180) {
-        state.wrappedFwParticles = state.wrappedFwParticles.slice(-180);
-      }
-    };
-
-    const launchShell = (tx, ty) => {
-      const startX = W * (0.28 + Math.random() * 0.44);
-      state.wrappedFwShells.push({
-        x: startX,
-        y: H - 10,
-        tx: tx ?? W * (0.2 + Math.random() * 0.6),
-        ty: ty ?? H * (0.2 + Math.random() * 0.34),
-        color: "#ffd166",
-      });
-    };
-    canvas._launchShell = launchShell;
-
-    const tick = () => {
-      if (!$("#sw-fireworks")) {
-        state.wrappedFwRaf = null;
-        return;
-      }
-      ctx.fillStyle = "rgba(7, 8, 13, 0.28)";
-      ctx.fillRect(0, 0, W, H);
-      const grad = ctx.createLinearGradient(0, H - 70, 0, H);
-      grad.addColorStop(0, "transparent");
-      grad.addColorStop(1, "rgba(255, 142, 114, 0.10)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, H - 70, W, 70);
-
-      for (let i = state.wrappedFwShells.length - 1; i >= 0; i--) {
-        const sh = state.wrappedFwShells[i];
-        sh.x += (sh.tx - sh.x) * 0.12;
-        sh.y += (sh.ty - sh.y) * 0.12;
-        ctx.fillStyle = sh.color;
-        ctx.beginPath();
-        ctx.arc(sh.x, sh.y, 3, 0, Math.PI * 2);
-        ctx.fill();
-        if (Math.hypot(sh.tx - sh.x, sh.ty - sh.y) < 10) {
-          explode(sh.tx, sh.ty);
-          state.wrappedFwShells.splice(i, 1);
-        }
-      }
-
-      for (let i = state.wrappedFwParticles.length - 1; i >= 0; i--) {
-        const pt = state.wrappedFwParticles[i];
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.045;
-        pt.vx *= 0.985;
-        pt.life -= pt.decay;
-        if (pt.life <= 0) {
-          state.wrappedFwParticles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, pt.life * 1.25));
-        if (pt.img) {
-          ctx.translate(pt.x, pt.y);
-          ctx.rotate(pt.rot);
-          const s = pt.size;
-          ctx.fillStyle = "#fffdf8";
-          ctx.fillRect(-s / 2 - 2, -s / 2 - 2, s + 4, s + 4);
-          ctx.drawImage(pt.img, -s / 2, -s / 2, s, s);
-        } else {
-          ctx.fillStyle = pt.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      state.wrappedFwRaf = requestAnimationFrame(tick);
-    };
-
-    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      state.wrappedFwRaf = requestAnimationFrame(tick);
-      setTimeout(() => {
-        if ($("#sw-fireworks")) {
-          launchShell(W * 0.36, H * 0.34);
-          setTimeout(() => $("#sw-fireworks") && launchShell(W * 0.64, H * 0.28), 260);
-        }
-      }, 240);
-    } else {
-      ctx.fillStyle = "#07080d";
-      ctx.fillRect(0, 0, W, H);
-    }
   }
 
   function renderWrapped() {
@@ -1584,7 +1128,6 @@
     const stage = $("#wrapped-stage");
     if (!stage || !wrapped || !wrapped.years) return;
 
-    stopWrappedLoops();
     const yr = wrapped.years[state.wrappedYear] ? state.wrappedYear : wrapped.default_year || "2026";
     state.wrappedYear = yr;
     const d = wrapped.years[yr];
@@ -1594,23 +1137,54 @@
     if (titleYr) titleYr.textContent = yrLabel;
     $$("#wrapped-year-tabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.wyear === yr));
 
-    if (!state.wrappedEnvOpen) {
-      stage.innerHTML = `<div class="sw-stack">${renderSwEnvelope(d, yrLabel)}</div>`;
-      bindSwTearBand();
-      return;
-    }
+    const covers = d.calendar?.monthly_covers || [];
+    const duoLead = d.duo?.photos?.[1] || d.duo?.photos?.[0] || {};
+    const glamourLead = d.glamour_vs_chaos?.glamour?.[0] || {};
+    const monthLead = covers.find((m) => m.src && m.src !== glamourLead.src && m.src !== duoLead.src) || covers[5] || covers[0] || {};
+
+    const emerging = [
+      { idx: 0, label: "01 BALL", img: "./media/sprites/gigwi_ball_real.png", pos: "50% 50%", sprite: true },
+      { idx: 1, label: "02 MONTHS", img: assetUrl(monthLead.src || ""), pos: monthLead.pos || "50% 45%", sprite: false },
+      { idx: 2, label: "03 DUO", img: assetUrl(duoLead.src || ""), pos: duoLead.pos || "50% 40%", sprite: false },
+      { idx: 3, label: "04 TURF", img: "./media/sprites/body_run.png", pos: "50% 50%", sprite: true },
+      { idx: 4, label: "05 VOGUE", img: assetUrl(glamourLead.src || ""), pos: glamourLead.pos || "50% 45%", sprite: false },
+    ];
+    const chapLabels = ["01 Takeover", "02 12 Months", "03 Best Duo", "04 Passport", "05 Editorial"];
 
     stage.innerHTML = `
-      <div class="sw-stack">
-        ${renderSwMeadow(d, yrLabel)}
-        ${renderSwArcCarousel(d)}
-        ${renderSwFireworks(d, yrLabel)}
+      <div class="c-zine">
+        <section class="c-hero" id="c-hero">
+          <div class="c-mega-type">SNOWY ${escapeHtml(yr === "all" ? "24–26" : yr)}</div>
+          <div class="c-portrait-stage">
+            ${emerging
+              .map(
+                (em) => `
+              <button class="c-emerge-obj c-obj-${em.idx + 1} ${em.sprite ? "sprite" : ""} ${state.wrappedChap === em.idx ? "active" : ""}" data-c-chap="${em.idx}" type="button">
+                <img src="${escapeHtml(em.img)}" style="object-position:${escapeHtml(em.pos)};" alt="${escapeHtml(em.label)}" />
+                <span class="c-emerge-tag">${escapeHtml(em.label)}</span>
+              </button>`
+              )
+              .join("")}
+            <div class="c-torn-head">
+              <img src="./media/sprites/gaze_1_1.png" alt="Snowy torn paper portrait" />
+            </div>
+          </div>
+        </section>
+
+        <nav class="c-chap-bar" aria-label="Torn Zine Chapters">
+          ${chapLabels
+            .map(
+              (lbl, idx) =>
+                `<button class="c-chap-btn ${state.wrappedChap === idx ? "active" : ""}" data-c-chap="${idx}" type="button">${lbl}</button>`
+            )
+            .join("")}
+        </nav>
+
+        <section class="c-poster" id="c-poster">
+          ${renderWrappedCChapterHtml(d, yrLabel)}
+        </section>
       </div>`;
-
-    bindSwArcDrag(d);
-    initSwFireworks(d);
   }
-
   async function downloadWrappedPoster() {
     const d = state.data.wrapped?.years?.[state.wrappedYear];
     if (!d) return;
@@ -2595,7 +2169,6 @@
           return;
         }
       } else if (
-        state.wrappedEnvOpen &&
         !$("#story-modal").classList.contains("open") &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "") &&
         (e.key === "ArrowLeft" || e.key === "ArrowRight")
@@ -2603,15 +2176,18 @@
         const wRect = $("#wrapped")?.getBoundingClientRect();
         if (wRect && wRect.top < window.innerHeight * 0.85 && wRect.bottom > window.innerHeight * 0.15) {
           const d = state.data.wrapped?.years?.[state.wrappedYear];
-          const maxC = (d?.calendar?.monthly_covers?.length || 1) - 1;
           if (d) {
             e.preventDefault();
-            state.wrappedArcVel = 0;
-            state.wrappedArcIdx = e.key === "ArrowLeft"
-              ? Math.max(0, state.wrappedArcIdx - 1)
-              : Math.min(maxC, state.wrappedArcIdx + 1);
+            state.wrappedChap = e.key === "ArrowLeft"
+              ? Math.max(0, state.wrappedChap - 1)
+              : Math.min(4, state.wrappedChap + 1);
+            $$("#wrapped-stage .c-emerge-obj, #wrapped-stage .c-chap-btn").forEach((el) =>
+              el.classList.toggle("active", Number(el.dataset.cChap) === state.wrappedChap)
+            );
+            const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
+            const poster = $("#c-poster");
+            if (poster) poster.innerHTML = renderWrappedCChapterHtml(d, yrLabel);
             playWrappedChime("step");
-            startSwArcLoop(d);
             return;
           }
         }
@@ -2972,130 +2548,36 @@
     $("#wrapped-year-tabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
       if (!btn) return;
-      stopWrappedLoops();
       state.wrappedYear = btn.dataset.wyear;
-      state.wrappedSelectedObj = null;
       playWrappedChime("step");
       renderWrapped();
+    });
+
+    $("#wrapped-stage")?.addEventListener("mousemove", (e) => {
+      if (window.innerWidth <= 860) return;
+      const hero = e.target.closest("#c-hero");
+      if (!hero) return;
+      const r = hero.getBoundingClientRect();
+      const nx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
+      const ny = ((e.clientY - r.top) / Math.max(1, r.height)) * 2 - 1;
+      hero.style.setProperty("--cpx", nx.toFixed(3));
+      hero.style.setProperty("--cpy", ny.toFixed(3));
     });
 
     $("#wrapped-stage")?.addEventListener("click", (e) => {
       const d = state.data.wrapped?.years?.[state.wrappedYear];
       if (!d) return;
 
-      if (e.target.closest("#btn-sw-reseal")) {
-        state.wrappedEnvOpen = false;
-        state.wrappedSelectedObj = null;
-        playWrappedChime("flip");
-        renderWrapped();
-        return;
-      }
-
-      if (e.target.closest("#sw-bubble-close")) {
-        state.wrappedSelectedObj = null;
+      const cBtn = e.target.closest("[data-c-chap]");
+      if (cBtn) {
+        state.wrappedChap = Number(cBtn.dataset.cChap);
         playWrappedChime("step");
-        renderWrapped();
-        return;
-      }
-
-      const objBtn = e.target.closest("[data-sw-obj]");
-      if (objBtn) {
-        const oid = objBtn.dataset.swObj;
-        state.wrappedSelectedObj = state.wrappedSelectedObj === oid ? null : oid;
-        playWrappedChime("step");
-        const slot = $("#sw-bubble-slot");
-        if (slot) {
-          $$("#wrapped-stage [data-sw-obj]").forEach((b) => b.classList.toggle("active", b.dataset.swObj === state.wrappedSelectedObj));
-          const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
-          const activeObj = buildMeadowObjects(d, yrLabel).find((o) => o.id === state.wrappedSelectedObj) || null;
-          slot.innerHTML = activeObj
-            ? `
-              <div class="sw-paper-bubble">
-                ${
-                  activeObj.thumb
-                    ? `<img class="sw-bubble-thumb" src="${escapeHtml(assetUrl(activeObj.thumb))}" style="object-position:${escapeHtml(activeObj.thumbPos)};" data-lightbox="${escapeHtml(assetUrl(activeObj.thumb))}" data-caption="${escapeHtml(activeObj.title)}" alt="${escapeHtml(activeObj.title)}" />`
-                    : ""
-                }
-                <div class="sw-bubble-body">
-                  <div class="sw-bubble-kicker">${escapeHtml(activeObj.kicker)}</div>
-                  <h3 class="sw-bubble-title">${escapeHtml(activeObj.title)}</h3>
-                  <p class="sw-bubble-copy">${escapeHtml(activeObj.copy)}</p>
-                </div>
-                <button class="sw-bubble-close" id="sw-bubble-close" type="button" aria-label="Close note">×</button>
-              </div>`
-            : `<p class="sw-meadow-prompt">click on each object below to explore snowy's ${escapeHtml(yrLabel)} ↓</p>`;
-        } else {
-          renderWrapped();
-        }
-        return;
-      }
-
-      if (e.target.closest("#btn-sw-prev")) {
-        state.wrappedArcVel = 0;
-        state.wrappedArcIdx = Math.max(0, state.wrappedArcIdx - 1);
-        playWrappedChime("step");
-        startSwArcLoop(d);
-        return;
-      }
-
-      if (e.target.closest("#btn-sw-next")) {
-        const maxC = (d.calendar?.monthly_covers?.length || 1) - 1;
-        state.wrappedArcVel = 0;
-        state.wrappedArcIdx = Math.min(maxC, state.wrappedArcIdx + 1);
-        playWrappedChime("step");
-        startSwArcLoop(d);
-        return;
-      }
-
-      const arcCard = e.target.closest("[data-sw-card]");
-      if (arcCard) {
-        const vp = $("#sw-arc-viewport");
-        if (vp && Number(vp.dataset.suppressClick || 0) > performance.now()) return;
-        const idx = Number(arcCard.dataset.swCard);
-        const covers = d.calendar?.monthly_covers || [];
-        if (idx === state.wrappedArcIdx && covers[idx]?.src) {
-          const items = covers
-            .filter((c) => c.src)
-            .map((c) => ({
-              src: assetUrl(c.src),
-              caption: `${c.short_label} (${c.date}) · ${c.place} — ${c.count} snaps`,
-            }));
-          const itemIdx = items.findIndex((it) => it.src === assetUrl(covers[idx].src));
-          openLightbox(
-            assetUrl(covers[idx].src),
-            `${covers[idx].short_label} (${covers[idx].date}) · ${covers[idx].place}`,
-            items,
-            Math.max(0, itemIdx)
-          );
-        } else {
-          state.wrappedArcVel = 0;
-          state.wrappedArcIdx = idx;
-          playWrappedChime("step");
-          startSwArcLoop(d);
-        }
-        return;
-      }
-
-      if (e.target.closest("#btn-sw-fireworks")) {
-        const cv = $("#sw-fireworks");
-        if (cv?._launchShell) {
-          const w = cv.getBoundingClientRect().width;
-          const h = cv.getBoundingClientRect().height;
-          playWrappedChime("finale");
-          cv._launchShell(w * 0.28, h * 0.34);
-          setTimeout(() => cv._launchShell(w * 0.52, h * 0.24), 180);
-          setTimeout(() => cv._launchShell(w * 0.74, h * 0.34), 360);
-        }
-        return;
-      }
-
-      if (e.target.id === "sw-fireworks") {
-        const cv = e.target;
-        if (cv._launchShell) {
-          const r = cv.getBoundingClientRect();
-          playWrappedChime("correct");
-          cv._launchShell(e.clientX - r.left, e.clientY - r.top);
-        }
+        $$("#wrapped-stage .c-emerge-obj, #wrapped-stage .c-chap-btn").forEach((el) =>
+          el.classList.toggle("active", Number(el.dataset.cChap) === state.wrappedChap)
+        );
+        const yrLabel = state.wrappedYear === "all" ? "All-Time" : state.wrappedYear;
+        const poster = $("#c-poster");
+        if (poster) poster.innerHTML = renderWrappedCChapterHtml(d, yrLabel);
         return;
       }
 
